@@ -16,6 +16,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from app.core.config import get_settings
 from app.modules.uretim.oee import oee_hesapla
 
 # Günlük makine özeti kolon sözleşmesi.
@@ -48,10 +49,10 @@ ARIZA_GUN_TAVANI = 90.0
 
 
 def _gun_kolonu(seri: pd.Series) -> pd.Series:
-    """Zaman kolonunu tz'siz normalize günlere indirger (tz-aware ise UTC üzerinden)."""
+    """Zaman kolonunu tz'siz normalize günlere indirger (tz-aware ise iş saat diliminde)."""
     s = pd.to_datetime(seri)
     if s.dt.tz is not None:
-        s = s.dt.tz_convert("UTC").dt.tz_localize(None)
+        s = s.dt.tz_convert(get_settings().is_saat_dilimi).dt.tz_localize(None)
     return s.dt.normalize()
 
 
@@ -61,12 +62,20 @@ def gunluk_makine_ozeti(uretim: pd.DataFrame) -> pd.DataFrame:
         return pd.DataFrame(columns=GUNLUK_KOLONLAR)
     df = uretim.copy()
     df["gun"] = _gun_kolonu(df["zaman"])
+    df["ideal_toplam_sn"] = df["ideal_cevrim_sn"] * df["toplam_adet"]
     grup = df.groupby(["makine_id", "gun"], as_index=False).agg(
         planlanan_sure_dk=("planlanan_sure_dk", "sum"),
         durus_sure_dk=("durus_sure_dk", "sum"),
         toplam_adet=("toplam_adet", "sum"),
         saglam_adet=("saglam_adet", "sum"),
-        ideal_cevrim_sn=("ideal_cevrim_sn", "mean"),
+        ideal_toplam_sn=("ideal_toplam_sn", "sum"),
+    )
+    # Adet ağırlıklı ortalama: farklı çevrimli iki ürün aynı gün üretilince düz ortalama
+    # performansı saptırıyordu (pano ve rapor ağırlıklı hesaplar).
+    grup["ideal_cevrim_sn"] = np.where(
+        grup["toplam_adet"] > 0,
+        grup["ideal_toplam_sn"].astype(float) / grup["toplam_adet"].clip(lower=1).astype(float),
+        0.0,
     )
     sonuclar = [
         oee_hesapla(

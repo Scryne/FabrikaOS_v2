@@ -12,6 +12,9 @@ from typing import Any
 from sqlalchemy import Float, cast, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.zaman import yerel_gun
+from app.modules.analitik.hesap import duruslu
+from app.modules.durus.repository import gunluk_durus_dakikalari
 from app.modules.enerji.models import EnerjiTuketim
 from app.modules.isemri.models import IsEmri
 from app.modules.kalite.models import KaliteKontrol
@@ -50,10 +53,11 @@ async def rapor_listele(
 # --- Tür-bazlı rapor satırı kaynakları (aktif tenant şemasından) ---
 async def uretim_satirlari(db: AsyncSession, *, esik: datetime) -> list[dict[str, Any]]:
     """Gün × makine üretim toplamları (OEE türetimi serviste)."""
-    gun = func.date_trunc("day", UretimVerisi.zaman).label("gun")
+    gun = yerel_gun(UretimVerisi.zaman).label("gun")
     sonuc = await db.execute(
         select(
             gun,
+            Makine.id.label("makine_id"),
             Makine.kod.label("makine_kod"),
             func.count().label("kayit_sayisi"),
             func.coalesce(func.sum(UretimVerisi.planlanan_sure_dk), 0.0).label("planlanan"),
@@ -66,10 +70,15 @@ async def uretim_satirlari(db: AsyncSession, *, esik: datetime) -> list[dict[str
         )
         .join(Makine, Makine.id == UretimVerisi.makine_id)
         .where(UretimVerisi.zaman >= esik)
-        .group_by(gun, Makine.kod)
+        .group_by(gun, Makine.id, Makine.kod)
         .order_by(gun, Makine.kod)
     )
-    return [dict(satir._mapping) for satir in sonuc.all()]
+    duruslar = await gunluk_durus_dakikalari(db, baslangic=esik)
+    satirlar = [dict(satir._mapping) for satir in sonuc.all()]
+    for s in satirlar:
+        ek = duruslar.get((s["makine_id"], s["gun"].date()), 0.0)
+        s["durus"] = duruslu(s["durus"], ek, s["planlanan"])
+    return satirlar
 
 
 async def stok_satirlari(db: AsyncSession) -> list[dict[str, Any]]:
@@ -106,7 +115,7 @@ async def kalite_satirlari(db: AsyncSession, *, esik: datetime) -> list[dict[str
 
 
 async def enerji_satirlari(db: AsyncSession, *, esik: datetime) -> list[dict[str, Any]]:
-    gun = func.date_trunc("day", EnerjiTuketim.zaman).label("gun")
+    gun = yerel_gun(EnerjiTuketim.zaman).label("gun")
     sonuc = await db.execute(
         select(
             gun,

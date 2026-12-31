@@ -32,13 +32,23 @@ class SlaAdayi:
     sorumlu_kullanici_id: int | None = None
 
 
-async def bildirilmis_kaynak_idler(db: AsyncSession, *, kaynak_tur: str) -> set[int]:
-    """Bu kaynak türü için daha önce ``sla.asildi`` üretilmiş kaynak id kümesi."""
-    sorgu = select(GidenOlay.govde["kaynak_id"].astext).where(
+async def bildirilmisler(db: AsyncSession, *, kaynak_tur: str) -> set[tuple[int, datetime]]:
+    """Bu kaynak türü için ``sla.asildi`` üretilmiş (kaynak id, hedef tarih) çiftleri.
+
+    Hedef tarih anahtara dahildir: süresi uzatılan iş yeni tarihini de aşarsa yeniden bildirilir
+    (yalnız id'ye bakılınca ikinci aşım hiç duyurulmuyordu).
+    """
+    sorgu = select(
+        GidenOlay.govde["kaynak_id"].astext, GidenOlay.govde["hedef_tarih"].astext
+    ).where(
         GidenOlay.olay_turu == OLAY_SLA_ASILDI,
         GidenOlay.govde["kaynak_tur"].astext == kaynak_tur,
     )
-    return {int(v) for (v,) in (await db.execute(sorgu)).all() if v is not None}
+    return {
+        (int(kimlik), datetime.fromisoformat(hedef))
+        for kimlik, hedef in (await db.execute(sorgu)).all()
+        if kimlik is not None and hedef is not None
+    }
 
 
 async def sla_asildi_yayinla(
@@ -55,10 +65,10 @@ async def sla_asildi_yayinla(
     """
     if not adaylar:
         return 0
-    bildirilmis = await bildirilmis_kaynak_idler(db, kaynak_tur=kaynak_tur)
+    bildirilmis = await bildirilmisler(db, kaynak_tur=kaynak_tur)
     islenen = 0
     for aday in adaylar:
-        if aday.kaynak_id in bildirilmis:
+        if (aday.kaynak_id, aday.hedef_tarih) in bildirilmis:
             continue
         govde: dict[str, object] = {
             "kaynak_tur": kaynak_tur,

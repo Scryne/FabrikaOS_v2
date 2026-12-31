@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import CakismaHatasi, DogrulamaHatasi
+from app.core.zaman import is_gunu
 from app.modules.kalite import durum
 from app.modules.kalite.models import Uygunsuzluk
 
@@ -18,7 +19,7 @@ def kalite_kontrol_gecici_kod() -> str:
 
 def kalite_kontrol_kalici_kod(kontrol_id: int) -> str:
     """İnsan-okur kalite kontrol numarası: ``KK-{yıl}-{id:06d}``."""
-    return f"KK-{datetime.now(UTC).year}-{kontrol_id:06d}"
+    return f"KK-{is_gunu().year}-{kontrol_id:06d}"
 
 
 def uygunsuzluk_gecici_kod() -> str:
@@ -27,7 +28,7 @@ def uygunsuzluk_gecici_kod() -> str:
 
 def uygunsuzluk_kalici_kod(uygunsuzluk_id: int) -> str:
     """İnsan-okur uygunsuzluk numarası: ``UY-{yıl}-{id:06d}``."""
-    return f"UY-{datetime.now(UTC).year}-{uygunsuzluk_id:06d}"
+    return f"UY-{is_gunu().year}-{uygunsuzluk_id:06d}"
 
 
 async def capa_durum_gecisi(

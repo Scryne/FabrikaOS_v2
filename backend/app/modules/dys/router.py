@@ -7,7 +7,6 @@ Tüm uçlar tenant-kapsamlı + RBAC. Okuma/indirme ``dys:oku``, yazma/yükleme `
 from __future__ import annotations
 
 import re
-from datetime import UTC, datetime
 from typing import Annotated, Any
 from urllib.parse import quote
 
@@ -21,7 +20,9 @@ from app.core.db.session import get_session
 from app.core.deps import izin_gerekli, modul_gerekli, tenant_cozumle
 from app.core.exceptions import DogrulamaHatasi, KaynakBulunamadi
 from app.core.gercekzaman import yayinla
+from app.core.guncelle import alanlari_uygula
 from app.core.responses import Zarf, basari, sayfali
+from app.core.zaman import gun_araligi, is_gunu
 from app.kimlik.models import Kullanici
 from app.modules.dys import repository, service
 from app.modules.dys.models import Belge, BelgeSurumu
@@ -144,9 +145,7 @@ async def belge_guncelle(
     belge = await repository.belge_getir(db, belge_id)
     if belge is None:
         raise KaynakBulunamadi("Belge bulunamadı")
-    for alan, deger in govde.model_dump(exclude_unset=True).items():
-        if deger is not None:
-            setattr(belge, alan, deger)
+    alanlari_uygula(belge, govde)
     await db.flush()
     await denetim_yaz(
         db, eylem="guncelle", kaynak="belge", kaynak_id=str(belge.id), kullanici=kullanici
@@ -261,7 +260,7 @@ async def dys_ozet(
     db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
-    ay_basi = datetime.now(UTC).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    ay_basi = gun_araligi(is_gunu().replace(day=1))[0]
 
     toplam_belge = await db.scalar(select(func.count()).select_from(Belge)) or 0
     kategori_sayisi = (

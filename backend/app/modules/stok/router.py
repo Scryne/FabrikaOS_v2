@@ -25,6 +25,7 @@ from app.core.exceptions import (
     YetkiHatasi,
 )
 from app.core.gercekzaman import yayinla
+from app.core.guncelle import alanlari_uygula
 from app.core.responses import Zarf, basari, sayfali
 from app.core.zaman import gun_araligi
 from app.kimlik.models import Kullanici
@@ -191,21 +192,20 @@ async def malzeme_guncelle(
         _birim_dogrula(govde.birim)
         await service.birim_degisebilir_mi(db, malzeme)
         malzeme.birim = govde.birim
-    for alan in (
-        "ad",
-        "kategori",
-        "min_stok",
-        "max_stok",
-        "kritik_stok",
-        "aktif",
-        "tedarikci_firma_id",
-        "lot_takipli",
-    ):
-        deger = getattr(govde, alan)
-        # Açıkça gönderilen null yalnız boş bırakılabilen alanı temizler.
-        temizle = alan in govde.model_fields_set and alan in ("max_stok", "tedarikci_firma_id")
-        if deger is not None or temizle:
-            setattr(malzeme, alan, deger)
+    alanlari_uygula(
+        malzeme,
+        govde,
+        (
+            "ad",
+            "kategori",
+            "min_stok",
+            "max_stok",
+            "kritik_stok",
+            "aktif",
+            "tedarikci_firma_id",
+            "lot_takipli",
+        ),
+    )
     await db.flush()
     await denetim_yaz(
         db, eylem="guncelle", kaynak="malzeme", kaynak_id=str(malzeme.id), kullanici=kullanici

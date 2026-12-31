@@ -11,7 +11,7 @@ büyük/küçük harf ve baştaki/sondaki boşluk duyarsızdır.
 from __future__ import annotations
 
 from collections import defaultdict
-from datetime import UTC, date, datetime
+from datetime import date
 from typing import Any
 
 from sqlalchemy import select
@@ -46,7 +46,7 @@ AGIRLIK_ONEM: dict[str, str] = {
 
 
 def yillik_kod(onek: str, kimlik: int) -> str:
-    return f"{onek}-{datetime.now(UTC).year}-{kimlik:05d}"
+    return f"{onek}-{is_gunu().year}-{kimlik:05d}"
 
 
 def _norm(s: str) -> str:

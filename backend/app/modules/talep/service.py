@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import CakismaHatasi, DogrulamaHatasi
 from app.core.sla import SlaAdayi, sla_asildi_yayinla
+from app.core.zaman import is_gunu
 from app.modules.talep import durum as tdurum
 from app.modules.talep.models import Talep
 
@@ -28,7 +29,7 @@ def talep_gecici_kod() -> str:
 
 def talep_kalici_kod(talep_id: int) -> str:
     """İnsan-okur talep numarası: ``TL-{yıl}-{id:06d}``."""
-    return f"TL-{datetime.now(UTC).year}-{talep_id:06d}"
+    return f"TL-{is_gunu().year}-{talep_id:06d}"
 
 
 async def talep_durum_gecisi(db: AsyncSession, talep: Talep, *, hedef: str) -> Talep:

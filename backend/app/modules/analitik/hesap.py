@@ -11,6 +11,15 @@ from __future__ import annotations
 from app.modules.uretim.oee import OeeSonuc, oee_hesapla
 
 
+def duruslu(durus_dk: float, ek_durus_dk: float, planlanan_dk: float) -> float:
+    """Sayaçtan gelen duruş + kayıtlı duruş (S24), planlanan süreyle sınırlı.
+
+    Sınır makine (ve gün) başına uygulanır: planlı süresi dışında duran bir makinenin duruşu,
+    toplama eklenince çalışan makinelerin kullanılabilirliğini düşürmesin.
+    """
+    return min(durus_dk + ek_durus_dk, max(planlanan_dk, durus_dk))
+
+
 def donem_oee(
     *,
     planlanan_sure_dk: float,

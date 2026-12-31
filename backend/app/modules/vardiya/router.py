@@ -17,6 +17,7 @@ from app.core.audit import denetim_yaz
 from app.core.db.session import get_session
 from app.core.deps import izin_gerekli, modul_gerekli, tenant_cozumle
 from app.core.exceptions import CakismaHatasi, KaynakBulunamadi
+from app.core.guncelle import alanlari_uygula
 from app.core.responses import Zarf, basari
 from app.kimlik.models import Kullanici
 from app.modules.vardiya.models import Vardiya
@@ -104,10 +105,7 @@ async def vardiya_guncelle(
     vardiya = await db.get(Vardiya, vardiya_id)
     if vardiya is None:
         raise KaynakBulunamadi("Vardiya bulunamadı")
-    degisen = govde.model_dump(exclude_unset=True)
-    for alan, deger in degisen.items():
-        if deger is not None:
-            setattr(vardiya, alan, deger)
+    alanlari_uygula(vardiya, govde)
     await db.flush()
     await denetim_yaz(
         db, eylem="guncelle", kaynak="vardiya", kaynak_id=str(vardiya.id), kullanici=kullanici

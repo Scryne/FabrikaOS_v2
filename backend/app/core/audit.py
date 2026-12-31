@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import BigInteger, String
+from sqlalchemy import BigInteger, String, select
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -64,3 +64,22 @@ async def denetim_yaz(
     session.add(kayit)
     await session.flush()
     return kayit
+
+
+async def duzenledi_mi(db: AsyncSession, kaynak: str, kaynak_id: int, kullanici: Kullanici) -> bool:
+    """Kullanıcı bu kaydın içeriğini değiştirdi mi (denetim izinden)?
+
+    Görev ayrımı yalnız kaydı açana bakınca atlanabiliyordu: başkasının taslağındaki tutarı
+    değiştiren kişi kendi değişikliğini onaylayabiliyordu.
+    """
+    kayit = await db.scalar(
+        select(DenetimIzi.id)
+        .where(
+            DenetimIzi.kaynak == kaynak,
+            DenetimIzi.kaynak_id == str(kaynak_id),
+            DenetimIzi.eylem == "guncelle",
+            DenetimIzi.kullanici_id == kullanici.id,
+        )
+        .limit(1)
+    )
+    return kayit is not None

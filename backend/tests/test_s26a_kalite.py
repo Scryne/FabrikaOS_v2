@@ -252,7 +252,13 @@ async def test_zamanli_taramalar_isciden_bir_kez(
     sm = async_sessionmaker(test_engine, expire_on_commit=False)
     once = await _olay_sayisi("kalibrasyon.yaklasiyor")
     ilk = await tenant_zamanli_taramalar(sm, "alfa")
-    assert set(ilk) == {"sozlesme.yaklasiyor", "sla.asildi", "kalibrasyon.yaklasiyor"}
+    assert set(ilk) == {
+        "sozlesme.yaklasiyor",
+        "sla.asildi",
+        "kalibrasyon.yaklasiyor",
+        "yarim.kalan",
+        "kvkk.temizlik",
+    }
     assert all(v is not None for v in ilk.values()), ilk
     assert (ilk["kalibrasyon.yaklasiyor"] or 0) >= 1
     assert await _olay_sayisi("kalibrasyon.yaklasiyor") > once

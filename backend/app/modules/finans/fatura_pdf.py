@@ -13,6 +13,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
+from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_RIGHT
@@ -138,9 +139,9 @@ def fatura_pdf(
         satirlar.append(
             [
                 Paragraph(str(i), _stil(8.5)),
-                Paragraph(k.aciklama, _stil(8.5)),
+                Paragraph(escape(k.aciklama), _stil(8.5)),
                 Paragraph(miktar_metni(k.miktar), sag),
-                Paragraph(k.birim, _stil(8.5)),
+                Paragraph(escape(k.birim), _stil(8.5)),
                 Paragraph(para(k.birim_fiyat, para_birimi), sag),
                 Paragraph(f"%{k.kdv_orani}", sag),
                 Paragraph(para(k.satir_tutari, para_birimi), sag),
@@ -197,7 +198,7 @@ def fatura_pdf(
         akis += [
             Spacer(1, 6 * mm),
             Paragraph("Notlar", _stil(8, True, _SOLUK)),
-            Paragraph(aciklama.replace("\n", "<br/>"), _stil(9)),
+            Paragraph(escape(aciklama).replace("\n", "<br/>"), _stil(9)),
         ]
 
     def sayfa(c: object, d: object) -> None:

@@ -20,6 +20,7 @@ from app.core.audit import denetim_yaz
 from app.core.db.session import get_session
 from app.core.deps import izin_gerekli, modul_gerekli, tenant_cozumle
 from app.core.exceptions import CakismaHatasi, DogrulamaHatasi, KaynakBulunamadi
+from app.core.guncelle import alanlari_uygula
 from app.core.responses import Zarf, basari, sayfali
 from app.core.sorgu import icerir
 from app.kimlik.models import Kullanici
@@ -194,9 +195,7 @@ async def urun_guncelle(
     urun = await db.get(Urun, urun_id)
     if urun is None:
         raise KaynakBulunamadi("Ürün bulunamadı")
-    for alan, deger in govde.model_dump(exclude_unset=True).items():
-        if deger is not None:
-            setattr(urun, alan, deger)
+    alanlari_uygula(urun, govde)
     await db.flush()
     await denetim_yaz(
         db, eylem="guncelle", kaynak="urun", kaynak_id=str(urun.id), kullanici=kullanici

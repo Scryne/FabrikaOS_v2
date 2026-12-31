@@ -291,7 +291,9 @@ async def sayim_onayla(
             ),
             kaynak=oturum.kod[:50],
             olusturan_kullanici_id=onaylayan.id,
-            idempotency_anahtari=f"sayim-{satir.id}",
+            # Kimlik tek başına yetmez: göç geri alınıp yinelenince satır kimlikleri 1'den başlar,
+            # eski hareketin anahtarıyla çakışan sayım onaylanamazdı.
+            idempotency_anahtari=f"sayim-{satir.id}-{int(oturum.olusturma_tarihi.timestamp())}",
             lokasyon_id=oturum.lokasyon_id,
             lot_no=satir.lot_no,
         )

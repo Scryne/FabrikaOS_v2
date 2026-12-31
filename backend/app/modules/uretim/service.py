@@ -110,6 +110,23 @@ async def makine_oee(
     return oee_toplamdan(toplam), toplam.kayit_sayisi
 
 
+async def oee_ozet_toplamli(
+    db: AsyncSession,
+    *,
+    baslangic: datetime | None = None,
+    bitis: datetime | None = None,
+    vardiya: str | None = None,
+) -> list[tuple[int, str, OeeToplam]]:
+    """Makine başına OEE girdileri, kayıtlı duruşlar eklenmiş (pano ve dış veri ortak yolu)."""
+    satirlar = await repository.oee_ozet(db, baslangic=baslangic, bitis=bitis, vardiya=vardiya)
+    duruslar: dict[int, float] = {}
+    if vardiya is None:
+        duruslar = await durus_repository.pencere_durus_dakikalari(
+            db, baslangic=baslangic, bitis=bitis
+        )
+    return [(mid, kod, _duruslu(t, duruslar.get(mid, 0.0))) for mid, kod, t in satirlar]
+
+
 async def oee_ozet(
     db: AsyncSession,
     *,
@@ -117,16 +134,8 @@ async def oee_ozet(
     bitis: datetime | None = None,
     vardiya: str | None = None,
 ) -> list[tuple[int, str, OeeSonuc, int]]:
-    satirlar = await repository.oee_ozet(db, baslangic=baslangic, bitis=bitis, vardiya=vardiya)
-    duruslar: dict[int, float] = {}
-    if vardiya is None:
-        duruslar = await durus_repository.pencere_durus_dakikalari(
-            db, baslangic=baslangic, bitis=bitis
-        )
-    return [
-        (mid, kod, oee_toplamdan(_duruslu(t, duruslar.get(mid, 0.0))), t.kayit_sayisi)
-        for mid, kod, t in satirlar
-    ]
+    satirlar = await oee_ozet_toplamli(db, baslangic=baslangic, bitis=bitis, vardiya=vardiya)
+    return [(mid, kod, oee_toplamdan(t), t.kayit_sayisi) for mid, kod, t in satirlar]
 
 
 async def _oee_dustu_bildirildi_mi(db: AsyncSession, makine_id: int, tarih: date) -> bool:

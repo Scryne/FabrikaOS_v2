@@ -13,7 +13,10 @@ from typing import Any
 from sqlalchemy import Float, cast, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.zaman import yerel_gun
+from app.modules.analitik.hesap import duruslu
 from app.modules.bakim.models import BakimPlani
+from app.modules.durus.repository import gunluk_durus_dakikalari
 from app.modules.enerji.models import EnerjiTuketim
 from app.modules.isemri.durum import TERMINAL_DURUMLAR
 from app.modules.isemri.models import IsEmri
@@ -26,23 +29,16 @@ _ACIK_ISEMRI_DURUMLARI = frozenset({"acik", "atandi", "devam_ediyor"})
 assert not (_ACIK_ISEMRI_DURUMLARI & TERMINAL_DURUMLAR)
 
 
+_TOPLANAN = ("kayit_sayisi", "planlanan", "durus", "toplam_adet", "saglam_adet", "ideal_toplam_sn")
+
+
 async def uretim_toplamlari(db: AsyncSession, *, esik: datetime) -> dict[str, Any]:
-    """Dönem üretim bileşen toplamları (OEE girdileri)."""
-    satir = (
-        await db.execute(
-            select(
-                func.count().label("kayit_sayisi"),
-                func.coalesce(func.sum(UretimVerisi.planlanan_sure_dk), 0.0).label("planlanan"),
-                func.coalesce(func.sum(UretimVerisi.durus_sure_dk), 0.0).label("durus"),
-                func.coalesce(func.sum(UretimVerisi.toplam_adet), 0).label("toplam_adet"),
-                func.coalesce(func.sum(UretimVerisi.saglam_adet), 0).label("saglam_adet"),
-                func.coalesce(
-                    func.sum(UretimVerisi.ideal_cevrim_sn * UretimVerisi.toplam_adet), 0.0
-                ).label("ideal_toplam_sn"),
-            ).where(UretimVerisi.zaman >= esik)
-        )
-    ).one()
-    return dict(satir._mapping)
+    """Dönem üretim bileşen toplamları (OEE girdileri): günlük serinin toplamı."""
+    toplam: dict[str, Any] = dict.fromkeys(_TOPLANAN, 0)
+    for gun in await gunluk_uretim_serisi(db, esik=esik):
+        for alan in _TOPLANAN:
+            toplam[alan] += gun[alan]
+    return toplam
 
 
 async def makine_durum_kirilimi(db: AsyncSession) -> dict[str, int]:
@@ -158,10 +154,11 @@ async def bakim_kpi(db: AsyncSession, *, simdi: datetime) -> dict[str, int]:
 
 async def gunluk_uretim_serisi(db: AsyncSession, *, esik: datetime) -> list[dict[str, Any]]:
     """Günlük üretim bileşen toplamları (trend; artan tarih sırası)."""
-    gun = func.date_trunc("day", UretimVerisi.zaman).label("gun")
+    gun = yerel_gun(UretimVerisi.zaman).label("gun")
     sonuc = await db.execute(
         select(
             gun,
+            UretimVerisi.makine_id,
             func.count().label("kayit_sayisi"),
             func.coalesce(func.sum(UretimVerisi.planlanan_sure_dk), 0.0).label("planlanan"),
             func.coalesce(func.sum(UretimVerisi.durus_sure_dk), 0.0).label("durus"),
@@ -172,13 +169,22 @@ async def gunluk_uretim_serisi(db: AsyncSession, *, esik: datetime) -> list[dict
             ).label("ideal_toplam_sn"),
         )
         .where(UretimVerisi.zaman >= esik)
-        .group_by(gun)
+        .group_by(gun, UretimVerisi.makine_id)
         .order_by(gun)
     )
-    satirlar: list[dict[str, Any]] = []
-    for satir in sonuc.all():
-        veri = dict(satir._mapping)
-        zaman = veri["gun"]
-        veri["gun"] = zaman.date() if isinstance(zaman, datetime) else date.fromisoformat(zaman)
-        satirlar.append(veri)
-    return satirlar
+    duruslar = await gunluk_durus_dakikalari(db, baslangic=esik)
+    gunler: dict[date, dict[str, Any]] = {}
+    for satir in sonuc.mappings():
+        g = satir["gun"].date()
+        hedef = gunler.setdefault(g, {"gun": g, **dict.fromkeys(_TOPLANAN, 0)})
+        for alan in _TOPLANAN:
+            hedef[alan] += (
+                duruslu(
+                    satir["durus"],
+                    duruslar.get((satir["makine_id"], g), 0.0),
+                    satir["planlanan"],
+                )
+                if alan == "durus"
+                else satir[alan]
+            )
+    return list(gunler.values())

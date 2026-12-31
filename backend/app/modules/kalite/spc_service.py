@@ -156,7 +156,7 @@ async def kalibrasyon_tara(
 
 
 def plan_kodu(plan_id: int) -> str:
-    return f"KP-{datetime.now(UTC).year}-{plan_id:05d}"
+    return f"KP-{is_gunu().year}-{plan_id:05d}"
 
 
 async def plan_getir(db: AsyncSession, plan_id: int) -> KontrolPlani:

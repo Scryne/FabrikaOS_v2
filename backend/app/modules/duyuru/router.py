@@ -17,6 +17,7 @@ from app.core.db.session import get_session
 from app.core.deps import izin_gerekli, modul_gerekli, tenant_cozumle
 from app.core.exceptions import DogrulamaHatasi, KaynakBulunamadi
 from app.core.gercekzaman import yayinla
+from app.core.guncelle import alanlari_uygula
 from app.core.olaylar import olay_yayinla
 from app.core.responses import Zarf, basari, sayfali
 from app.kimlik.models import Kullanici
@@ -126,9 +127,7 @@ async def duyuru_guncelle(
         raise KaynakBulunamadi("Duyuru bulunamadı")
     if govde.onem is not None:
         _onem_dogrula(govde.onem)
-    for alan, deger in govde.model_dump(exclude_unset=True).items():
-        if deger is not None:
-            setattr(duyuru, alan, deger)
+    alanlari_uygula(duyuru, govde)
     await db.flush()
     await denetim_yaz(
         db, eylem="guncelle", kaynak="duyuru", kaynak_id=str(duyuru.id), kullanici=kullanici
@@ -147,9 +146,17 @@ async def duyuru_yayinla(
     db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
-    duyuru = await repository.getir(db, duyuru_id)
+    duyuru = await repository.getir(db, duyuru_id, kilitli=True)
     if duyuru is None:
         raise KaynakBulunamadi("Duyuru bulunamadı")
+    if duyuru.yayinda:
+        # Çift tıklama ya da yeniden deneme herkese ikinci bildirimi göndermesin.
+        return basari(_cevap(duyuru), mesaj="Duyuru zaten yayında")
+    if duyuru.bitis_tarihi is not None and duyuru.bitis_tarihi <= datetime.now(UTC):
+        raise DogrulamaHatasi(
+            "Duyurunun bitiş tarihi geçmiş",
+            detaylar=[{"alan": "bitis_tarihi", "mesaj": "Yayınlamadan önce ileri bir tarih verin"}],
+        )
     duyuru.yayinda = True
     duyuru.yayin_tarihi = datetime.now(UTC)
     await db.flush()
@@ -158,7 +165,12 @@ async def duyuru_yayinla(
     await olay_yayinla(
         db,
         olay_turu="duyuru.yeni",
-        govde={"kaynak_tur": "duyuru", "kaynak_id": duyuru.id, "baslik": duyuru.baslik},
+        govde={
+            "kaynak_tur": "duyuru",
+            "kaynak_id": duyuru.id,
+            "baslik": duyuru.baslik,
+            "hedef_departman": duyuru.hedef_departman,
+        },
     )
     await denetim_yaz(
         db, eylem="yayinla", kaynak="duyuru", kaynak_id=str(duyuru.id), kullanici=kullanici

@@ -9,7 +9,7 @@ relay) S18'e bırakıldı (olay outbox'ta ``durum='beklemede'`` kalır).
 from __future__ import annotations
 
 import uuid
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -29,7 +29,7 @@ def sozlesme_gecici_kod() -> str:
 
 def sozlesme_kalici_kod(sozlesme_id: int) -> str:
     """İnsan-okur sözleşme numarası: ``SZ-{yıl}-{id:06d}``."""
-    return f"SZ-{datetime.now(UTC).year}-{sozlesme_id:06d}"
+    return f"SZ-{is_gunu().year}-{sozlesme_id:06d}"
 
 
 async def sozlesme_durum_gecisi(db: AsyncSession, sozlesme: Sozlesme, *, hedef: str) -> Sozlesme:

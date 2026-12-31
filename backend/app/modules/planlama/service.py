@@ -77,11 +77,16 @@ async def cizelge_hesapla(
         for v in (await db.execute(select(Vardiya).where(Vardiya.aktif))).scalars()
     ]
     varsayilan_vardiya = not vardiyalar
-    pencereler = cizelge.vardiya_pencereleri(
-        vardiyalar or VARSAYILAN_VARDIYA, ilk_gun, gun_sayisi, tz
-    )
-    simdi = datetime.now(tz).replace(second=0, microsecond=0)
     gun_basi = datetime.combine(ilk_gun, time(0), tz)
+    # Bir gün geriden: dün 22:00'de başlayan gece vardiyası bu sabahın kapasitesidir.
+    pencereler = [
+        cizelge.Pencere(max(p.baslangic, gun_basi), p.bitis)
+        for p in cizelge.vardiya_pencereleri(
+            vardiyalar or VARSAYILAN_VARDIYA, ilk_gun - timedelta(days=1), gun_sayisi + 1, tz
+        )
+        if p.bitis > gun_basi
+    ]
+    simdi = datetime.now(tz).replace(second=0, microsecond=0)
     baslangic = max(simdi, gun_basi) if ilk_gun <= is_gunu() else gun_basi
 
     sorgu = (

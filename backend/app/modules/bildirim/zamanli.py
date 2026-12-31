@@ -29,6 +29,7 @@ from app.modules.kalite.spc_service import kalibrasyon_tara
 from app.modules.rapor.models import Rapor
 from app.modules.sozlesme.service import yaklasan_tara
 from app.modules.uyum.models import KvkkIhraci
+from app.modules.uyum.service import suresi_dolanlari_temizle
 
 logger = logging.getLogger("app.bildirim.zamanli")
 
@@ -87,6 +88,17 @@ async def tenant_zamanli_taramalar(
             sonuc[ad] = None
             hata_bildir(exc)
             logger.exception("zamanlı tarama hatası: tenant=%s tarama=%s", slug, ad)
+    # KVKK ihraçları: süresi dolan kişisel veri dosyası kimse düğmeye basmasa da silinir. Kendi
+    # içinde commit ettiği için (önce işaret, sonra imha) dış transaction açılmaz.
+    try:
+        async with sm() as session:
+            await search_path_ayarla(session, slug)
+            sonuc["kvkk.temizlik"] = await suresi_dolanlari_temizle(session, slug=slug)
+            await session.commit()
+    except Exception as exc:  # noqa: BLE001 — imha hatası bildirimleri durdurmaz
+        sonuc["kvkk.temizlik"] = None
+        hata_bildir(exc)
+        logger.exception("KVKK ihraç temizliği hatası: tenant=%s", slug)
     if any(sonuc.values()):
         logger.info("zamanlı taramalar: tenant=%s %s", slug, sonuc)
     return sonuc

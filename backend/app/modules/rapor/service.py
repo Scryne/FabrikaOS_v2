@@ -32,6 +32,7 @@ from app.core.db.tenancy import search_path_ayarla
 from app.core.exceptions import DogrulamaHatasi
 from app.core.gercekzaman import yayinla
 from app.core.olaylar import olay_yayinla
+from app.core.zaman import is_gunu, is_saat_dilimi
 from app.modules.analitik.hesap import donem_oee, fire_orani
 from app.modules.dys.depolama import arka_plan_hatasi, nesne_depo_al, nesne_oku
 from app.modules.rapor import repository
@@ -97,7 +98,7 @@ def bicim_dogrula(bicim: str) -> None:
 
 def rapor_kalici_kod(rapor_id: int) -> str:
     """İnsan-okur rapor numarası: ``RP-{yıl}-{id:06d}``."""
-    return f"RP-{datetime.now(UTC).year}-{rapor_id:06d}"
+    return f"RP-{is_gunu().year}-{rapor_id:06d}"
 
 
 def rapor_nesne_anahtari(slug: str, rapor_id: int, dosya_adi: str) -> str:
@@ -212,13 +213,15 @@ def _pencere(kayit: Rapor) -> datetime:
 
 
 def _d(deger: datetime | None) -> str:
-    return deger.strftime("%Y-%m-%d %H:%M") if deger is not None else ""
+    return (
+        deger.astimezone(is_saat_dilimi()).strftime("%Y-%m-%d %H:%M") if deger is not None else ""
+    )
 
 
 async def _icerik_hazirla(db: AsyncSession, slug: str, kayit: Rapor) -> RaporIcerik:
     """Tür-bazlı satırları çekip biçimden bağımsız ``RaporIcerik`` kurar."""
     esik = _pencere(kayit)
-    alt_baslik = f"{kayit.kod} • {slug} • {esik:%Y-%m-%d} → {datetime.now(UTC):%Y-%m-%d}"
+    alt_baslik = f"{kayit.kod} • {slug} • {is_gunu(esik)} → {is_gunu()}"
     baslik = _TUR_BASLIKLARI[kayit.tur]
 
     if kayit.tur == "uretim":

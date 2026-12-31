@@ -30,8 +30,7 @@ from app.modules.entegrasyon.schemas import (
 )
 from app.modules.stok.models import Malzeme, SatinalmaTalebi
 from app.modules.stok.talep_durum import DURUMLAR as TALEP_DURUMLARI
-from app.modules.uretim import repository as uretim_repository
-from app.modules.uretim.service import oee_toplamdan
+from app.modules.uretim.service import oee_ozet_toplamli, oee_toplamdan
 
 router = APIRouter(
     prefix="/entegrasyon",
@@ -136,7 +135,7 @@ async def uretim_ozeti(
     """``gun`` (iş günü, varsayılan bugün) için makine başına üretim/fire + OEE."""
     gun = gun or is_gunu()
     baslangic, bitis = gun_araligi(gun)
-    satirlar = await uretim_repository.oee_ozet(db, baslangic=baslangic, bitis=bitis)
+    satirlar = await oee_ozet_toplamli(db, baslangic=baslangic, bitis=bitis)
     veri: list[dict[str, Any]] = []
     for makine_id, kod, toplam in satirlar:
         sonuc = oee_toplamdan(toplam)

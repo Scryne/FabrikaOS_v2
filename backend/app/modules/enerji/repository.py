@@ -15,6 +15,7 @@ from typing import Any
 from sqlalchemy import TIMESTAMP, BigInteger, String, bindparam, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import get_settings
 from app.core.sorgu import siralama_uygula
 from app.modules.enerji.models import EnerjiTuketim
 from app.modules.uretim.models import Makine
@@ -47,7 +48,7 @@ async def olcum_listele(
     if baslangic is not None:
         filtreler.append(EnerjiTuketim.zaman >= baslangic)
     if bitis is not None:
-        filtreler.append(EnerjiTuketim.zaman <= bitis)
+        filtreler.append(EnerjiTuketim.zaman < bitis)
 
     kosul = select(EnerjiTuketim)
     sayim = select(func.count()).select_from(EnerjiTuketim)
@@ -77,7 +78,7 @@ async def trend(
     aralik: str = "saat",
 ) -> list[dict[str, Any]]:
     # aralik beyaz-liste (server-side) → f-string güvenli.
-    zaman_ifade = "time_bucket(INTERVAL '1 day', kova)" if aralik == "gun" else "kova"
+    zaman_ifade = "time_bucket(INTERVAL '1 day', kova, :dilim)" if aralik == "gun" else "kova"
     # asyncpg, NULL parametre için tür çıkarımı yapamaz → bindparam ile explicit tür belirt.
     sql = text(
         f"""
@@ -93,6 +94,7 @@ async def trend(
         ORDER BY 1
         """
     ).bindparams(
+        *([bindparam("dilim", get_settings().is_saat_dilimi)] if aralik == "gun" else []),
         bindparam("makine_id", type_=BigInteger()),
         bindparam("enerji_turu", type_=String()),
         bindparam("baslangic", type_=TIMESTAMP(timezone=True)),

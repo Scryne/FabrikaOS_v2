@@ -9,12 +9,14 @@ from __future__ import annotations
 import uuid
 from datetime import UTC, date, datetime
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import CakismaHatasi, DogrulamaHatasi, YetkiHatasi
+from app.core.zaman import is_gunu
 from app.kimlik.models import Kullanici
 from app.modules.ik import izin_durum
-from app.modules.ik.models import IzinTalebi
+from app.modules.ik.models import IzinTalebi, Personel
 from app.modules.ik.olgunluk import onay_oncesi_bakiye_kontrol
 
 
@@ -24,7 +26,7 @@ def izin_gecici_kod() -> str:
 
 def izin_kalici_kod(izin_id: int) -> str:
     """İnsan-okur izin talebi numarası: ``IZ-{yıl}-{id:06d}``."""
-    return f"IZ-{datetime.now(UTC).year}-{izin_id:06d}"
+    return f"IZ-{is_gunu().year}-{izin_id:06d}"
 
 
 def tc_maskele(tc: str) -> str:
@@ -63,6 +65,16 @@ async def izin_durum_gecisi(
         and izin.talep_eden_kullanici_id == onaylayan.id
     ):
         raise YetkiHatasi("İzin talebini giren kullanıcı onaylayamaz (görev ayrımı)")
+    if (
+        hedef == "onaylandi"
+        and onaylayan is not None
+        and await db.scalar(
+            select(Personel.id).where(
+                Personel.id == izin.personel_id, Personel.kullanici_id == onaylayan.id
+            )
+        )
+    ):
+        raise YetkiHatasi("Kendi izninizi onaylayamazsınız (görev ayrımı)")
     if hedef not in izin_durum.DURUMLAR:
         raise DogrulamaHatasi(
             "Geçersiz durum",
@@ -82,6 +94,21 @@ async def izin_durum_gecisi(
     if hedef == "onaylandi":
         # S26-B: yıllık izin bakiyeden düşer; aşım 409 (personel kilitli, ADR-0044).
         await onay_oncesi_bakiye_kontrol(db, izin)
+        cakisan = await db.scalar(
+            select(IzinTalebi.kod)
+            .where(
+                IzinTalebi.personel_id == izin.personel_id,
+                IzinTalebi.id != izin.id,
+                IzinTalebi.durum == "onaylandi",
+                IzinTalebi.baslangic_tarihi <= izin.bitis_tarihi,
+                IzinTalebi.bitis_tarihi >= izin.baslangic_tarihi,
+            )
+            .limit(1)
+        )
+        if cakisan is not None:
+            raise CakismaHatasi(
+                f"Bu tarihlerde onaylı başka izin var: {cakisan}", hata_kodu="IZIN_CAKISMA"
+            )
 
     izin.durum = hedef
     if hedef in ("onaylandi", "reddedildi"):

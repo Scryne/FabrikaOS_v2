@@ -20,6 +20,7 @@ from app.core.audit import denetim_yaz
 from app.core.db.session import get_session
 from app.core.deps import izin_gerekli, modul_gerekli, tenant_cozumle
 from app.core.exceptions import CakismaHatasi, DogrulamaHatasi, KaynakBulunamadi
+from app.core.guncelle import alanlari_uygula
 from app.core.responses import Zarf, basari, sayfali
 from app.kimlik.models import Kullanici
 from app.modules.durus import repository
@@ -159,9 +160,7 @@ async def neden_guncelle(
         raise KaynakBulunamadi("Duruş nedeni bulunamadı")
     if govde.sinif is not None:
         _sinif_dogrula(govde.sinif)
-    for alan, deger in govde.model_dump(exclude_unset=True).items():
-        if deger is not None:
-            setattr(neden, alan, deger)
+    alanlari_uygula(neden, govde)
     await db.flush()
     await denetim_yaz(
         db, eylem="guncelle", kaynak="durus_nedeni", kaynak_id=str(neden.id), kullanici=kullanici

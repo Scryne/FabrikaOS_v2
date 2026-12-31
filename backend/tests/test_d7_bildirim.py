@@ -37,10 +37,10 @@ async def test_gec_commit_olan_olay_atlanmaz(test_db: str, sm: _SM, oturum: Asyn
         await gec.begin()
         await search_path_ayarla(gec, "alfa")
         olay = await olay_yayinla(
-            gec, olay_turu="stok.kritik", govde={"malzeme_id": 1, "kod": "GEC"}
+            gec, olay_turu="stok.kritik", govde={"malzeme_id": 900_001, "kod": "GEC"}
         )
         gec_id = olay.id
-        sonraki = await _olay_ekle(sm, "alfa", "stok.kritik", {"malzeme_id": 2, "kod": "ERKEN"})
+        sonraki = await _olay_ekle(sm, "alfa", "stok.kritik", {"malzeme_id": 900_002, "kod": "ERKEN"})
         assert sonraki > gec_id
         await tenant_uretici_turu(sm, "alfa")
         await gec.commit()
@@ -93,7 +93,7 @@ async def test_iki_relay_ayni_teslimati_bir_kez_gonderir(temiz: _SM) -> None:  #
     async with temiz() as s, s.begin():
         await search_path_ayarla(s, "alfa")
         for i in range(5):
-            await olay_yayinla(s, olay_turu="stok.kritik", govde={"malzeme_id": i})
+            await olay_yayinla(s, olay_turu="stok.kritik", govde={"malzeme_id": 900_000 + i})
     alinan: list[str] = []
 
     async def alici(istek: httpx.Request) -> httpx.Response:
@@ -114,7 +114,7 @@ async def test_yarida_kesilen_tur_gonderileni_yeniden_yollamaz(temiz: _SM) -> No
     async with temiz() as s, s.begin():
         await search_path_ayarla(s, "alfa")
         for i in range(2):
-            await olay_yayinla(s, olay_turu="stok.kritik", govde={"malzeme_id": i})
+            await olay_yayinla(s, olay_turu="stok.kritik", govde={"malzeme_id": 900_000 + i})
     sayac = 0
 
     def alici(istek: httpx.Request) -> httpx.Response:

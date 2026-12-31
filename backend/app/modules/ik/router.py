@@ -25,6 +25,7 @@ from app.core.exceptions import (
     YetkiHatasi,
 )
 from app.core.gercekzaman import yayinla
+from app.core.guncelle import alanlari_uygula
 from app.core.responses import Zarf, basari, sayfali
 from app.core.zaman import is_gunu
 from app.kimlik.models import Kullanici
@@ -173,23 +174,24 @@ async def personel_guncelle(
     personel = await repository.personel_getir(db, personel_id)
     if personel is None:
         raise KaynakBulunamadi("Personel bulunamadı")
-    for alan in (
-        "ad",
-        "soyad",
-        "tc_kimlik_no",
-        "dogum_tarihi",
-        "telefon",
-        "eposta",
-        "departman",
-        "unvan",
-        "ise_giris_tarihi",
-        "yillik_izin_hakki",
-        "kullanici_id",
-        "aktif",
-    ):
-        deger = getattr(govde, alan)
-        if deger is not None:
-            setattr(personel, alan, deger)
+    alanlari_uygula(
+        personel,
+        govde,
+        (
+            "ad",
+            "soyad",
+            "tc_kimlik_no",
+            "dogum_tarihi",
+            "telefon",
+            "eposta",
+            "departman",
+            "unvan",
+            "ise_giris_tarihi",
+            "yillik_izin_hakki",
+            "kullanici_id",
+            "aktif",
+        ),
+    )
     await db.flush()
     await denetim_yaz(
         db, eylem="guncelle", kaynak="personel", kaynak_id=str(personel.id), kullanici=kullanici
@@ -332,7 +334,7 @@ async def izin_guncelle(
     db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
-    izin = await repository.izin_getir(db, izin_id)
+    izin = await repository.izin_getir_kilitli(db, izin_id)
     if izin is None:
         raise KaynakBulunamadi("İzin talebi bulunamadı")
     if izin.durum != "taslak":

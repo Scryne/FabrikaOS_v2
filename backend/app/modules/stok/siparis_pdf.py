@@ -13,6 +13,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
+from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_RIGHT
@@ -73,11 +74,14 @@ def _stil(
 
 
 def _kunye(baslik: str, f: PdfFirma) -> list[Paragraph]:
-    satirlar = [Paragraph(baslik, _stil(7.5, True, _SOLUK)), Paragraph(f.ad, _stil(10, True))]
+    satirlar = [
+        Paragraph(baslik, _stil(7.5, True, _SOLUK)),
+        Paragraph(escape(f.ad), _stil(10, True)),
+    ]
     vergi = " · ".join(x for x in (f.vergi_dairesi, f.vergi_no and f"VKN {f.vergi_no}") if x)
     for x in (vergi, f.adres, f.il, " · ".join(y for y in (f.telefon, f.eposta) if y)):
         if x:
-            satirlar.append(Paragraph(x, _stil(8.5, renk=_SOLUK)))
+            satirlar.append(Paragraph(escape(x), _stil(8.5, renk=_SOLUK)))
     return satirlar
 
 
@@ -172,9 +176,9 @@ def siparis_pdf(
         satirlar.append(
             [
                 Paragraph(str(i), _stil(8.5)),
-                Paragraph(f"<b>{k.malzeme_kod}</b> {k.malzeme_ad}", _stil(8.5)),
+                Paragraph(f"<b>{escape(k.malzeme_kod)}</b> {escape(k.malzeme_ad)}", _stil(8.5)),
                 Paragraph(miktar(k.miktar), sag),
-                Paragraph(k.birim, _stil(8.5)),
+                Paragraph(escape(k.birim), _stil(8.5)),
                 Paragraph(bf, sag),
                 Paragraph(tutar, sag),
             ]
@@ -220,7 +224,7 @@ def siparis_pdf(
         akis += [
             Spacer(1, 5 * mm),
             Paragraph("Notlar", _stil(8, True, _SOLUK)),
-            Paragraph(aciklama.replace("\n", "<br/>"), _stil(9)),
+            Paragraph(escape(aciklama).replace("\n", "<br/>"), _stil(9)),
         ]
 
     akis.append(Spacer(1, 16 * mm))

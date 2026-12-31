@@ -16,8 +16,8 @@ async def ekle(db: AsyncSession, duyuru: Duyuru) -> Duyuru:
     return duyuru
 
 
-async def getir(db: AsyncSession, duyuru_id: int) -> Duyuru | None:
-    return await db.get(Duyuru, duyuru_id)
+async def getir(db: AsyncSession, duyuru_id: int, *, kilitli: bool = False) -> Duyuru | None:
+    return await db.get(Duyuru, duyuru_id, with_for_update=True if kilitli else None)
 
 
 async def listele(

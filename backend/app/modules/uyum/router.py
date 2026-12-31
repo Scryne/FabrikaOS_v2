@@ -32,6 +32,7 @@ from app.core.exceptions import (
 )
 from app.core.responses import Zarf, basari, sayfali
 from app.core.sorgu import icerir
+from app.core.zaman import is_gunu
 from app.kimlik.models import Kullanici
 from app.modules.uyum import models, service
 from app.modules.uyum.models import CONSENT_TURLERI, ConsentKaydi, KvkkIhraci
@@ -261,7 +262,7 @@ async def ihrac_baslat(
     )
     db.add(kayit)
     await db.flush()
-    kayit.kod = f"KV-{datetime.now(UTC).year}-{kayit.id:06d}"
+    kayit.kod = f"KV-{is_gunu().year}-{kayit.id:06d}"
     await denetim_yaz(
         db,
         eylem="kvkk_ihrac",

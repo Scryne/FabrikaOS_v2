@@ -16,14 +16,16 @@ from app.control_plane.models import Tenant
 from app.core.audit import denetim_yaz
 from app.core.db.session import get_session
 from app.core.deps import izin_gerekli, modul_gerekli, tenant_cozumle
-from app.core.exceptions import DogrulamaHatasi, KaynakBulunamadi
+from app.core.exceptions import CakismaHatasi, DogrulamaHatasi, KaynakBulunamadi
 from app.core.gercekzaman import yayinla
+from app.core.guncelle import alanlari_uygula
 from app.core.responses import Zarf, basari, sayfali
 from app.core.zaman import is_gunu
 from app.kimlik.models import Kullanici
 from app.modules.crm import repository as crm_repo
 from app.modules.sozlesme import repository, service
 from app.modules.sozlesme.birimler import SOZLESME_TURLERI
+from app.modules.sozlesme.durum import TERMINAL_DURUMLAR
 from app.modules.sozlesme.models import Sozlesme
 from app.modules.sozlesme.schemas import (
     SozlesmeCevapDTO,
@@ -192,11 +194,13 @@ async def sozlesme_guncelle(
     sozlesme = await repository.getir(db, sozlesme_id)
     if sozlesme is None:
         raise KaynakBulunamadi("Sözleşme bulunamadı")
+    if sozlesme.durum in TERMINAL_DURUMLAR:
+        raise CakismaHatasi("Sonlanmış sözleşme düzenlenemez")
     if govde.tur is not None:
         _tur_dogrula(govde.tur)
-    for alan, deger in govde.model_dump(exclude_unset=True).items():
-        if deger is not None:
-            setattr(sozlesme, alan, deger)
+    if govde.bitis_tarihi is not None and govde.bitis_tarihi != sozlesme.bitis_tarihi:
+        sozlesme.yaklasim_bildirildi = False  # uzatılan sözleşme yeni bitişinde de hatırlatılır
+    alanlari_uygula(sozlesme, govde)
     if sozlesme.bitis_tarihi < sozlesme.baslangic_tarihi:
         raise DogrulamaHatasi(
             "Bitiş tarihi başlangıçtan önce olamaz",

@@ -458,7 +458,7 @@ async def odeme_olustur(
         yontem=govde.yontem,
         fatura_id=govde.fatura_id,
         aciklama=govde.aciklama,
-        idempotency_anahtari=idempotency_key,
+        idempotency_anahtari=idempotency_key or govde.idempotency_anahtari,
         kullanici=k,
     )
     if yeni:

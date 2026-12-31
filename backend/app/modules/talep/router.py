@@ -17,6 +17,7 @@ from app.core.db.session import get_session
 from app.core.deps import izin_gerekli, modul_gerekli, tenant_cozumle
 from app.core.exceptions import DogrulamaHatasi, KaynakBulunamadi
 from app.core.gercekzaman import yayinla
+from app.core.guncelle import alanlari_uygula
 from app.core.responses import Zarf, basari, sayfali
 from app.kimlik.models import Kullanici
 from app.modules.crm import repository as crm_repo
@@ -188,9 +189,7 @@ async def talep_guncelle(
         _oncelik_dogrula(govde.oncelik)
     if "firma_id" in guncel:
         await _firma_kontrol(db, govde.firma_id)
-    for alan, deger in guncel.items():
-        if deger is not None:
-            setattr(talep, alan, deger)
+    alanlari_uygula(talep, govde)
     await db.flush()
     await denetim_yaz(
         db, eylem="guncelle", kaynak="talep", kaynak_id=str(talep.id), kullanici=kullanici

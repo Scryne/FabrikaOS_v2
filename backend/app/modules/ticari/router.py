@@ -6,11 +6,11 @@ Tenant-kapsamlı + ``crm:oku`` korumalı.
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db.session import get_session
@@ -61,16 +61,14 @@ async def ticari_ozet(
         )
         or 0
     )
-    yayinli_duyuru = (
-        await db.scalar(select(func.count()).select_from(Duyuru).where(Duyuru.yayinda.is_(True)))
-        or 0
+    gorunen = (  # süresi dolan duyuru artık yayında sayılmaz
+        Duyuru.yayinda.is_(True),
+        or_(Duyuru.bitis_tarihi.is_(None), Duyuru.bitis_tarihi > datetime.now(UTC)),
     )
+    yayinli_duyuru = await db.scalar(select(func.count()).select_from(Duyuru).where(*gorunen)) or 0
 
     son_duyurular_sonuc = await db.execute(
-        select(Duyuru)
-        .where(Duyuru.yayinda.is_(True))
-        .order_by(Duyuru.yayin_tarihi.desc())
-        .limit(_LISTE_SINIRI)
+        select(Duyuru).where(*gorunen).order_by(Duyuru.yayin_tarihi.desc()).limit(_LISTE_SINIRI)
     )
     son_duyurular = son_duyurular_sonuc.scalars().all()
 

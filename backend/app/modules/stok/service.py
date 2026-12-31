@@ -15,6 +15,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.audit import duzenledi_mi
 from app.core.exceptions import CakismaHatasi, DogrulamaHatasi, YetkiHatasi
 from app.core.olaylar import olay_yayinla
 from app.core.zaman import is_gunu
@@ -179,6 +180,12 @@ async def talep_durum_gecisi(
         and talep.talep_eden_kullanici_id == onaylayan.id
     ):
         raise YetkiHatasi("Talebi açan kullanıcı kendi talebini onaylayamaz (görev ayrımı)")
+    if (
+        hedef == "onaylandi"
+        and onaylayan is not None
+        and await duzenledi_mi(db, "satinalma_talebi", talep.id, onaylayan)
+    ):
+        raise YetkiHatasi("Talebi düzenleyen kullanıcı onaylayamaz (görev ayrımı)")
     if hedef not in talep_durum.DURUMLAR:
         raise DogrulamaHatasi(
             "Geçersiz durum",

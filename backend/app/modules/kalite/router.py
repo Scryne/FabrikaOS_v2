@@ -20,8 +20,10 @@ from app.core.db.session import get_session
 from app.core.deps import izin_gerekli, modul_gerekli, tenant_cozumle
 from app.core.exceptions import CakismaHatasi, DogrulamaHatasi, KaynakBulunamadi
 from app.core.gercekzaman import yayinla
+from app.core.guncelle import alanlari_uygula
 from app.core.olaylar import olay_yayinla
 from app.core.responses import Zarf, basari, sayfali
+from app.core.zaman import gun_araligi, is_gunu
 from app.kimlik.models import Kullanici
 from app.modules.crm.models import Firma
 from app.modules.kalite import durum, repository, service
@@ -418,7 +420,7 @@ async def uygunsuzluk_guncelle(
     db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
-    u = await repository.uygunsuzluk_getir(db, uygunsuzluk_id)
+    u = await repository.uygunsuzluk_getir_kilitli(db, uygunsuzluk_id)
     if u is None:
         raise KaynakBulunamadi("Uygunsuzluk bulunamadı")
     if u.durum in durum.TERMINAL_DURUMLAR:
@@ -426,10 +428,7 @@ async def uygunsuzluk_guncelle(
     if govde.onem is not None:
         _onem_dogrula(govde.onem)
         u.onem = govde.onem
-    for alan in ("baslik", "aciklama", "sorumlu_kullanici_id"):
-        deger = getattr(govde, alan)
-        if deger is not None:
-            setattr(u, alan, deger)
+    alanlari_uygula(u, govde, ("baslik", "aciklama", "sorumlu_kullanici_id"))
     await db.flush()
     await denetim_yaz(
         db, eylem="guncelle", kaynak="uygunsuzluk", kaynak_id=str(u.id), kullanici=kullanici
@@ -469,6 +468,15 @@ async def uygunsuzluk_durum(
     return basari(_uygunsuzluk_cevap(u), mesaj="Durum güncellendi")
 
 
+async def _acik_uygunsuzluk(db: AsyncSession, uygunsuzluk_id: int) -> None:
+    """Kaydı kilitler; kapanmış CAPA'nın aksiyonları değişmez (kapanış kanıtı bozulmasın)."""
+    u = await repository.uygunsuzluk_getir_kilitli(db, uygunsuzluk_id)
+    if u is None:
+        raise KaynakBulunamadi("Uygunsuzluk bulunamadı")
+    if u.durum in durum.TERMINAL_DURUMLAR:
+        raise CakismaHatasi("Kapanmış uygunsuzluğun aksiyonları değiştirilemez")
+
+
 @router.post(
     "/uygunsuzluklar/{uygunsuzluk_id}/aksiyonlar",
     response_model=Zarf[UygunsuzlukDetayDTO],
@@ -482,9 +490,7 @@ async def aksiyon_ekle(
     db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
-    u = await repository.uygunsuzluk_getir(db, uygunsuzluk_id)
-    if u is None:
-        raise KaynakBulunamadi("Uygunsuzluk bulunamadı")
+    await _acik_uygunsuzluk(db, uygunsuzluk_id)
     if govde.tur not in CAPA_AKSIYON_TURLERI:
         raise DogrulamaHatasi(
             "Geçersiz aksiyon türü",
@@ -493,7 +499,7 @@ async def aksiyon_ekle(
             ],
         )
     aksiyon = CapaAksiyon(
-        uygunsuzluk_id=u.id,
+        uygunsuzluk_id=uygunsuzluk_id,
         tur=govde.tur,
         aciklama=govde.aciklama,
         sorumlu_kullanici_id=govde.sorumlu_kullanici_id,
@@ -505,11 +511,11 @@ async def aksiyon_ekle(
         db,
         eylem="aksiyon_ekle",
         kaynak="uygunsuzluk",
-        kaynak_id=str(u.id),
+        kaynak_id=str(uygunsuzluk_id),
         kullanici=kullanici,
         detay={"aksiyon_id": aksiyon.id, "tur": aksiyon.tur},
     )
-    tam = await repository.uygunsuzluk_getir_aksiyonlu(db, u.id)
+    tam = await repository.uygunsuzluk_getir_aksiyonlu(db, uygunsuzluk_id)
     assert tam is not None
     return basari(_uygunsuzluk_detay_cevap(tam), mesaj="Aksiyon eklendi")
 
@@ -527,6 +533,7 @@ async def aksiyon_guncelle(
     db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
+    await _acik_uygunsuzluk(db, uygunsuzluk_id)
     aksiyon = await repository.aksiyon_getir(db, aksiyon_id)
     if aksiyon is None or aksiyon.uygunsuzluk_id != uygunsuzluk_id:
         raise KaynakBulunamadi("Aksiyon bulunamadı")
@@ -543,10 +550,7 @@ async def aksiyon_guncelle(
             )
         aksiyon.durum = govde.durum
         aksiyon.tamamlanma_tarihi = datetime.now(UTC) if govde.durum == "tamamlandi" else None
-    for alan in ("aciklama", "sorumlu_kullanici_id", "termin_tarihi"):
-        deger = getattr(govde, alan)
-        if deger is not None:
-            setattr(aksiyon, alan, deger)
+    alanlari_uygula(aksiyon, govde, ("aciklama", "sorumlu_kullanici_id", "termin_tarihi"))
     await db.flush()
     await denetim_yaz(
         db,
@@ -593,7 +597,7 @@ async def kalite_ozet(
     for d, adet in durum_sonuc.all():
         sayac[d] = int(adet)
 
-    ay_basi = datetime.now(UTC).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    ay_basi = gun_araligi(is_gunu().replace(day=1))[0]
     bu_ay = (
         await db.scalar(
             select(func.count())

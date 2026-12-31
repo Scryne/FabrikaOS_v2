@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import ipaddress
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 # --- Kimlik ---
@@ -85,6 +86,35 @@ class PlatformGuvenlikAyarDTO(BaseModel):
     """
 
     ayarlar: dict[str, Any] | None = None
+
+    @field_validator("ayarlar")
+    @classmethod
+    def _bicim(cls, ayarlar: dict[str, Any] | None) -> dict[str, Any] | None:
+        """Tür hatası kuralı sessizce kapatmasın, bozuk IP satırı kiracıyı kilitlemesin."""
+        if ayarlar is None:
+            return None
+        parola = ayarlar.get("parola")
+        if parola is not None:
+            if not isinstance(parola, dict):
+                raise ValueError("parola bir nesne olmalı")
+            uzunluk = parola.get("min_uzunluk")
+            if uzunluk is not None and (type(uzunluk) is not int or not 1 <= uzunluk <= 128):
+                raise ValueError("parola.min_uzunluk 1-128 arası tam sayı olmalı")
+            for alan in ("buyuk_kucuk", "rakam", "ozel_karakter"):
+                if not isinstance(parola.get(alan, False), bool | None):
+                    raise ValueError(f"parola.{alan} true/false olmalı")
+        if not isinstance(ayarlar.get("iki_asama_zorunlu", False), bool | None):
+            raise ValueError("iki_asama_zorunlu true/false olmalı")
+        liste = ayarlar.get("ip_izin_listesi")
+        if liste is not None:
+            if not isinstance(liste, list):
+                raise ValueError("ip_izin_listesi bir liste olmalı")
+            for girdi in liste:
+                try:
+                    ipaddress.ip_network(str(girdi), strict=False)
+                except ValueError as exc:
+                    raise ValueError(f"Geçersiz IP ya da CIDR: {girdi}") from exc
+        return ayarlar
 
 
 class TenantSilDTO(BaseModel):

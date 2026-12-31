@@ -9,8 +9,10 @@ from __future__ import annotations
 import io
 from dataclasses import dataclass, field
 from typing import Any
+from xml.sax.saxutils import escape
 
 from openpyxl import Workbook
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.styles import Font
 from openpyxl.utils import get_column_letter
 from reportlab.lib import colors
@@ -58,8 +60,8 @@ def pdf_uret(icerik: RaporIcerik) -> bytes:
     ince = ParagraphStyle("AltBaslik", parent=normal, textColor=colors.grey)
 
     akis: list[Any] = [
-        Paragraph(icerik.baslik, baslik),
-        Paragraph(icerik.alt_baslik, ince),
+        Paragraph(escape(icerik.baslik), baslik),
+        Paragraph(escape(icerik.alt_baslik), ince),
         Spacer(1, 6 * mm),
     ]
 
@@ -85,10 +87,15 @@ def pdf_uret(icerik: RaporIcerik) -> bytes:
 
     if icerik.ozet:
         akis.append(Spacer(1, 6 * mm))
-        akis.extend(Paragraph(satir, normal) for satir in icerik.ozet)
+        akis.extend(Paragraph(escape(satir), normal) for satir in icerik.ozet)
 
     belge.build(akis)
     return tampon.getvalue()
+
+
+def _xlsx_degeri(deger: Any) -> Any:
+    """Excel'in kabul etmediği denetim karakterleri atılır (tek hücre raporu düşürüyordu)."""
+    return ILLEGAL_CHARACTERS_RE.sub("", deger) if isinstance(deger, str) else deger
 
 
 def xlsx_uret(icerik: RaporIcerik) -> bytes:
@@ -110,12 +117,16 @@ def xlsx_uret(icerik: RaporIcerik) -> bytes:
         ws.cell(row=baslik_satiri, column=sutun).font = kalin
 
     for satir in icerik.satirlar:
-        ws.append(satir)
+        ws.append([_xlsx_degeri(d) for d in satir])
+        # "=" ile başlayan kayıt adı formül değil metindir (Excel'de çalıştırılmasın).
+        for hucre in ws[ws.max_row]:
+            if hucre.data_type == "f":
+                hucre.data_type = "s"
 
     if icerik.ozet:
         ws.append([])
         for ozet_satiri in icerik.ozet:
-            ws.append([ozet_satiri])
+            ws.append([_xlsx_degeri(ozet_satiri)])
 
     # Kolon genişlikleri: içerik uzunluğuna kaba uyum (okunabilirlik).
     for sutun, kolon in enumerate(icerik.kolonlar, start=1):

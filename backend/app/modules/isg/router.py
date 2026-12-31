@@ -20,6 +20,7 @@ from app.core.db.session import get_session
 from app.core.deps import izin_gerekli, modul_gerekli, tenant_cozumle
 from app.core.exceptions import DogrulamaHatasi, KaynakBulunamadi
 from app.core.gercekzaman import yayinla
+from app.core.guncelle import alanlari_uygula
 from app.core.olaylar import olay_yayinla
 from app.core.responses import Zarf, basari, sayfali
 from app.kimlik.models import Kullanici
@@ -209,18 +210,19 @@ async def kaza_guncelle(
                 {"alan": "agirlik", "mesaj": f"Geçerli: {', '.join(sorted(KAZA_AGIRLIKLARI))}"}
             ],
         )
-    for alan in (
-        "yer",
-        "aciklama",
-        "agirlik",
-        "kaybedilen_gun",
-        "yaralanma_turu",
-        "personel_id",
-        "makine_id",
-    ):
-        deger = getattr(govde, alan)
-        if deger is not None:
-            setattr(kaza, alan, deger)
+    alanlari_uygula(
+        kaza,
+        govde,
+        (
+            "yer",
+            "aciklama",
+            "agirlik",
+            "kaybedilen_gun",
+            "yaralanma_turu",
+            "personel_id",
+            "makine_id",
+        ),
+    )
     await db.flush()
     await denetim_yaz(
         db, eylem="guncelle", kaynak="is_kazasi", kaynak_id=str(kaza.id), kullanici=kullanici
@@ -367,17 +369,18 @@ async def risk_guncelle(
     if govde.durum is not None:
         _risk_durum_dogrula(govde.durum)
         risk.durum = govde.durum
-    for alan in (
-        "baslik",
-        "bolum",
-        "tehlike",
-        "onlem",
-        "sorumlu_kullanici_id",
-        "gecerlilik_tarihi",
-    ):
-        deger = getattr(govde, alan)
-        if deger is not None:
-            setattr(risk, alan, deger)
+    alanlari_uygula(
+        risk,
+        govde,
+        (
+            "baslik",
+            "bolum",
+            "tehlike",
+            "onlem",
+            "sorumlu_kullanici_id",
+            "gecerlilik_tarihi",
+        ),
+    )
     if govde.olasilik is not None:
         risk.olasilik = govde.olasilik
     if govde.siddet is not None:

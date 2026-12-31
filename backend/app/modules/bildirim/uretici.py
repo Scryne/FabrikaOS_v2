@@ -15,13 +15,14 @@ from __future__ import annotations
 
 import logging
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.db.tenancy import search_path_ayarla
 from app.core.gercekzaman import yayin_ertele, yayinla
 from app.core.olaylar import GidenOlay
+from app.core.sorgu import sade_kolon, sade_metin
 from app.kimlik.models import Izin, Kullanici, kullanici_rol, rol_izin
 from app.modules.bildirim.hedefleme import (
     bildirim_hedef_kurali,
@@ -30,6 +31,7 @@ from app.modules.bildirim.hedefleme import (
 )
 from app.modules.bildirim.kanallar import EPostaKanali
 from app.modules.bildirim.models import Bildirim, BildirimImleci, BildirimTercihi
+from app.modules.ik.models import Personel
 
 logger = logging.getLogger("app.bildirim.uretici")
 
@@ -63,6 +65,21 @@ async def _tum_aktif_kullanicilar(db: AsyncSession) -> list[int]:
     return list((await db.execute(select(Kullanici.id).where(Kullanici.aktif))).scalars().all())
 
 
+async def _baska_departmandakiler(db: AsyncSession, departman: str) -> set[int]:
+    """Personel kaydı başka departmanda olan kullanıcılar.
+
+    Personel kartına bağlı olmayan kullanıcının departmanı bilinmez; duyuru ona da gider
+    (sessizce düşürmek, hedeften fazla kişiye göstermekten kötüdür).
+    """
+    satirlar = await db.execute(
+        select(Personel.kullanici_id).where(
+            Personel.kullanici_id.is_not(None),
+            sade_kolon(func.trim(Personel.departman)) != sade_metin(departman),
+        )
+    )
+    return {int(k) for k in satirlar.scalars() if k is not None}
+
+
 async def olay_hedefleri(db: AsyncSession, olay: GidenOlay) -> tuple[list[int], str]:
     """Olayın hedef kullanıcı id kümesini ve önemini çözer (kural + izin sorgusu)."""
     kural = bildirim_hedef_kurali(olay.olay_turu, olay.govde)
@@ -71,6 +88,9 @@ async def olay_hedefleri(db: AsyncSession, olay: GidenOlay) -> tuple[list[int], 
     hedefler: set[int] = set()
     if kural.herkese:
         hedefler.update(await _tum_aktif_kullanicilar(db))
+        departman = str(olay.govde.get("hedef_departman") or "").strip()
+        if departman:
+            hedefler -= await _baska_departmandakiler(db, departman)
     if kural.izin_kodu:
         hedefler.update(await _izinli_kullanicilar(db, kural.izin_kodu))
     for alan in kural.kisi_alanlari:

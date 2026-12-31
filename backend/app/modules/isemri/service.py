@@ -14,12 +14,14 @@ from __future__ import annotations
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import CakismaHatasi, DogrulamaHatasi, KaynakBulunamadi
 from app.core.olaylar import olay_yayinla
 from app.core.sla import SlaAdayi, sla_asildi_yayinla
+from app.core.zaman import is_gunu
+from app.modules.bakim.models import BakimPlani
 from app.modules.isemri import repository
 from app.modules.isemri.durum import DURUMLAR, TERMINAL_DURUMLAR, gecis_gecerli_mi
 from app.modules.isemri.models import IsEmri
@@ -34,7 +36,7 @@ def gecici_kod() -> str:
 
 def kalici_kod(is_emri_id: int) -> str:
     """İnsan-okur iş emri numarası: ``IE-{yıl}-{id:06d}``."""
-    return f"IE-{datetime.now(UTC).year}-{is_emri_id:06d}"
+    return f"IE-{is_gunu().year}-{is_emri_id:06d}"
 
 
 async def dogrula_atanan(db: AsyncSession, atanan_kullanici_id: int) -> None:
@@ -87,6 +89,13 @@ async def durum_gecisi(
             from app.modules.urun.service import bom_patlat
 
             await bom_patlat(db, is_emri, kullanici=kullanici)  # type: ignore[arg-type]
+        if is_emri.bakim_plani_id is not None:
+            # Plan kartındaki "son bakım" yapılan işten gelir (elle güncellenmesi unutuluyordu).
+            await db.execute(
+                update(BakimPlani)
+                .where(BakimPlani.id == is_emri.bakim_plani_id)
+                .values(son_bakim_tarihi=is_emri.kapanis_tarihi)
+            )
         await olay_yayinla(
             db,
             olay_turu=OLAY_KAPANDI,

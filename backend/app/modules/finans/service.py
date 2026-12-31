@@ -18,6 +18,7 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.audit import duzenledi_mi
 from app.core.exceptions import (
     AppError,
     CakismaHatasi,
@@ -265,6 +266,13 @@ async def fatura_kes(db: AsyncSession, fatura: Fatura, *, kesen: Kullanici) -> F
     _gecis_dogrula(fatura, "kesildi")
     if fatura.olusturan_kullanici_id == kesen.id:
         raise YetkiHatasi("Faturayı hazırlayan kullanıcı kesemez (görev ayrımı)")
+    if await duzenledi_mi(db, "fatura", fatura.id, kesen):
+        raise YetkiHatasi("Faturayı düzenleyen kullanıcı kesemez (görev ayrımı)")
+    if fatura.fatura_tarihi > is_gunu():
+        raise DogrulamaHatasi(
+            "İleri tarihli fatura kesilemez",
+            detaylar=[{"alan": "fatura_tarihi", "mesaj": fatura.fatura_tarihi.isoformat()}],
+        )
     fatura.durum = "kesildi"
     fatura.kesen_kullanici_id = kesen.id
     fatura.kesim_tarihi = datetime.now(UTC)
@@ -351,10 +359,17 @@ async def odeme_kaydet(
 ) -> tuple[Odeme, bool]:
     """Tahsilat ya da ödemeyi kaydeder; ``(odeme, yeni_mi)`` döner (tekrar istekte ``False``)."""
     if idempotency_anahtari:
+        # Aynı anahtarlı eşzamanlı istek ilkini bekler ve onun kaydını görür.
+        await db.execute(select(func.pg_advisory_xact_lock(func.hashtext(idempotency_anahtari))))
         var = await db.scalar(
             select(Odeme).where(Odeme.idempotency_anahtari == idempotency_anahtari)
         )
         if var is not None:
+            if (var.firma_id, var.tur, var.tutar) != (firma_id, tur, hesap.yuvarla(tutar)):
+                raise CakismaHatasi(
+                    "Bu Idempotency-Key başka bir ödeme kaydında kullanılmış",
+                    hata_kodu="IDEMPOTENCY",
+                )
             return var, False
     if tur not in hesap.ODEME_TURLERI:
         raise DogrulamaHatasi(
@@ -364,6 +379,11 @@ async def odeme_kaydet(
         raise DogrulamaHatasi(
             "Geçersiz ödeme yöntemi",
             detaylar=[{"alan": "yontem", "mesaj": ", ".join(sorted(hesap.ODEME_YONTEMLERI))}],
+        )
+    if tarih > is_gunu():
+        raise DogrulamaHatasi(
+            "Tahsilat/ödeme tarihi gelecekte olamaz",
+            detaylar=[{"alan": "tarih", "mesaj": tarih.isoformat()}],
         )
     tutar = hesap.yuvarla(tutar)
     if tutar <= 0:
@@ -495,11 +515,12 @@ async def ozet(db: AsyncSession, bugun: date) -> dict[str, Decimal | int]:
             Fatura.tur == "satis",
             Fatura.durum.in_(("kesildi", "kapandi")),
             Fatura.fatura_tarihi >= ay_basi,
+            Fatura.fatura_tarihi <= bugun,
         ),
         "bu_ay_tahsilat": Decimal(
             await db.scalar(
                 select(func.coalesce(func.sum(Odeme.tutar), 0)).where(
-                    Odeme.tur == "tahsilat", Odeme.tarih >= ay_basi
+                    Odeme.tur == "tahsilat", Odeme.tarih >= ay_basi, Odeme.tarih <= bugun
                 )
             )
             or 0

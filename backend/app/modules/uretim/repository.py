@@ -133,7 +133,7 @@ def _zaman_filtreleri(
     if baslangic is not None:
         filtreler.append(UretimVerisi.zaman >= baslangic)
     if bitis is not None:
-        filtreler.append(UretimVerisi.zaman <= bitis)
+        filtreler.append(UretimVerisi.zaman < bitis)
     return filtreler
 
 

@@ -10,7 +10,10 @@ from __future__ import annotations
 
 from datetime import date, datetime, time, timedelta
 from functools import lru_cache
+from typing import Any
 from zoneinfo import ZoneInfo
+
+from sqlalchemy import ColumnElement, func
 
 from app.core.config import get_settings
 
@@ -23,6 +26,15 @@ def is_saat_dilimi() -> ZoneInfo:
 def is_gunu(an: datetime | None = None) -> date:
     """Verilen anın (yoksa şimdinin) iş saat dilimindeki takvim günü."""
     return (an or datetime.now(is_saat_dilimi())).astimezone(is_saat_dilimi()).date()
+
+
+def yerel_gun(kolon: Any) -> ColumnElement[Any]:
+    """SQL: anın iş saat dilimindeki günü (saat dilimsiz gece yarısı).
+
+    ``date_trunc('day', zaman)`` oturumun diliminde (UTC) keser: 00:00–03:00 arası üretim bir
+    önceki güne yazılıyordu.
+    """
+    return func.date_trunc("day", func.timezone(get_settings().is_saat_dilimi, kolon))
 
 
 def gun_araligi(gun: date | None = None) -> tuple[datetime, datetime]:

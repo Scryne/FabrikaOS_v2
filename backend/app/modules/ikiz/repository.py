@@ -13,6 +13,8 @@ from typing import Any
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.analitik.hesap import duruslu
+from app.modules.durus.repository import pencere_durus_dakikalari
 from app.modules.ikiz.models import IkizDugum
 from app.modules.uretim.models import ArizaKaydi, Makine, UretimVerisi
 
@@ -61,11 +63,15 @@ async def makine_pencere_toplamlari(
         .where(UretimVerisi.zaman >= esik)
         .group_by(UretimVerisi.makine_id)
     )
-    return {int(satir.makine_id): dict(satir._mapping) for satir in sonuc.all()}
+    duruslar = await pencere_durus_dakikalari(db, baslangic=esik)
+    toplamlar = {int(satir.makine_id): dict(satir._mapping) for satir in sonuc.all()}
+    for mid, t in toplamlar.items():
+        t["durus"] = duruslu(t["durus"], duruslar.get(mid, 0.0), t["planlanan"])
+    return toplamlar
 
 
 async def acik_ariza_sayisi(db: AsyncSession) -> int:
     sayi = await db.scalar(
-        select(func.count()).select_from(ArizaKaydi).where(ArizaKaydi.cozuldu.is_(False))
+        select(func.count()).select_from(ArizaKaydi).where(ArizaKaydi.bitis.is_(None))
     )
     return int(sayi or 0)

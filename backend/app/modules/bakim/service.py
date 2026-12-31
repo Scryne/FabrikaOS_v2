@@ -25,9 +25,9 @@ from app.modules.isemri.models import IsEmri
 async def _acik_otomatik_is_emri_var_mi(db: AsyncSession, plan_id: int) -> bool:
     kayit = (
         await db.execute(
-            select(IsEmri.id).where(
-                IsEmri.bakim_plani_id == plan_id, IsEmri.durum.notin_(TERMINAL_DURUMLAR)
-            )
+            select(IsEmri.id)
+            .where(IsEmri.bakim_plani_id == plan_id, IsEmri.durum.notin_(TERMINAL_DURUMLAR))
+            .limit(1)
         )
     ).scalar_one_or_none()
     return kayit is not None
@@ -41,11 +41,14 @@ async def vade_tara(
     planlar = (
         (
             await db.execute(
-                select(BakimPlani).where(
+                select(BakimPlani)
+                .where(
                     BakimPlani.aktif.is_(True),
                     BakimPlani.sonraki_bakim_tarihi.isnot(None),
                     BakimPlani.sonraki_bakim_tarihi <= simdi,
                 )
+                # Eşzamanlı ikinci tarama aynı plana ikinci iş emrini açmasın.
+                .with_for_update(skip_locked=True)
             )
         )
         .scalars()

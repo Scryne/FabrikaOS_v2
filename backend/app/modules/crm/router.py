@@ -16,6 +16,7 @@ from app.core.db.session import get_session
 from app.core.deps import izin_gerekli, modul_gerekli, tenant_cozumle
 from app.core.exceptions import DogrulamaHatasi, KaynakBulunamadi
 from app.core.gercekzaman import yayinla
+from app.core.guncelle import alanlari_uygula
 from app.core.responses import Zarf, basari, sayfali
 from app.kimlik.models import Kullanici
 from app.modules.crm import repository
@@ -158,9 +159,7 @@ async def firma_guncelle(
         raise KaynakBulunamadi("Firma bulunamadı")
     if govde.tip is not None:
         _tip_dogrula(govde.tip)
-    for alan, deger in govde.model_dump(exclude_unset=True).items():
-        if deger is not None:
-            setattr(firma, alan, deger)
+    alanlari_uygula(firma, govde)
     await db.flush()
     await denetim_yaz(
         db, eylem="guncelle", kaynak="firma", kaynak_id=str(firma.id), kullanici=kullanici
@@ -232,9 +231,7 @@ async def ortak_guncelle(
     ortak = await repository.ortak_getir(db, ortak_id)
     if ortak is None:
         raise KaynakBulunamadi("Ortak bulunamadı")
-    for alan, deger in govde.model_dump(exclude_unset=True).items():
-        if deger is not None:
-            setattr(ortak, alan, deger)
+    alanlari_uygula(ortak, govde)
     await db.flush()
     await denetim_yaz(
         db, eylem="guncelle", kaynak="ortak", kaynak_id=str(ortak.id), kullanici=kullanici

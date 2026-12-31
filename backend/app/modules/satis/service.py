@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
-from datetime import UTC, datetime, time
+from datetime import datetime, time
 from decimal import Decimal
 from typing import Any
 
@@ -21,7 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import CakismaHatasi, DogrulamaHatasi, KaynakBulunamadi, YetkiHatasi
 from app.core.olaylar import olay_yayinla
-from app.core.zaman import is_saat_dilimi
+from app.core.zaman import is_gunu, is_saat_dilimi
 from app.kimlik.models import Kullanici
 from app.modules.crm.models import Firma
 from app.modules.isemri import service as isemri_service
@@ -55,7 +55,7 @@ def gecici_kod() -> str:
 
 
 def kalici_kod(s: SatisSiparisi) -> str:
-    return f"SP-{datetime.now(UTC).year}-{s.id:06d}"
+    return f"SP-{is_gunu().year}-{s.id:06d}"
 
 
 @dataclass(frozen=True)
@@ -193,8 +193,13 @@ async def _acik_tedarik(
         await db.execute(
             select(
                 SatinalmaSiparisiKalemi.malzeme_id,
+                # Fazla teslim alınan kalem başka siparişin bekleyen miktarını eksiltmesin.
                 func.sum(
-                    SatinalmaSiparisiKalemi.miktar - SatinalmaSiparisiKalemi.teslim_alinan_miktar
+                    func.greatest(
+                        SatinalmaSiparisiKalemi.miktar
+                        - SatinalmaSiparisiKalemi.teslim_alinan_miktar,
+                        0,
+                    )
                 ),
             )
             .join(SatinalmaSiparisi, SatinalmaSiparisi.id == SatinalmaSiparisiKalemi.siparis_id)
@@ -206,8 +211,7 @@ async def _acik_tedarik(
         )
     ).all()
     for m, q in siparis_rows:
-        kalan = max(Decimal(q or 0), Decimal(0))
-        sonuc[m] = sonuc.get(m, Decimal(0)) + kalan
+        sonuc[m] = sonuc.get(m, Decimal(0)) + Decimal(q or 0)
     return sonuc
 
 
@@ -368,6 +372,15 @@ async def siparis_onayla(
         )
     await makine_dogrula(db, hat)
     s.makine_id = hat
+    # Aynı malzemeyi isteyen iki sipariş aynı anda onaylanırsa ikisi de eldeki stoku kendine
+    # sayıyordu; onaylar malzeme satırlarında (id sırasıyla) sıraya girer.
+    receteler = await _receteler(db, {k.urun_id for k in s.kalemler})
+    await db.execute(
+        select(Malzeme.id)
+        .where(Malzeme.id.in_({m for r in receteler.values() for m, _ in r}))
+        .order_by(Malzeme.id)
+        .with_for_update()
+    )
     sonuc = await mrp_hesapla(db, s)
     if sonuc.recetesiz:
         raise DogrulamaHatasi(

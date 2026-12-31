@@ -7,12 +7,13 @@ pencereden taşarsa yalnız pencere içindeki kısmı sayılır — çift sayım
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.zaman import gun_araligi, is_gunu
 from app.modules.durus.models import DurusKaydi, DurusNedeni
 
 
@@ -65,14 +66,18 @@ def _kesisim_dk(baslangic: datetime | None, bitis: datetime | None) -> Any:
     return func.extract("epoch", bit - bas) / 60.0
 
 
-async def pencere_durus_dakikalari(
+async def _birlesik_araliklar(
     db: AsyncSession,
     *,
-    baslangic: datetime | None = None,
-    bitis: datetime | None = None,
+    baslangic: datetime | None,
+    bitis: datetime | None,
     makine_id: int | None = None,
-) -> dict[int, float]:
-    """Pencereyle kesişen kayıtlı duruşların makine başına dakika toplamı."""
+) -> list[tuple[int, datetime, datetime]]:
+    """Makine başına pencereyle kesişen duruş aralıkları; çakışanlar birleştirilir.
+
+    Aynı anda iki nedenle kayıt girilebilir (elektrik kesintisi + kalıp bekleme); makine o sürede
+    bir kez durmuştur. Ayrı ayrı toplanınca bir saatlik duruş iki saat sayılıyordu.
+    """
     kosullar = []
     if baslangic is not None:
         kosullar.append(DurusKaydi.bitis > baslangic)
@@ -80,13 +85,52 @@ async def pencere_durus_dakikalari(
         kosullar.append(DurusKaydi.baslangic < bitis)
     if makine_id is not None:
         kosullar.append(DurusKaydi.makine_id == makine_id)
-    sorgu = (
-        select(DurusKaydi.makine_id, func.sum(_kesisim_dk(baslangic, bitis)))
-        .where(*kosullar)
-        .group_by(DurusKaydi.makine_id)
-    )
-    satirlar = (await db.execute(sorgu)).all()
-    return {int(mid): float(dk or 0.0) for mid, dk in satirlar}
+    satirlar = (
+        await db.execute(
+            select(DurusKaydi.makine_id, DurusKaydi.baslangic, DurusKaydi.bitis)
+            .where(*kosullar)
+            .order_by(DurusKaydi.makine_id, DurusKaydi.baslangic)
+        )
+    ).all()
+    sonuc: list[tuple[int, datetime, datetime]] = []
+    for mid, bas, bit in satirlar:
+        bas = bas if baslangic is None else max(bas, baslangic)
+        bit = bit if bitis is None else min(bit, bitis)
+        if sonuc and sonuc[-1][0] == mid and bas <= sonuc[-1][2]:
+            sonuc[-1] = (mid, sonuc[-1][1], max(sonuc[-1][2], bit))
+        else:
+            sonuc.append((mid, bas, bit))
+    return sonuc
+
+
+async def pencere_durus_dakikalari(
+    db: AsyncSession,
+    *,
+    baslangic: datetime | None = None,
+    bitis: datetime | None = None,
+    makine_id: int | None = None,
+) -> dict[int, float]:
+    """Pencereyle kesişen kayıtlı duruşların makine başına dakika toplamı (çakışma bir kez)."""
+    toplam: dict[int, float] = {}
+    for mid, bas, bit in await _birlesik_araliklar(
+        db, baslangic=baslangic, bitis=bitis, makine_id=makine_id
+    ):
+        toplam[mid] = toplam.get(mid, 0.0) + (bit - bas).total_seconds() / 60.0
+    return toplam
+
+
+async def gunluk_durus_dakikalari(
+    db: AsyncSession, *, baslangic: datetime, bitis: datetime | None = None
+) -> dict[tuple[int, date], float]:
+    """(makine, iş günü) → kayıtlı duruş dakikası; gece yarısını aşan duruş günlere bölünür."""
+    toplam: dict[tuple[int, date], float] = {}
+    for mid, bas, bit in await _birlesik_araliklar(db, baslangic=baslangic, bitis=bitis):
+        while bas < bit:
+            gun = is_gunu(bas)
+            parca = min(bit, gun_araligi(gun)[1])
+            toplam[mid, gun] = toplam.get((mid, gun), 0.0) + (parca - bas).total_seconds() / 60.0
+            bas = parca
+    return toplam
 
 
 async def pareto_girdileri(
