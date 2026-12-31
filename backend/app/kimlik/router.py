@@ -66,7 +66,7 @@ async def kimlik_veya_kurulum(
     request: Request,
     token: Annotated[str | None, Depends(oauth2_scheme)],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> Kullanici:
     """2FA kurulum uçları için kimlik: access token VEYA ``kurulum`` işaretli 2FA token'ı.
 
@@ -100,7 +100,7 @@ async def token(
     request: Request,
     form: Annotated[OAuth2PasswordRequestForm, Depends()],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     ip, istemci = _istemci_bilgisi(request)
     sonuc = await rate_limit_kontrol(f"giris:{tenant.slug}:{ip or 'bilinmiyor'}")
@@ -169,7 +169,7 @@ async def sso_tamamla(
     request: Request,
     govde: SsoTamamlaDTO,
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     ip, istemci = _istemci_bilgisi(request)
     sonuc = await rate_limit_kontrol(f"sso:{tenant.slug}:{ip or 'bilinmiyor'}")
@@ -196,7 +196,7 @@ async def iki_asama_dogrula(
     request: Request,
     govde: IkiAsamaDogrulaDTO,
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     ip, istemci = _istemci_bilgisi(request)
     sonuc = await rate_limit_kontrol(f"2fa:{tenant.slug}:{ip or 'bilinmiyor'}")
@@ -220,7 +220,7 @@ async def iki_asama_dogrula(
 async def iki_asama_kur(
     kullanici: Annotated[Kullanici, Depends(kimlik_veya_kurulum)],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     sir, uri = await service.iki_asama_kur(db, kullanici, tenant)
     return basari(
@@ -237,7 +237,7 @@ async def iki_asama_kur(
 async def iki_asama_etkinlestir(
     govde: IkiAsamaEtkinlestirDTO,
     kullanici: Annotated[Kullanici, Depends(kimlik_veya_kurulum)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     kodlar = await service.iki_asama_etkinlestir(db, kullanici, kod=govde.kod)
     return basari(
@@ -250,7 +250,7 @@ async def iki_asama_etkinlestir(
 async def iki_asama_kapat(
     govde: IkiAsamaKapatDTO,
     kullanici: Annotated[Kullanici, Depends(mevcut_kullanici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     await service.iki_asama_kapat(db, kullanici, parola=govde.parola, kod=govde.kod)
     return basari(None, mesaj="İki aşamalı doğrulama kapatıldı")
@@ -260,7 +260,7 @@ async def iki_asama_kapat(
 async def yenile(
     govde: YenileGirdiDTO,
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     access, refresh = await service.token_yenile(db, tenant, refresh_token=govde.refresh_token)
     return basari(
@@ -273,7 +273,7 @@ async def yenile(
 async def cikis(
     govde: CikisGirdiDTO,
     _kullanici: Annotated[Kullanici, Depends(mevcut_kullanici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     await service.cikis(db, refresh_token=govde.refresh_token)
     return basari(None, mesaj="Çıkış yapıldı")
@@ -300,7 +300,7 @@ async def parola_degistir(
     govde: ParolaDegistirDTO,
     kullanici: Annotated[Kullanici, Depends(mevcut_kullanici)],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     await service.parola_degistir(
         db,
@@ -308,6 +308,7 @@ async def parola_degistir(
         eski_parola=govde.eski_parola,
         yeni_parola=govde.yeni_parola,
         tenant=tenant,
+        refresh_token=govde.refresh_token,
     )
     return basari(None, mesaj="Parola değiştirildi")
 
@@ -320,7 +321,7 @@ async def parola_degistir(
 )
 async def oturumlar(
     kullanici: Annotated[Kullanici, Depends(mevcut_kullanici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     kayitlar = await service.oturumlar_listele(db, kullanici)
     return basari(
@@ -347,7 +348,7 @@ async def oturumlar(
 async def oturum_sonlandir(
     oturum_id: int,
     kullanici: Annotated[Kullanici, Depends(mevcut_kullanici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     await service.oturum_sonlandir(db, kullanici, oturum_id)
     return basari(None, mesaj="Oturum sonlandırıldı")

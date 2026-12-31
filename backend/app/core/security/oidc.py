@@ -40,7 +40,7 @@ import httpx
 import jwt
 from jwt import PyJWK
 
-from app.core.exceptions import AppError, KimlikHatasi
+from app.core.exceptions import AppError, HizmetKullanilamaz, KimlikHatasi
 from app.core.security.redis_istemci import get_redis
 
 logger = logging.getLogger("app.oidc")
@@ -53,6 +53,13 @@ _DURUM_ONEK = "sso:durum:"
 
 VARSAYILAN_KAPSAM = "openid email profile"
 VARSAYILAN_SAAT_KAYMASI_SN = 120
+
+
+# Yalnız asimetrik imza: algoritma token başlığından geldiği için beyaz listeye bakılmadan
+# kullanılırsa HMAC'e çevrilmiş bir token açık anahtarla doğrulanmaya çalışılırdı.
+IMZA_ALGORITMALARI = frozenset(
+    {"RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "ES512", "EdDSA"}
+)
 
 
 class OidcHatasi(AppError):
@@ -143,10 +150,18 @@ def ayar_coz(guvenlik_ayarlari: dict[str, Any] | None) -> OidcAyari | None:
         grup_rol_eslemesi=(
             {str(k): str(v) for k, v in grup_rol.items()} if isinstance(grup_rol, dict) else {}
         ),
-        saat_kaymasi_sn=int(ham.get("saat_kaymasi_sn") or VARSAYILAN_SAAT_KAYMASI_SN),
+        saat_kaymasi_sn=_kayma_coz(ham.get("saat_kaymasi_sn")),
         debug_claim_log=bool(ham.get("debug_claim_log", False)),
         debug_claim_log_bitis=_zaman_coz(ham.get("debug_claim_log_bitis")),
     )
+
+
+def _kayma_coz(deger: Any) -> int:
+    """Saat kayması toleransı; bozuk değer girişi düşürmez, 10 dakikadan fazlası kabul edilmez."""
+    try:
+        return min(max(int(deger or VARSAYILAN_SAAT_KAYMASI_SN), 0), 600)
+    except (TypeError, ValueError):
+        return VARSAYILAN_SAAT_KAYMASI_SN
 
 
 def _zaman_coz(deger: Any) -> datetime | None:
@@ -304,25 +319,49 @@ class HttpxOidcIstemcisi:
         self._zaman_asimi = zaman_asimi_sn
 
     async def json_getir(self, url: str) -> dict[str, Any]:
-        async with httpx.AsyncClient(timeout=self._zaman_asimi) as istemci:
-            cevap = await istemci.get(url)
+        try:
+            async with httpx.AsyncClient(timeout=self._zaman_asimi) as istemci:
+                cevap = await istemci.get(url)
+        except (httpx.HTTPError, httpx.InvalidURL) as exc:
+            raise _idp_ulasilamiyor(url, exc) from exc
         if cevap.status_code != 200:
             raise OidcHatasi(f"IdP isteği başarısız ({cevap.status_code}): {url}")
-        veri: dict[str, Any] = cevap.json()
-        return veri
+        return _json_nesnesi(cevap)
 
     async def token_degis(self, token_ucu: str, veri: dict[str, str]) -> dict[str, Any]:
-        async with httpx.AsyncClient(timeout=self._zaman_asimi) as istemci:
-            cevap = await istemci.post(
-                token_ucu,
-                data=veri,
-                headers={"Content-Type": "application/x-www-form-urlencoded"},
-            )
+        try:
+            async with httpx.AsyncClient(timeout=self._zaman_asimi) as istemci:
+                cevap = await istemci.post(
+                    token_ucu,
+                    data=veri,
+                    headers={"Content-Type": "application/x-www-form-urlencoded"},
+                )
+        except (httpx.HTTPError, httpx.InvalidURL) as exc:
+            raise _idp_ulasilamiyor(token_ucu, exc) from exc
         if cevap.status_code != 200:
-            # IdP hata gövdesi teşhis için kritiktir ama sırrı sızdırmaz (client_secret gitmez).
-            raise OidcHatasi(f"Token değişimi başarısız ({cevap.status_code}): {cevap.text[:300]}")
-        sonuc: dict[str, Any] = cevap.json()
-        return sonuc
+            # Gövde teşhis için günlüğe yazılır; giriş yapmamış istemciye IdP ayrıntısı dönmez.
+            logger.warning(
+                "IdP token değişimini reddetti (%d): %s", cevap.status_code, cevap.text[:300]
+            )
+            raise OidcHatasi(f"Token değişimi başarısız ({cevap.status_code})")
+        return _json_nesnesi(cevap)
+
+
+def _idp_ulasilamiyor(url: str, exc: Exception) -> HizmetKullanilamaz:
+    logger.warning("IdP'ye ulaşılamadı (%s): %s", url, exc)
+    return HizmetKullanilamaz(
+        "Kimlik sağlayıcınıza ulaşılamadı; birazdan yeniden deneyin ya da parolayla girin"
+    )
+
+
+def _json_nesnesi(cevap: httpx.Response) -> dict[str, Any]:
+    try:
+        veri = cevap.json()
+    except ValueError as exc:
+        raise OidcHatasi("IdP geçerli JSON döndürmedi") from exc
+    if not isinstance(veri, dict):
+        raise OidcHatasi("IdP beklenen biçimde yanıt vermedi")
+    return veri
 
 
 _istemci: OidcAgIstemcisi | None = None
@@ -421,6 +460,14 @@ async def id_token_dogrula(id_token: str, ayar: OidcAyari, *, nonce: str) -> dic
     algoritma = str(basliklar.get("alg") or "RS256")
     if algoritma.lower() == "none":
         raise KimlikHatasi("İmzasız ID token kabul edilmez")
+    if algoritma not in IMZA_ALGORITMALARI:
+        raise KimlikHatasi(f"ID token imza algoritması kabul edilmiyor: {algoritma!r}")
+
+    # Ayarda issuer'ın sonundaki "/" atılır; bazı sağlayıcılar (ör. Auth0) onu taşır ve token
+    # hiç eşleşmezdi. Discovery belgesindeki yazım, yalnız bu fark varsa esas alınır.
+    issuer = str(discovery.get("issuer") or ayar.issuer)
+    if issuer.rstrip("/") != ayar.issuer:
+        raise OidcHatasi("IdP discovery belgesindeki issuer yapılandırmayla uyuşmuyor")
 
     try:
         claims: dict[str, Any] = jwt.decode(
@@ -428,7 +475,7 @@ async def id_token_dogrula(id_token: str, ayar: OidcAyari, *, nonce: str) -> dic
             key=anahtar.key,
             algorithms=[algoritma],
             audience=ayar.istemci_id,
-            issuer=ayar.issuer,
+            issuer=issuer,
             leeway=ayar.saat_kaymasi_sn,
             options={"require": ["exp", "iat", "iss", "aud"]},
         )
@@ -442,6 +489,9 @@ async def id_token_dogrula(id_token: str, ayar: OidcAyari, *, nonce: str) -> dic
 
     if nonce and claims.get("nonce") != nonce:
         raise KimlikHatasi("ID token nonce eşleşmedi (replay koruması)")
+    if claims.get("email_verified") in (False, "false"):
+        # Hesap e-postayla eşlenir: doğrulanmamış adres başkasının hesabını açmaya yeterdi.
+        raise KimlikHatasi("Kimlik sağlayıcınızda e-posta adresiniz doğrulanmamış")
     return claims
 
 
@@ -480,7 +530,8 @@ async def durum_tuket(state: str) -> dict[str, str] | None:
     """Durumu okur ve SİLER (tek kullanım — CSRF/replay koruması); yoksa ``None``."""
     anahtar = _DURUM_ONEK + state
     veri = await get_redis().hgetall(anahtar)
-    await get_redis().delete(anahtar)
-    if not veri:
+    # Silmeyi yapan istek kazanır: aynı state ile eşzamanlı ikinci istek 0 siler.
+    silinen = await get_redis().delete(anahtar)
+    if not veri or not silinen:
         return None
     return {str(k): str(v) for k, v in veri.items()}

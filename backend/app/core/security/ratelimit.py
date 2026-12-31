@@ -61,3 +61,43 @@ async def rate_limit_kontrol(
         sayi = _yedek_say(k, pencere_sn)
     kalan = max(limit - int(sayi), 0)
     return RateLimitSonuc(izinli=int(sayi) <= limit, kalan=kalan, limit=limit)
+
+
+# Hesap başına yanlış deneme sınırı. IP sınırı tek başına yetmez: 100 istek/dk ile 6 haneli TOTP
+# kodu saatler içinde denenebilir, dağıtık denemede IP sınırı hiç devreye girmez. Yalnız BAŞARISIZ
+# denemeler sayılır; doğru parola/kod sayacı sıfırlar.
+HATALI_DENEME_LIMIT = 10
+HATALI_DENEME_PENCERE_SN = 900
+_HATALI_ONEK = "hatali:"
+
+
+async def hatali_deneme_doldu_mu(anahtar: str) -> bool:
+    """Hesap için pencere içindeki yanlış deneme hakkı bitti mi (saymaz, yalnız okur)?"""
+    k = _HATALI_ONEK + anahtar
+    try:
+        sayi = int(await get_redis().get(k) or 0)
+    except Exception:  # noqa: BLE001 — Redis kesintisinde süreç içi yedek sayaç
+        bas, sayi = _YEDEK.get(k, (0.0, 0))
+        if time.monotonic() - bas >= HATALI_DENEME_PENCERE_SN:
+            sayi = 0
+    return sayi >= HATALI_DENEME_LIMIT
+
+
+async def hatali_deneme_say(anahtar: str) -> None:
+    """Başarısız denemeyi sayar; pencere ilk hatadan başlar."""
+    k = _HATALI_ONEK + anahtar
+    try:
+        r = get_redis()
+        if await r.incr(k) == 1:
+            await r.expire(k, HATALI_DENEME_PENCERE_SN)
+    except Exception:  # noqa: BLE001
+        _yedek_say(k, HATALI_DENEME_PENCERE_SN)
+
+
+async def hatali_deneme_sifirla(anahtar: str) -> None:
+    k = _HATALI_ONEK + anahtar
+    _YEDEK.pop(k, None)
+    try:
+        await get_redis().delete(k)
+    except Exception:  # noqa: BLE001 — sayaç kendi süresinde düşer
+        logger.debug("yanlış deneme sayacı silinemedi: %s", anahtar)

@@ -9,14 +9,23 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.control_plane.models import PlatformYonetici
-from app.core.exceptions import KimlikHatasi
+from app.core.exceptions import AppError, KimlikHatasi
 from app.core.security import jwt as jwtmod
 from app.core.security.parola import parola_dogrula, parola_ozetle
-from app.core.security.token_deposu import refresh_iptal_et, refresh_iptalli_mi
+from app.core.security.ratelimit import (
+    hatali_deneme_doldu_mu,
+    hatali_deneme_say,
+    hatali_deneme_sifirla,
+)
+from app.core.security.token_deposu import (
+    refresh_iptal_et,
+    refresh_iptalli_mi,
+    tek_kullanim_al,
+)
 from app.platform.denetim import platform_denetim_yaz
 
 # Enumeration koruması: yönetici yokken de parola doğrulama zamanı harcanır.
@@ -24,8 +33,20 @@ _SAHTE_OZET = parola_ozetle("zamanlama-sabiti-degil-gercek-parola")
 
 
 async def _yonetici_bul(db: AsyncSession, eposta: str) -> PlatformYonetici | None:
-    sonuc = await db.execute(select(PlatformYonetici).where(PlatformYonetici.eposta == eposta))
-    return sonuc.scalar_one_or_none()
+    sade = eposta.strip().lower()
+    adaylar = list(
+        (
+            await db.execute(
+                select(PlatformYonetici).where(func.lower(PlatformYonetici.eposta) == sade)
+            )
+        )
+        .scalars()
+        .all()
+    )
+    tam = [y for y in adaylar if y.eposta == eposta.strip()]
+    if tam:
+        return tam[0]
+    return adaylar[0] if len(adaylar) == 1 else None
 
 
 def _kalan_omur_sn(exp: int) -> int:
@@ -34,12 +55,22 @@ def _kalan_omur_sn(exp: int) -> int:
 
 async def platform_giris(db: AsyncSession, *, eposta: str, parola: str) -> tuple[str, str]:
     """E-posta/parola doğrular; (access, refresh) döner. Hatada ``KimlikHatasi`` (401)."""
+    sayac = f"parola:platform:{eposta.strip().lower()[:255]}"
+    if await hatali_deneme_doldu_mu(sayac):
+        raise AppError(
+            "Bu hesap için çok fazla hatalı deneme yapıldı; 15 dakika sonra yeniden deneyin",
+            hata_kodu="RATE_LIMIT",
+            durum_kodu=429,
+        )
     yonetici = await _yonetici_bul(db, eposta)
     if yonetici is None or not yonetici.aktif:
         parola_dogrula(_SAHTE_OZET, parola)  # zamanlamayı dengele
+        await hatali_deneme_say(sayac)
         raise KimlikHatasi("E-posta veya parola hatalı")
     if not parola_dogrula(yonetici.parola_ozet, parola):
+        await hatali_deneme_say(sayac)
         raise KimlikHatasi("E-posta veya parola hatalı")
+    await hatali_deneme_sifirla(sayac)
 
     yonetici.son_giris_tarihi = datetime.now(UTC)
     await platform_denetim_yaz(db, eylem="giris", kaynak="platform_kimlik", yonetici=yonetici)
@@ -64,7 +95,8 @@ async def platform_token_yenile(db: AsyncSession, *, refresh_token: str) -> tupl
     if yonetici is None or not yonetici.aktif:
         raise KimlikHatasi("Platform yöneticisi bulunamadı veya aktif değil")
 
-    await refresh_iptal_et(icerik.jti, _kalan_omur_sn(icerik.exp))
+    if not await tek_kullanim_al(icerik.jti, _kalan_omur_sn(icerik.exp)):
+        raise KimlikHatasi("Refresh token iptal edilmiş")
     access, _ = jwtmod.platform_access_uret(yonetici.id, yonetici.eposta)
     yeni_refresh, _ = jwtmod.platform_refresh_uret(yonetici.id)
     return access, yeni_refresh

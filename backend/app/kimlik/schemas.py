@@ -2,9 +2,20 @@
 
 from __future__ import annotations
 
+import re
 from datetime import datetime
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+_EPOSTA_DESENI = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s.]+")
+
+
+def eposta_dogrula(deger: str) -> str:
+    """Boşluksuz, küçük harfli ve ``ad@alan.uzantı`` biçiminde e-posta; değilse 422."""
+    sade = deger.strip().lower()
+    if not _EPOSTA_DESENI.fullmatch(sade):
+        raise ValueError("Geçerli bir e-posta adresi girin")
+    return sade
 
 
 class TokenCevapDTO(BaseModel):
@@ -88,6 +99,8 @@ class CikisGirdiDTO(BaseModel):
 class ParolaDegistirDTO(BaseModel):
     eski_parola: str = Field(min_length=1)
     yeni_parola: str = Field(min_length=8, max_length=128)
+    # Verilirse bu oturum açık kalır, diğer cihazlardaki oturumlar kapanır.
+    refresh_token: str | None = Field(default=None, max_length=4096)
 
 
 class BenCevapDTO(BaseModel):
@@ -107,6 +120,11 @@ class KullaniciOlusturDTO(BaseModel):
     roller: list[str] = Field(default_factory=list)
     # Dış portal (S18): dis-panel kullanıcısını CRM firmasına bağlar; iç kullanıcıda None.
     firma_id: int | None = None
+
+    @field_validator("eposta")
+    @classmethod
+    def _eposta_normalle(cls, v: str) -> str:
+        return eposta_dogrula(v)
 
 
 class KullaniciGuncelleDTO(BaseModel):

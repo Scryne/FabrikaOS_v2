@@ -50,7 +50,7 @@ def _cevap(kullanici: Kullanici) -> dict[str, Any]:
 @router.get("", response_model=Zarf[list[KullaniciCevapDTO]], summary="Kullanıcıları listele")
 async def listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("kullanici:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     sayfa: int = 1,
     adet: int = 20,
 ) -> dict[str, Any]:
@@ -67,7 +67,7 @@ async def listele(
 @router.get("/ozet", response_model=Zarf[KullaniciOzetDTO], summary="Kullanıcı özeti (KPI)")
 async def kullanici_ozet(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("kullanici:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     sonuc = await db.execute(select(Kullanici).options(selectinload(Kullanici.roller)))
     kullanicilar = list(sonuc.scalars())
@@ -126,14 +126,18 @@ async def olustur(
     govde: KullaniciOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("kullanici:yaz"))],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     await service.koltuk_kontrol(db, tenant)
     # Tenant parola politikası (S23): yeni kullanıcı parolası da kurala tabidir.
     service.parola_politikasi_uygula(tenant, govde.parola)
 
-    var = await db.scalar(select(Kullanici).where(Kullanici.eposta == govde.eposta))
-    if var is not None:
+    var = await db.scalar(
+        select(func.count())
+        .select_from(Kullanici)
+        .where(func.lower(Kullanici.eposta) == govde.eposta)
+    )
+    if var:
         raise CakismaHatasi("Bu e-posta ile kullanıcı zaten var")
 
     roller = await _roller_dogrula(db, govde.roller)
@@ -171,7 +175,7 @@ async def guncelle(
     govde: KullaniciGuncelleDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("kullanici:yaz"))],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     """Kısmi güncelleme. Kilitlenme koruması: kullanıcı KENDİ hesabının ``aktif``/``roller``
     alanlarını değiştiremez (tek admin kendini pasifleştirip tenant'ı kilitleyemesin).
@@ -200,6 +204,9 @@ async def guncelle(
         hedef.ad_soyad = govde.ad_soyad
     if "aktif" in degisenler and govde.aktif is not None:
         hedef.aktif = govde.aktif
+        if not govde.aktif:
+            # Pasif hesap yeniden açılınca eski cihazlar kendiliğinden geri dönmesin.
+            await service.oturumlari_kapat(db, hedef.id)
 
     await db.flush()
     await denetim_yaz(
@@ -216,7 +223,7 @@ async def guncelle(
 @rol_router.get("", response_model=Zarf[list[RolCevapDTO]], summary="Rolleri listele")
 async def rolleri_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("rol:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     """Tenant'ın rol kataloğu — kullanıcı oluştururken rol seçimi için."""
     sonuc = await db.execute(select(Rol).order_by(Rol.ad))

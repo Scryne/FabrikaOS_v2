@@ -27,6 +27,7 @@ from app.control_plane.models import Tenant
 from app.core.audit import denetim_yaz
 from app.core.config import get_settings
 from app.core.exceptions import (
+    AppError,
     CakismaHatasi,
     DogrulamaHatasi,
     KaynakBulunamadi,
@@ -37,7 +38,16 @@ from app.core.security import jwt as jwtmod
 from app.core.security import totp
 from app.core.security.parola import parola_dogrula, parola_ozetle
 from app.core.security.politika import guvenlik_ayari, parola_kurali_ihlalleri
-from app.core.security.token_deposu import refresh_iptal_et, refresh_iptalli_mi
+from app.core.security.ratelimit import (
+    hatali_deneme_doldu_mu,
+    hatali_deneme_say,
+    hatali_deneme_sifirla,
+)
+from app.core.security.token_deposu import (
+    refresh_iptal_et,
+    refresh_iptalli_mi,
+    tek_kullanim_al,
+)
 from app.kimlik.models import Kullanici, KurtarmaKodu, Oturum
 
 # Kullanıcı bulunamadığında zamanlama farkını azaltmak için sahte özet (enumeration koruması).
@@ -55,9 +65,49 @@ class GirisSonucu:
     gecici_token: str = ""
 
 
-async def _kullanici_bul(db: AsyncSession, eposta: str) -> Kullanici | None:
-    sonuc = await db.execute(select(Kullanici).where(Kullanici.eposta == eposta))
-    return sonuc.scalar_one_or_none()
+def eposta_normalle(eposta: str) -> str:
+    """E-postanın saklanan ve aranan biçimi: baştaki/sondaki boşluksuz, küçük harf."""
+    return eposta.strip().lower()
+
+
+async def kullanici_bul(db: AsyncSession, eposta: str) -> Kullanici | None:
+    """E-postayla kullanıcı (büyük/küçük harf duyarsız).
+
+    Eski kayıtlarda yalnız harf büyüklüğüyle ayrılan iki hesap olabilir; yazıldığı gibi eşleşen
+    önce gelir, birden çok aday kalırsa hiçbiri seçilmez.
+    """
+    ham = eposta.strip()
+    adaylar = list(
+        (
+            await db.execute(
+                select(Kullanici).where(func.lower(Kullanici.eposta) == eposta_normalle(ham))
+            )
+        )
+        .scalars()
+        .all()
+    )
+    for aday in adaylar:
+        if aday.eposta == ham:
+            return aday
+    return adaylar[0] if len(adaylar) == 1 else None
+
+
+async def _deneme_hakki(anahtar: str) -> None:
+    if await hatali_deneme_doldu_mu(anahtar):
+        raise AppError(
+            "Bu hesap için çok fazla hatalı deneme yapıldı; 15 dakika sonra yeniden deneyin",
+            hata_kodu="RATE_LIMIT",
+            durum_kodu=429,
+        )
+
+
+async def _totp_kodu_dene(tenant_slug: str, kullanici: Kullanici, kod: str) -> bool:
+    """TOTP kodunu doğrular ve tüketir: aynı kod geçerlilik penceresinde ikinci kez geçmez
+    (RFC 6238 §5.2; omuz üstünden görülen ya da araya girilip alınan kod yeniden kullanılamaz)."""
+    if not kullanici.totp_sirri or not totp.kod_dogrula(kullanici.totp_sirri, kod):
+        return False
+    sade = kod.strip().replace(" ", "")
+    return await tek_kullanim_al(f"totp:{tenant_slug}:{kullanici.id}:{sade}", totp.ADIM_SN * 3)
 
 
 def _kalan_omur_sn(exp: int) -> int:
@@ -122,12 +172,18 @@ async def giris_yap(
     istemci: str = "",
 ) -> GirisSonucu:
     """E-posta/parola doğrular. 2FA aktifse geçici token, değilse tam çift döner."""
-    kullanici = await _kullanici_bul(db, eposta)
+    # Sayaç var olmayan e-postada da işler: aksi hâlde 429 hesabın varlığını ele verirdi.
+    sayac = f"parola:{tenant.slug}:{eposta_normalle(eposta)[:255]}"
+    await _deneme_hakki(sayac)
+    kullanici = await kullanici_bul(db, eposta)
     if kullanici is None or not kullanici.aktif:
         parola_dogrula(_SAHTE_OZET, parola)  # zamanlamayı dengele
+        await hatali_deneme_say(sayac)
         raise KimlikHatasi("E-posta veya parola hatalı")
     if not parola_dogrula(kullanici.parola_ozet, parola):
+        await hatali_deneme_say(sayac)
         raise KimlikHatasi("E-posta veya parola hatalı")
+    await hatali_deneme_sifirla(sayac)
 
     if kullanici.iki_asama_aktif:
         gecici, _ = jwtmod.iki_asama_uret(kullanici.id, tenant.slug)
@@ -165,11 +221,13 @@ async def _kurtarma_kodu_dene(db: AsyncSession, kullanici: Kullanici, kod: str) 
     ozet = _kod_ozetle(kod)
     kayit = (
         await db.execute(
-            select(KurtarmaKodu).where(
+            select(KurtarmaKodu)
+            .where(
                 KurtarmaKodu.kullanici_id == kullanici.id,
                 KurtarmaKodu.kod_ozet == ozet,
                 KurtarmaKodu.kullanildi.is_(False),
             )
+            .with_for_update()  # aynı kodla eşzamanlı ikinci giriş bekler, sonra bulamaz
         )
     ).scalar_one_or_none()
     if kayit is None:
@@ -193,13 +251,18 @@ async def iki_asama_dogrula(
     if not kullanici.iki_asama_aktif or not kullanici.totp_sirri:
         raise KimlikHatasi("Bu hesapta iki aşamalı doğrulama etkin değil")
 
-    gecerli = totp.kod_dogrula(kullanici.totp_sirri, kod) or await _kurtarma_kodu_dene(
+    sayac = f"2fa:{tenant.slug}:{kullanici.id}"
+    await _deneme_hakki(sayac)
+    gecerli = await _totp_kodu_dene(tenant.slug, kullanici, kod) or await _kurtarma_kodu_dene(
         db, kullanici, kod
     )
     if not gecerli:
+        await hatali_deneme_say(sayac)
         raise KimlikHatasi("Doğrulama kodu hatalı")
+    await hatali_deneme_sifirla(sayac)
 
-    await refresh_iptal_et(icerik.jti, _kalan_omur_sn(icerik.exp))  # tek kullanım
+    if not await tek_kullanim_al(icerik.jti, _kalan_omur_sn(icerik.exp)):
+        raise KimlikHatasi("Doğrulama adımı zaten kullanılmış")
     return await tam_giris(db, tenant, kullanici, ip=ip, istemci=istemci)
 
 
@@ -221,14 +284,19 @@ async def token_yenile(db: AsyncSession, tenant: Tenant, *, refresh_token: str) 
     if kullanici is None or not kullanici.aktif:
         raise KimlikHatasi("Kullanıcı bulunamadı veya aktif değil")
 
-    # Rotasyon: eski refresh'i iptal et, yeni çift üret; oturum satırı yeni jti'yi devralır.
-    await refresh_iptal_et(icerik.jti, _kalan_omur_sn(icerik.exp))
+    eski_oturum = (
+        await db.execute(select(Oturum).where(Oturum.jti == icerik.jti).with_for_update())
+    ).scalar_one_or_none()
+    # Redis boşalmış olsa da (yeniden başlatma, tahliye) sonlandırılan oturum geri açılmaz.
+    if eski_oturum is not None and eski_oturum.iptal:
+        raise KimlikHatasi("Refresh token iptal edilmiş")
+
+    # Rotasyon: eski refresh atomik olarak tüketilir, yeni çift üretilir; oturum satırı yeni
+    # jti'yi devralır.
+    if not await tek_kullanim_al(icerik.jti, _kalan_omur_sn(icerik.exp)):
+        raise KimlikHatasi("Refresh token iptal edilmiş")
     access, _ = jwtmod.access_uret(kullanici.id, tenant.slug, kullanici.eposta)
     yeni_refresh, yeni_jti = jwtmod.refresh_uret(kullanici.id, tenant.slug)
-
-    eski_oturum = (
-        await db.execute(select(Oturum).where(Oturum.jti == icerik.jti))
-    ).scalar_one_or_none()
     ayar = get_settings()
     if eski_oturum is not None:
         eski_oturum.jti = yeni_jti
@@ -261,16 +329,56 @@ async def parola_degistir(
     eski_parola: str,
     yeni_parola: str,
     tenant: Tenant | None = None,
+    refresh_token: str | None = None,
 ) -> None:
-    """Mevcut parolayı doğrulayıp yenisini ayarlar (tenant parola politikası uygulanır)."""
+    """Mevcut parolayı doğrulayıp yenisini ayarlar (tenant parola politikası uygulanır).
+
+    Diğer cihazlardaki oturumlar kapanır: parola çoğunlukla çalındığından şüphelenince değişir,
+    eski parolayla açılmış oturumun 7 gün daha yenilenebilmesi değişikliği boşa çıkarırdı.
+    ``refresh_token`` verilirse yalnız o oturum açık kalır.
+    """
+    sayac = f"parola-degistir:{tenant.slug if tenant else '-'}:{kullanici.id}"
+    await _deneme_hakki(sayac)
     if not parola_dogrula(kullanici.parola_ozet, eski_parola):
+        await hatali_deneme_say(sayac)
         raise DogrulamaHatasi(
             "Eski parola hatalı",
             detaylar=[{"alan": "eski_parola", "mesaj": "Mevcut parola doğrulanamadı"}],
         )
     parola_politikasi_uygula(tenant, yeni_parola)
     kullanici.parola_ozet = parola_ozetle(yeni_parola)
-    await denetim_yaz(db, eylem="parola_degistir", kaynak="kimlik", kullanici=kullanici)
+    korunan_jti: str | None = None
+    if refresh_token:
+        try:
+            korunan = jwtmod.coz(refresh_token, "refresh")
+        except jwtmod.TokenGecersiz:
+            korunan = None
+        if korunan is not None and korunan.kullanici_id == kullanici.id:
+            korunan_jti = korunan.jti
+    kapanan = await oturumlari_kapat(db, kullanici.id, haric_jti=korunan_jti)
+    await denetim_yaz(
+        db,
+        eylem="parola_degistir",
+        kaynak="kimlik",
+        kullanici=kullanici,
+        detay={"kapatilan_oturum": kapanan},
+    )
+
+
+async def oturumlari_kapat(
+    db: AsyncSession, kullanici_id: int, *, haric_jti: str | None = None
+) -> int:
+    """Kullanıcının açık oturumlarını sonlandırır (DB işareti + Redis iptali); sayısını döner."""
+    kosullar = [Oturum.kullanici_id == kullanici_id, Oturum.iptal.is_(False)]
+    if haric_jti is not None:
+        kosullar.append(Oturum.jti != haric_jti)
+    acik = (await db.execute(select(Oturum).where(*kosullar).with_for_update())).scalars().all()
+    simdi = datetime.now(UTC)
+    for oturum in acik:
+        oturum.iptal = True
+        await refresh_iptal_et(oturum.jti, int((oturum.bitis - simdi).total_seconds()))
+    await db.flush()
+    return len(acik)
 
 
 async def koltuk_kontrol(db: AsyncSession, tenant: Tenant) -> None:

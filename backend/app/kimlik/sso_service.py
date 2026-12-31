@@ -185,9 +185,7 @@ async def sso_tamamla(
             hata_kodu="SSO_ALAN_ADI",
         )
 
-    kullanici = (
-        await db.execute(select(Kullanici).where(Kullanici.eposta == kimlik.eposta))
-    ).scalar_one_or_none()
+    kullanici = await service.kullanici_bul(db, kimlik.eposta)
     if kullanici is None:
         kullanici = await _jit_olustur(db, tenant, ayar, kimlik)
     else:

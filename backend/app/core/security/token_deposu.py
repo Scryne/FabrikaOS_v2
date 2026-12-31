@@ -17,6 +17,21 @@ async def refresh_iptal_et(jti: str, ttl_sn: int) -> None:
     await get_redis().set(_ONEK + jti, "1", ex=max(ttl_sn, 1))
 
 
+async def tek_kullanim_al(jti: str, ttl_sn: int) -> bool:
+    """Tek kullanımlık ``jti``'yi atomik olarak sahiplenir; ilk çağrıda ``True``.
+
+    "İptalli mi?" sorup sonra iptal etmek iki komuttu: aynı refresh/2FA token'ı aynı anda iki kez
+    gönderilince ikisi de denetimi geçiyor, tek token'dan iki oturum doğuyordu. ``SET NX`` bunu tek
+    komuta indirir. Redis yoksa kabul edilmez (503), gerekçe ``refresh_iptalli_mi`` ile aynıdır.
+    """
+    try:
+        return bool(await get_redis().set(_ONEK + jti, "1", ex=max(ttl_sn, 1), nx=True))
+    except Exception as exc:  # noqa: BLE001
+        raise HizmetKullanilamaz(
+            "Oturum doğrulama geçici olarak kullanılamıyor; birazdan yeniden deneyin"
+        ) from exc
+
+
 async def refresh_iptalli_mi(jti: str) -> bool:
     """``jti`` iptal listesinde mi?
 
