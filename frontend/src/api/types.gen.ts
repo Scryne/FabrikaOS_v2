@@ -9830,6 +9830,8 @@ export interface components {
             atanan_kullanici_id?: number | null;
             /** Talep Eden Ad */
             talep_eden_ad?: string | null;
+            /** Hedef Tarih */
+            hedef_tarih?: string | null;
         };
         /** TalepOlusturDTO */
         TalepOlusturDTO: {

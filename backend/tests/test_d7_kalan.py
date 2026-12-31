@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import logging
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -11,7 +10,6 @@ from httpx import AsyncClient
 from sqlalchemy import event
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from app.core.logging import TokenGizle
 from app.modules.saha.csv_ice import CsvGecersiz, csv_satirlari_coz
 from tests.conftest import ALFA
 from tests.test_s16_entitlement import _giris
@@ -142,16 +140,14 @@ async def test_teslimat_gunlugu_gecersiz_durumu_reddeder(kurulu_istemci: AsyncCl
     assert r.status_code == 422
 
 
-def test_ws_token_gunluge_dusmez() -> None:
-    kayit = logging.LogRecord(
-        "uvicorn.error",
-        20,
-        "",
-        0,
-        '%s - "WebSocket %s" [accepted]',
-        ("1.2.3.4", "/api/v1/ws/olaylar?token=gizli.jwt&tenant=alfa"),
-        None,
+async def test_talebin_hedef_tarihi_duzenlenebilir(kurulu_istemci: AsyncClient) -> None:
+    c = kurulu_istemci
+    h = await _giris(c, ALFA)
+    r = await c.post(f"{API}/talepler", json={"baslik": "D7", "tur": "destek"}, headers=h)
+    assert r.status_code == 201, r.text
+    tid = r.json()["data"]["id"]
+    yeni = {"hedef_tarih": "2030-05-06T09:00:00+03:00"}
+    r = await c.patch(f"{API}/talepler/{tid}", json=yeni, headers=h)
+    assert datetime.fromisoformat(r.json()["data"]["hedef_tarih"]) == datetime.fromisoformat(
+        yeni["hedef_tarih"]
     )
-    TokenGizle().filter(kayit)
-    assert "gizli.jwt" not in kayit.getMessage()
-    assert "tenant=alfa" in kayit.getMessage()

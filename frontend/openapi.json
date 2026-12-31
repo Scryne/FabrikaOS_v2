@@ -33201,6 +33201,18 @@
               }
             ],
             "title": "Talep Eden Ad"
+          },
+          "hedef_tarih": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hedef Tarih"
           }
         },
         "type": "object",

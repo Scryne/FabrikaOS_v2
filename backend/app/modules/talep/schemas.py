@@ -29,6 +29,7 @@ class TalepGuncelleDTO(BaseModel):
     oncelik: str | None = Field(default=None, max_length=10)
     atanan_kullanici_id: int | None = None
     talep_eden_ad: str | None = Field(default=None, max_length=200)
+    hedef_tarih: Zaman | None = None
 
 
 class TalepDurumDTO(BaseModel):
