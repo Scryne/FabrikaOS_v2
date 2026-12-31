@@ -55,7 +55,7 @@ from app.modules.stok.siparis_pdf import PdfFirma
 
 router = APIRouter(tags=["Finans"], dependencies=[Depends(modul_gerekli("finans"))])
 
-Oturum = Annotated[AsyncSession, Depends(get_session)]
+Oturum = Annotated[AsyncSession, Depends(get_session, scope="function")]
 TenantDep = Annotated[Tenant, Depends(tenant_cozumle)]
 Oku = Annotated[Kullanici, Depends(izin_gerekli("finans:oku"))]
 Yaz = Annotated[Kullanici, Depends(izin_gerekli("finans:yaz"))]

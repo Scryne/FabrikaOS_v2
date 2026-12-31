@@ -89,7 +89,7 @@ async def olay_turleri(
 )
 async def teslimat_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("entegrasyon:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     sayfa: int = 1,
     adet: int = 20,
@@ -112,7 +112,7 @@ async def teslimat_listele(
 async def teslimat_yeniden_dene(
     teslimat_id: int,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("entegrasyon:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     teslimat = await repository.teslimat_getir(db, teslimat_id)
@@ -142,7 +142,7 @@ async def teslimat_yeniden_dene(
 async def webhook_olustur(
     govde: WebhookOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("entegrasyon:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     service.url_dogrula(govde.url)
@@ -171,7 +171,7 @@ async def webhook_olustur(
 )
 async def webhook_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("entegrasyon:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     sayfa: int = 1,
     adet: int = 20,
@@ -190,7 +190,7 @@ async def webhook_listele(
 async def webhook_detay(
     webhook_id: int,
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("entegrasyon:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     abonelik = await repository.abonelik_getir(db, webhook_id)
@@ -208,7 +208,7 @@ async def webhook_guncelle(
     webhook_id: int,
     govde: WebhookGuncelleDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("entegrasyon:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     abonelik = await repository.abonelik_getir(db, webhook_id)
@@ -236,7 +236,7 @@ async def webhook_guncelle(
 async def webhook_sil(
     webhook_id: int,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("entegrasyon:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     abonelik = await repository.abonelik_getir(db, webhook_id)
@@ -257,7 +257,7 @@ async def webhook_sil(
 async def webhook_anahtar_yenile(
     webhook_id: int,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("entegrasyon:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     abonelik = await repository.abonelik_getir(db, webhook_id)

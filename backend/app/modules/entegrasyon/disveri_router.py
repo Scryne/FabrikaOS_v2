@@ -47,7 +47,7 @@ router = APIRouter(
 )
 async def stok_bakiyeleri(
     _anahtar: Annotated[ApiAnahtari, Depends(api_izin_gerekli("stok:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     sayfa: int = 1,
     adet: int = 100,
 ) -> dict[str, Any]:
@@ -79,7 +79,7 @@ async def stok_bakiyeleri(
 )
 async def satinalma_talepleri(
     _anahtar: Annotated[ApiAnahtari, Depends(api_izin_gerekli("satinalma:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     durum: str = "onaylandi",
     sayfa: int = 1,
     adet: int = 50,
@@ -130,7 +130,7 @@ async def satinalma_talepleri(
 )
 async def uretim_ozeti(
     _anahtar: Annotated[ApiAnahtari, Depends(api_izin_gerekli("uretim:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     gun: date | None = None,
 ) -> dict[str, Any]:
     """``gun`` (iş günü, varsayılan bugün) için makine başına üretim/fire + OEE."""

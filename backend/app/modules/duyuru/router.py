@@ -58,7 +58,7 @@ def _onem_dogrula(onem: str) -> None:
 async def duyuru_olustur(
     govde: DuyuruOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("duyuru:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     _onem_dogrula(govde.onem)
@@ -83,7 +83,7 @@ async def duyuru_olustur(
 @router.get("/duyurular", response_model=Zarf[list[DuyuruCevapDTO]], summary="Duyuruları listele")
 async def duyuru_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("duyuru:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     sayfa: int = 1,
     adet: int = 20,
@@ -102,7 +102,7 @@ async def duyuru_listele(
 async def duyuru_detay(
     duyuru_id: int,
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("duyuru:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     duyuru = await repository.getir(db, duyuru_id)
@@ -118,7 +118,7 @@ async def duyuru_guncelle(
     duyuru_id: int,
     govde: DuyuruGuncelleDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("duyuru:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     duyuru = await repository.getir(db, duyuru_id)
@@ -144,7 +144,7 @@ async def duyuru_guncelle(
 async def duyuru_yayinla(
     duyuru_id: int,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("duyuru:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     duyuru = await repository.getir(db, duyuru_id)
@@ -175,7 +175,7 @@ async def duyuru_yayinla(
 async def duyuru_kaldir(
     duyuru_id: int,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("duyuru:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     duyuru = await repository.getir(db, duyuru_id)

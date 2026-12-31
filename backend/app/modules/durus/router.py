@@ -107,7 +107,7 @@ def _sinif_dogrula(sinif: str) -> None:
 )
 async def neden_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     kayitlar = (await db.execute(select(DurusNedeni).order_by(DurusNedeni.ad))).scalars().all()
@@ -123,7 +123,7 @@ async def neden_listele(
 async def neden_olustur(
     govde: DurusNedeniOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     _sinif_dogrula(govde.sinif)
@@ -150,7 +150,7 @@ async def neden_guncelle(
     neden_id: int,
     govde: DurusNedeniGuncelleDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     neden = await db.get(DurusNedeni, neden_id)
@@ -176,7 +176,7 @@ async def neden_guncelle(
 )
 async def kayit_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     sayfa: int = 1,
     adet: int = 20,
@@ -208,7 +208,7 @@ async def kayit_listele(
 async def kayit_olustur(
     govde: DurusKaydiOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     if govde.bitis <= govde.baslangic:
@@ -244,7 +244,7 @@ async def kayit_olustur(
 )
 async def durus_pareto(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     gun: Annotated[int, Query(ge=1, le=365)] = 30,
 ) -> dict[str, Any]:

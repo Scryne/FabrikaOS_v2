@@ -45,7 +45,7 @@ Oku = Annotated[Kullanici, Depends(izin_gerekli("satinalma:oku"))]
 Yaz = Annotated[Kullanici, Depends(izin_gerekli("satinalma:yaz"))]
 StokOku = Annotated[Kullanici, Depends(izin_gerekli("stok:oku"))]
 Depocu = Annotated[Kullanici, Depends(izin_gerekli("stok:yaz"))]
-Oturum = Annotated[AsyncSession, Depends(get_session)]
+Oturum = Annotated[AsyncSession, Depends(get_session, scope="function")]
 TenantDep = Annotated[Tenant, Depends(tenant_cozumle)]
 
 

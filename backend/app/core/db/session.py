@@ -11,6 +11,7 @@ tarafından bu oturumun işlemi (transaction) içinde ayarlanır.
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -20,6 +21,7 @@ from sqlalchemy.ext.asyncio import (
 )
 
 from app.core.config import get_settings
+from app.core.gercekzaman import yayin_ertele
 
 _engine: AsyncEngine | None = None
 _sessionmaker: async_sessionmaker[AsyncSession] | None = None
@@ -46,13 +48,25 @@ def get_sessionmaker() -> async_sessionmaker[AsyncSession]:
     return _sessionmaker
 
 
-async def get_session() -> AsyncIterator[AsyncSession]:
-    """FastAPI dependency: istek-kapsamlı oturum (başarıda commit, hatada rollback)."""
-    fabrika = get_sessionmaker()
-    async with fabrika() as session:
+@asynccontextmanager
+async def oturum_ver(fabrika: async_sessionmaker[AsyncSession]) -> AsyncIterator[AsyncSession]:
+    """Tek istek/iş için oturum: başarıda commit + bekleyen canlı sinyaller, hatada rollback."""
+    async with yayin_ertele(), fabrika() as session:
         try:
             yield session
             await session.commit()
         except Exception:
             await session.rollback()
             raise
+
+
+async def get_session() -> AsyncIterator[AsyncSession]:
+    """FastAPI dependency: istek-kapsamlı oturum (başarıda commit, hatada rollback).
+
+    Her yerde ``Depends(get_session, scope="function")`` ile kullanılır. FastAPI'nin varsayılan
+    ``request`` kapsamında kapanış kodu yanıt gönderildikten **sonra** koşar: commit düşerse (geç
+    kısıt, kilit zaman aşımı, kopan bağlantı) istemci çoktan "başarılı" almış olur ve kayıt yoktur.
+    ``test_d7_islem_siniri.py`` bütün rotalarda kapsamı denetler.
+    """
+    async with oturum_ver(get_sessionmaker()) as session:
+        yield session

@@ -113,7 +113,7 @@ def _ihrac_cevap(k: KvkkIhraci) -> dict[str, Any]:
 )
 async def denetim_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("denetim:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[Tenant, Depends(tenant_cozumle)],
     sayfa: int = 1,
     adet: int = 20,
@@ -181,7 +181,7 @@ async def denetim_listele(
 )
 async def denetim_kaynaklari(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("denetim:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     kaynaklar = (
@@ -200,7 +200,7 @@ async def denetim_kaynaklari(
 )
 async def ihrac_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("kvkk:yonet"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[Tenant, Depends(tenant_cozumle)],
     sayfa: int = 1,
     adet: int = 20,
@@ -233,7 +233,7 @@ async def ihrac_baslat(
     govde: KvkkIhracTalepDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("kvkk:yonet"))],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     service.kisi_turu_dogrula(govde.kisi_turu)
     # Kişinin varlığı istek içinde doğrulanır (arka planda geç hata yerine erken 404).
@@ -281,7 +281,7 @@ async def ihrac_baslat(
 async def ihrac_indir(
     ihrac_id: int,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("kvkk:yonet"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> Response:
     """Hazır ihracı indirir. İçerik **kimlik doğrulamalı bu uçtan** akar: nesne deposuna
@@ -340,7 +340,7 @@ async def ihrac_indir(
 )
 async def ihraclari_temizle(
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("kvkk:yonet"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     """Süresi dolan ZIP'leri nesne deposundan siler; kayıt satırları denetim için kalır.
@@ -370,7 +370,7 @@ async def ihraclari_temizle(
 async def anonimlestir(
     govde: AnonimlestirDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("kvkk:yonet"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     if govde.onay != "ANONIM":
@@ -392,7 +392,7 @@ async def anonimlestir(
 )
 async def consent_listele(
     kullanici: Annotated[Kullanici, Depends(mevcut_kullanici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     kayitlar = (
         (
@@ -429,7 +429,7 @@ async def consent_listele(
 async def consent_ekle(
     govde: ConsentGirdiDTO,
     kullanici: Annotated[Kullanici, Depends(mevcut_kullanici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     if govde.tur not in CONSENT_TURLERI:
         raise DogrulamaHatasi(

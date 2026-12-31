@@ -49,7 +49,7 @@ def istek_tenant_slug(request: Request) -> str | None:
 
 async def tenant_cozumle(
     request: Request,
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> Tenant:
     """Tenant'ı belirler, geçerliliğini doğrular ve ``search_path``'i ayarlar."""
     slug = istek_tenant_slug(request)
@@ -76,7 +76,7 @@ async def tenant_cozumle(
 async def mevcut_kullanici(
     token: Annotated[str | None, Depends(oauth2_scheme)],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> Kullanici:
     """Access token'ı doğrular, cross-tenant kontrolü yapar ve kullanıcıyı döndürür."""
     if not token:
@@ -121,7 +121,7 @@ def modul_gerekli(modul_kodu: str) -> Callable[..., Awaitable[None]]:
 
     async def kontrol(
         tenant: Annotated[Tenant, Depends(tenant_cozumle)],
-        db: Annotated[AsyncSession, Depends(get_session)],
+        db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     ) -> None:
         if not await entitlement_service.tenant_modul_acik_mi(db, tenant, modul_kodu):
             raise YetkiHatasi(
@@ -143,7 +143,7 @@ def modul_veya_ozellik_gerekli(
 
     async def kontrol(
         tenant: Annotated[Tenant, Depends(tenant_cozumle)],
-        db: Annotated[AsyncSession, Depends(get_session)],
+        db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     ) -> None:
         if await entitlement_service.tenant_modul_acik_mi(db, tenant, modul_kodu):
             return

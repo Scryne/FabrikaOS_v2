@@ -106,7 +106,7 @@ def _detay_cevap(e: IsEmri) -> dict[str, Any]:
 async def is_emri_olustur(
     govde: IsEmriOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("isemri:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     if govde.oncelik not in ONCELIKLER:
@@ -165,7 +165,7 @@ async def is_emri_olustur(
 )
 async def is_emri_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("isemri:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     sayfa: int = 1,
     adet: int = 20,
     durum: str | None = None,
@@ -198,7 +198,7 @@ async def is_emri_listele(
 )
 async def is_emri_sla_tara(
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("isemri:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     islenen = await service.sla_tara(db, tenant_slug=tenant.slug)
@@ -221,7 +221,7 @@ async def is_emri_sla_tara(
 async def is_emri_detay(
     is_emri_id: int,
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("isemri:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     is_emri = await repository.getir_yorumlu(db, is_emri_id)
     if is_emri is None:
@@ -238,7 +238,7 @@ async def is_emri_durum(
     is_emri_id: int,
     govde: DurumGuncelleDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("isemri:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     is_emri = await repository.getir_kilitli(db, is_emri_id)
@@ -273,7 +273,7 @@ async def is_emri_yorum(
     is_emri_id: int,
     govde: YorumOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("isemri:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     if await repository.getir(db, is_emri_id) is None:
         raise KaynakBulunamadi("İş emri bulunamadı")

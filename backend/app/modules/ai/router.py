@@ -60,7 +60,7 @@ def _kayit_cevap(k: ModelKaydi) -> dict[str, Any]:
 )
 async def model_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("ai:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     tur: str | None = None,
 ) -> dict[str, Any]:
@@ -79,7 +79,7 @@ async def model_listele(
 async def egitim_baslat(
     govde: EgitimIstekDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("ai:egit"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     kayit = await service.egitim_baslat(db, tur=govde.tur, kullanici_id=kullanici.id)
@@ -105,7 +105,7 @@ async def egitim_baslat(
 )
 async def tahmin_gecmisi(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("ai:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     sayfa: int = 1,
     adet: int = 20,
@@ -163,7 +163,7 @@ async def _tahmin_ucu(
 )
 async def kestirimci_bakim_tahmini(
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("ai:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     return await _tahmin_ucu("kestirimci_bakim", kullanici, db, tenant)
@@ -176,7 +176,7 @@ async def kestirimci_bakim_tahmini(
 )
 async def oee_tahmini(
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("ai:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     return await _tahmin_ucu("oee", kullanici, db, tenant)
@@ -189,7 +189,7 @@ async def oee_tahmini(
 )
 async def stok_tahmini(
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("ai:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     return await _tahmin_ucu("stok", kullanici, db, tenant)
@@ -202,7 +202,7 @@ async def stok_tahmini(
 )
 async def anomali_tahmini(
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("ai:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     return await _tahmin_ucu("anomali", kullanici, db, tenant)
@@ -216,7 +216,7 @@ async def anomali_tahmini(
 async def operator_eslesme(
     govde: OperatorEslesmeIstekDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("ai:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     is_turu = govde.is_turu

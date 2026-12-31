@@ -44,7 +44,7 @@ router = APIRouter(prefix="/platform", tags=["Platform"])
 @router.get("/tenantlar", response_model=Zarf[list[TenantOzetDTO]], summary="Tenant'ları listele")
 async def tenantlari_listele(
     _yonetici: Annotated[PlatformYonetici, Depends(mevcut_platform_yonetici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     sayfa: int = 1,
     adet: int = 20,
     arama: str | None = None,
@@ -64,7 +64,7 @@ async def tenantlari_listele(
 async def tenant_provizyonla_uc(
     govde: TenantProvizyonDTO,
     yonetici: Annotated[PlatformYonetici, Depends(mevcut_platform_yonetici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     tenant = await service.tenant_provizyon(db, yonetici, govde)
     detay = await service.tenant_detayi(db, tenant)
@@ -78,7 +78,7 @@ async def tenant_guncelle_uc(
     tenant_id: int,
     govde: TenantGuncelleDTO,
     yonetici: Annotated[PlatformYonetici, Depends(mevcut_platform_yonetici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     tenant = await service.tenant_guncelle(db, yonetici, tenant_id, govde)
     detay = await service.tenant_detayi(db, tenant)
@@ -93,7 +93,7 @@ async def tenant_guncelle_uc(
 async def tenant_askiya_al(
     tenant_id: int,
     yonetici: Annotated[PlatformYonetici, Depends(mevcut_platform_yonetici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     tenant = await service.tenant_aktiflik_ayarla(db, yonetici, tenant_id, aktif=False)
     detay = await service.tenant_detayi(db, tenant)
@@ -108,7 +108,7 @@ async def tenant_askiya_al(
 async def tenant_aktiflestir(
     tenant_id: int,
     yonetici: Annotated[PlatformYonetici, Depends(mevcut_platform_yonetici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     tenant = await service.tenant_aktiflik_ayarla(db, yonetici, tenant_id, aktif=True)
     detay = await service.tenant_detayi(db, tenant)
@@ -122,7 +122,7 @@ async def tenant_sil_uc(
     tenant_id: int,
     govde: TenantSilDTO,
     yonetici: Annotated[PlatformYonetici, Depends(mevcut_platform_yonetici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     await service.tenant_sil(db, yonetici, tenant_id, onay=govde.onay)
     return basari(None, mesaj="Tenant silindi")
@@ -132,7 +132,7 @@ async def tenant_sil_uc(
 async def tenant_detay(
     tenant_id: int,
     _yonetici: Annotated[PlatformYonetici, Depends(mevcut_platform_yonetici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     tenant = await service.tenant_getir(db, tenant_id)
     detay = await service.tenant_detayi(db, tenant)
@@ -148,7 +148,7 @@ async def tenant_guvenlik_ayarla(
     tenant_id: int,
     govde: PlatformGuvenlikAyarDTO,
     yonetici: Annotated[PlatformYonetici, Depends(mevcut_platform_yonetici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     tenant = await service.tenant_getir(db, tenant_id)
     # Panel sırrı maskeli geri gönderdiyse mevcut sır korunur (bkz. guvenlik_ayar).
@@ -197,7 +197,7 @@ async def modul_hakki_ayarla_uc(
     modul_kodu: str,
     govde: HakAyarlaDTO,
     yonetici: Annotated[PlatformYonetici, Depends(mevcut_platform_yonetici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     moduller = await service.modul_hakki_yaz(db, yonetici, tenant_id, modul_kodu, govde.acik)
     return basari([m.model_dump() for m in moduller], mesaj="Modül hakkı güncellendi")
@@ -213,7 +213,7 @@ async def ozellik_bayragi_ayarla_uc(
     kod: str,
     govde: HakAyarlaDTO,
     yonetici: Annotated[PlatformYonetici, Depends(mevcut_platform_yonetici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     ozellikler = await service.ozellik_bayragi_yaz(db, yonetici, tenant_id, kod, govde.acik)
     return basari([o.model_dump() for o in ozellikler], mesaj="Özellik bayrağı güncellendi")
@@ -224,7 +224,7 @@ async def ozellik_bayragi_ayarla_uc(
 )
 async def abonelikleri_listele(
     _yonetici: Annotated[PlatformYonetici, Depends(mevcut_platform_yonetici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     sayfa: int = 1,
     adet: int = 20,
 ) -> dict[str, Any]:
@@ -277,7 +277,7 @@ def _ihrac_cevap(k: TenantIhrac) -> dict[str, Any]:
 async def ihrac_baslat(
     tenant_id: int,
     yonetici: Annotated[PlatformYonetici, Depends(mevcut_platform_yonetici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     tenant = await service.tenant_getir(db, tenant_id)
     kayit = TenantIhrac(tenant_id=tenant.id, slug=tenant.slug, olusturan_eposta=yonetici.eposta)
@@ -301,7 +301,7 @@ async def ihrac_baslat(
 @router.get("/ihraclar", response_model=Zarf[list[IhracCevapDTO]], summary="İhraçları listele")
 async def ihraclari_listele(
     _yonetici: Annotated[PlatformYonetici, Depends(mevcut_platform_yonetici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     sayfa: int = 1,
     adet: int = 20,
     tenant_id: int | None = None,
@@ -323,7 +323,7 @@ async def ihraclari_listele(
 async def ihrac_indir(
     ihrac_id: int,
     _yonetici: Annotated[PlatformYonetici, Depends(mevcut_platform_yonetici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> Response:
     kayit = await db.get(TenantIhrac, ihrac_id)
     if kayit is None:
@@ -342,7 +342,7 @@ async def ihrac_indir(
 @router.get("/planlar", response_model=Zarf[list[PlanSatirDTO]], summary="Plan kataloğu")
 async def planlari_listele(
     _yonetici: Annotated[PlatformYonetici, Depends(mevcut_platform_yonetici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     sonuc = await db.execute(select(Plan).where(Plan.aktif).order_by(Plan.id))
     kayitlar = [
@@ -361,7 +361,7 @@ async def planlari_listele(
 @router.get("/saglik", response_model=Zarf[PlatformSaglikDTO], summary="Platform sağlığı")
 async def platform_sagligi(
     _yonetici: Annotated[PlatformYonetici, Depends(mevcut_platform_yonetici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     durum = await service.saglik_durumu(db)
     return basari(durum.model_dump(), mesaj="Platform sağlığı")

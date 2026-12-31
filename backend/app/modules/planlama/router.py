@@ -22,7 +22,7 @@ from app.modules.planlama import service
 from app.modules.planlama.models import IsEmriPlani
 
 router = APIRouter(tags=["Planlama"], dependencies=[Depends(modul_gerekli("planlama"))])
-Oturum = Annotated[AsyncSession, Depends(get_session)]
+Oturum = Annotated[AsyncSession, Depends(get_session, scope="function")]
 
 
 class ZamanAraligiDTO(BaseModel):

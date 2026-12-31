@@ -35,7 +35,7 @@ router = APIRouter(prefix="/ice-aktarma", tags=["İçe Aktarma"])
 async def turler(
     kullanici: Annotated[Kullanici, Depends(mevcut_kullanici)],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     sonuc = []
     for t in sorted(TURLER.values(), key=lambda t: t.sira):
@@ -86,7 +86,7 @@ def _tur_router(t: Tur) -> APIRouter:
     @r.post("/onizle", response_model=Zarf[OnizlemeDTO], summary=f"{t.baslik}: önizle (yazmaz)")
     async def onizle(
         _k: Annotated[Kullanici, Depends(izin_gerekli(t.izin))],
-        db: Annotated[AsyncSession, Depends(get_session)],
+        db: Annotated[AsyncSession, Depends(get_session, scope="function")],
         dosya: Annotated[UploadFile, File()],
     ) -> dict[str, Any]:
         o = await service.onizle(db, t, await _satirlar(dosya))
@@ -99,7 +99,7 @@ def _tur_router(t: Tur) -> APIRouter:
     )
     async def uygula(
         kullanici: Annotated[Kullanici, Depends(izin_gerekli(t.izin))],
-        db: Annotated[AsyncSession, Depends(get_session)],
+        db: Annotated[AsyncSession, Depends(get_session, scope="function")],
         dosya: Annotated[UploadFile, File()],
     ) -> dict[str, Any]:
         o = await service.uygula(db, t, await _satirlar(dosya), kullanici, dosya.filename or "")

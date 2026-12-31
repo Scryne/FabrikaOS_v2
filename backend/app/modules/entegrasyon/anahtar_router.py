@@ -66,7 +66,7 @@ async def _getir(db: AsyncSession, anahtar_id: int) -> ApiAnahtari:
 async def anahtar_olustur(
     govde: ApiAnahtariOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("entegrasyon:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     service.kapsamlar_dogrula(govde.izinler)
@@ -97,7 +97,7 @@ async def anahtar_olustur(
 )
 async def anahtar_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("entegrasyon:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     sayfa: int = 1,
     adet: int = 20,
@@ -120,7 +120,7 @@ async def anahtar_guncelle(
     anahtar_id: int,
     govde: ApiAnahtariGuncelleDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("entegrasyon:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     anahtar = await _getir(db, anahtar_id)
@@ -142,7 +142,7 @@ async def anahtar_guncelle(
 async def anahtar_sil(
     anahtar_id: int,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("entegrasyon:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     anahtar = await _getir(db, anahtar_id)

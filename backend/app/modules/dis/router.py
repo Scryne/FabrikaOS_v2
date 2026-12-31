@@ -77,7 +77,7 @@ def _cevap(t: Talep) -> dict[str, Any]:
 )
 async def dis_talep_listele(
     kullanici: Annotated[Kullanici, Depends(dis_firma_kullanici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     sayfa: int = 1,
     adet: int = 20,
     durum: str | None = None,
@@ -99,7 +99,7 @@ async def dis_talep_listele(
 async def dis_talep_olustur(
     govde: DisTalepOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(dis_firma_kullanici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     if govde.tur not in TALEP_TURLERI:
@@ -144,7 +144,7 @@ async def dis_talep_olustur(
 async def dis_talep_detay(
     talep_id: int,
     kullanici: Annotated[Kullanici, Depends(dis_firma_kullanici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     talep = await talep_repo.getir(db, talep_id)
     # Başka firmanın talebi YOKMUŞ gibi davranır (404 — görünmez kalır).
@@ -156,7 +156,7 @@ async def dis_talep_detay(
 @router.get("/durum", response_model=Zarf[DisDurumDTO], summary="Portal özeti (firma bağlamı)")
 async def dis_durum(
     kullanici: Annotated[Kullanici, Depends(dis_firma_kullanici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     firma = await crm_repo.firma_getir(db, kullanici.firma_id or 0)
     if firma is None:

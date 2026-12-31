@@ -75,7 +75,7 @@ def _uretim_cevap(u: UretimVerisi) -> dict[str, Any]:
 async def makine_olustur(
     govde: MakineOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     if await repository.makine_kod_var_mi(db, govde.kod):
         raise CakismaHatasi("Bu kod ile makine zaten var")
@@ -98,7 +98,7 @@ async def makine_olustur(
 @router.get("/makineler", response_model=Zarf[list[MakineCevapDTO]], summary="Makineleri listele")
 async def makine_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     sayfa: int = 1,
     adet: int = 20,
     durum: str | None = None,
@@ -118,7 +118,7 @@ async def makine_listele(
 async def makine_detay(
     makine_id: int,
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     makine = await repository.makine_getir(db, makine_id)
     if makine is None:
@@ -143,7 +143,7 @@ async def makine_guncelle(
     makine_id: int,
     govde: MakineGuncelleDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     makine = await repository.makine_getir(db, makine_id)
     if makine is None:
@@ -172,7 +172,7 @@ async def makine_durum_guncelle(
     makine_id: int,
     govde: MakineDurumDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     if govde.durum not in MAKINE_DURUMLARI:
@@ -238,7 +238,7 @@ async def makine_durum_guncelle(
 async def makine_oee(
     makine_id: int,
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     baslangic: Annotated[datetime | None, Query()] = None,
     bitis: Annotated[datetime | None, Query()] = None,
     vardiya: Annotated[str | None, Query(max_length=20)] = None,
@@ -270,7 +270,7 @@ async def makine_oee(
 async def uretim_girisi(
     govde: UretimGirisDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     if govde.saglam_adet > govde.toplam_adet:
@@ -309,7 +309,7 @@ async def uretim_girisi(
 )
 async def uretim_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     sayfa: int = 1,
     adet: int = 20,
     makine_id: int | None = None,
@@ -338,7 +338,7 @@ async def uretim_listele(
 )
 async def oee_ozet(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     baslangic: Annotated[datetime | None, Query()] = None,
     bitis: Annotated[datetime | None, Query()] = None,
     vardiya: Annotated[str | None, Query(max_length=20)] = None,
@@ -366,7 +366,7 @@ async def oee_ozet(
 )
 async def oee_dusuk_tara(
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
     esik: Annotated[float, Query(gt=0, le=1)] = 0.6,
 ) -> dict[str, Any]:
@@ -387,7 +387,7 @@ async def oee_dusuk_tara(
 @router.get("/uretim/ozet", response_model=Zarf[UretimOzetDTO], summary="Üretim özeti (pano/KPI)")
 async def uretim_ozet(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     toplam = await db.scalar(select(func.count()).select_from(Makine)) or 0
@@ -459,7 +459,7 @@ class IzlenebilirlikCevapDTO(BaseModel):
 async def izlenebilirlik(
     lot: Annotated[str, Query(min_length=1, max_length=50)],
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     """Lot numarasından zinciri kurar: hangi iş emirleri üretti (→ ürün + BOM tüketimi

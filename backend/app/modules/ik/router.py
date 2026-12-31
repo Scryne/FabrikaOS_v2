@@ -82,7 +82,7 @@ def _personel_cevap(p: Personel) -> dict[str, Any]:
 async def personel_olustur(
     govde: PersonelOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("ik:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     if await repository.personel_sicil_ile(db, govde.sicil_no) is not None:
@@ -116,7 +116,7 @@ async def personel_olustur(
 )
 async def personel_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("ik:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     sayfa: int = 1,
     adet: int = 20,
@@ -149,7 +149,7 @@ async def personel_listele(
 async def personel_detay(
     personel_id: int,
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("ik:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     personel = await repository.personel_getir(db, personel_id)
@@ -167,7 +167,7 @@ async def personel_guncelle(
     personel_id: int,
     govde: PersonelGuncelleDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("ik:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     personel = await repository.personel_getir(db, personel_id)
@@ -232,7 +232,7 @@ async def _izin_tek_cevap(db: AsyncSession, i: IzinTalebi) -> dict[str, Any]:
 async def izin_olustur(
     govde: IzinTalebiOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("ik:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     if govde.izin_turu not in IZIN_TURLERI:
@@ -276,7 +276,7 @@ async def izin_olustur(
 )
 async def izin_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("ik:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     sayfa: int = 1,
     adet: int = 20,
@@ -311,7 +311,7 @@ async def izin_listele(
 async def izin_detay(
     izin_id: int,
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("ik:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     izin = await repository.izin_getir(db, izin_id)
@@ -329,7 +329,7 @@ async def izin_guncelle(
     izin_id: int,
     govde: IzinTalebiGuncelleDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("ik:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     izin = await repository.izin_getir(db, izin_id)
@@ -402,7 +402,7 @@ async def _izin_gecis(
 async def izin_gonder(
     izin_id: int,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("ik:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     return await _izin_gecis(db, tenant, kullanici, izin_id, "onay_bekliyor")
@@ -416,7 +416,7 @@ async def izin_gonder(
 async def izin_onayla(
     izin_id: int,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("ik:onay"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     return await _izin_gecis(db, tenant, kullanici, izin_id, "onaylandi", onaylayan=kullanici)
@@ -431,7 +431,7 @@ async def izin_reddet(
     izin_id: int,
     govde: RedDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("ik:onay"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     return await _izin_gecis(
@@ -453,7 +453,7 @@ async def izin_reddet(
 async def izin_iptal(
     izin_id: int,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("ik:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     return await _izin_gecis(db, tenant, kullanici, izin_id, "iptal")
@@ -487,7 +487,7 @@ def _mesai_cevap(m: FazlaMesai) -> dict[str, Any]:
 async def mesai_olustur(
     govde: FazlaMesaiOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("ik:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     await _personel_zorunlu(db, govde.personel_id)
@@ -512,7 +512,7 @@ async def mesai_olustur(
 )
 async def mesai_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("ik:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     sayfa: int = 1,
     adet: int = 20,
@@ -534,7 +534,7 @@ async def mesai_listele(
 async def mesai_onayla(
     mesai_id: int,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("ik:onay"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     mesai = await repository.mesai_getir(db, mesai_id)
@@ -575,7 +575,7 @@ def _zimmet_cevap(z: Zimmet) -> dict[str, Any]:
 async def zimmet_olustur(
     govde: ZimmetOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("ik:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     await _personel_zorunlu(db, govde.personel_id)
@@ -601,7 +601,7 @@ async def zimmet_olustur(
 )
 async def zimmet_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("ik:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     sayfa: int = 1,
     adet: int = 20,
@@ -624,7 +624,7 @@ async def zimmet_listele(
 async def zimmet_iade(
     zimmet_id: int,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("ik:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     zimmet = await repository.zimmet_getir(db, zimmet_id)
@@ -665,7 +665,7 @@ def _sertifika_cevap(s: Sertifika) -> dict[str, Any]:
 async def sertifika_olustur(
     govde: SertifikaOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("ik:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     await _personel_zorunlu(db, govde.personel_id)
@@ -692,7 +692,7 @@ async def sertifika_olustur(
 )
 async def sertifika_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("ik:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     sayfa: int = 1,
     adet: int = 20,
@@ -709,7 +709,7 @@ async def sertifika_listele(
 @router.get("/ik/ozet", response_model=Zarf[IkOzetDTO], summary="İK özeti (KPI)")
 async def ik_ozet(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("ik:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     bugun = is_gunu()

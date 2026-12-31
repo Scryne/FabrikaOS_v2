@@ -51,7 +51,7 @@ def _cihaz_cevap(c: Cihaz) -> dict[str, Any]:
 async def cihaz_olustur(
     govde: CihazOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("saha:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     if await repository.cihaz_kod_var_mi(db, govde.kod):
         raise CakismaHatasi("Bu kod ile cihaz zaten var")
@@ -67,7 +67,7 @@ async def cihaz_olustur(
 @router.get("/cihazlar", response_model=Zarf[list[CihazCevapDTO]], summary="Cihazları listele")
 async def cihaz_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("saha:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     sayfa: int = 1,
     adet: int = 20,
     arama: str | None = None,
@@ -86,7 +86,7 @@ async def cihaz_listele(
 async def cihaz_detay(
     cihaz_id: int,
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("saha:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     cihaz = await repository.cihaz_getir(db, cihaz_id)
     if cihaz is None:
@@ -120,7 +120,7 @@ async def _yaz_ve_yayinla(
 async def olcum_gonder(
     govde: OlcumKabulDTO,
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("edge"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     veri = await _yaz_ve_yayinla(db, tenant, govde.cihaz_kod, list(govde.olcumler))
@@ -135,7 +135,7 @@ async def olcum_gonder(
 )
 async def olcum_csv(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("edge"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
     cihaz_kod: Annotated[str, Query(min_length=1, max_length=50)],
     dosya: Annotated[UploadFile, File()],
@@ -155,7 +155,7 @@ async def olcum_csv(
 @router.get("/ozet", response_model=Zarf[SahaOzetDTO], summary="Saha cihaz özeti (KPI)")
 async def saha_ozet(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("saha:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     simdi = datetime.now(UTC)

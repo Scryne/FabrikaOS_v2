@@ -80,7 +80,7 @@ async def _firma_kontrol(db: AsyncSession, firma_id: int | None) -> None:
 async def talep_olustur(
     govde: TalepOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("talep:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     _tur_dogrula(govde.tur)
@@ -104,7 +104,7 @@ async def talep_olustur(
 @router.get("/talepler", response_model=Zarf[list[TalepCevapDTO]], summary="Talepleri listele")
 async def talep_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("talep:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     sayfa: int = 1,
     adet: int = 20,
@@ -142,7 +142,7 @@ async def talep_listele(
 )
 async def talep_sla_tara(
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("talep:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     islenen = await service.sla_tara(db, tenant_slug=tenant.slug)
@@ -161,7 +161,7 @@ async def talep_sla_tara(
 async def talep_detay(
     talep_id: int,
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("talep:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     talep = await repository.getir(db, talep_id)
@@ -175,7 +175,7 @@ async def talep_guncelle(
     talep_id: int,
     govde: TalepGuncelleDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("talep:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     talep = await repository.getir(db, talep_id)
@@ -207,7 +207,7 @@ async def talep_durum(
     talep_id: int,
     govde: TalepDurumDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("talep:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     talep = await repository.getir_kilitli(db, talep_id)
@@ -229,7 +229,7 @@ async def talep_durum(
 @router.get("/talep/ozet", response_model=Zarf[TalepOzetDTO], summary="Talep özeti (KPI)")
 async def talep_ozet(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("talep:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     durum_sonuc = await db.execute(select(Talep.durum, func.count()).group_by(Talep.durum))

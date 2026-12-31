@@ -71,7 +71,7 @@ def _tip_dogrula(tip: str) -> None:
 async def bakim_olustur(
     govde: BakimPlaniOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("bakim:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     _tip_dogrula(govde.tip)
     if await uretim_repository.makine_getir(db, govde.makine_id) is None:
@@ -100,7 +100,7 @@ async def bakim_olustur(
 )
 async def bakim_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("bakim:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     sayfa: int = 1,
     adet: int = 20,
     makine_id: int | None = None,
@@ -132,7 +132,7 @@ async def bakim_listele(
 async def bakim_detay(
     plan_id: int,
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("bakim:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     plan = await repository.getir(db, plan_id)
     if plan is None:
@@ -149,7 +149,7 @@ async def bakim_guncelle(
     plan_id: int,
     govde: BakimPlaniGuncelleDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("bakim:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     plan = await repository.getir(db, plan_id)
     if plan is None:
@@ -175,7 +175,7 @@ async def bakim_guncelle(
 @router.get("/bakim/ozet", response_model=Zarf[BakimOzetDTO], summary="Bakım özeti (KPI)")
 async def bakim_ozet(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("bakim:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     simdi = datetime.now(UTC)
@@ -228,7 +228,7 @@ async def bakim_ozet(
 )
 async def bakim_vade_tara(
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("bakim:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     uretilen = await service.vade_tara(db, kullanici=kullanici)
@@ -253,7 +253,7 @@ async def bakim_vade_tara(
 async def bakim_metrikleri(
     makine_id: int,
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("bakim:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[Tenant, Depends(tenant_cozumle)],
     gun: int = 90,
 ) -> dict[str, Any]:

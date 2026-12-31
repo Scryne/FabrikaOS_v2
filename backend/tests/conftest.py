@@ -29,7 +29,7 @@ from sqlalchemy.pool import NullPool
 
 from app.control_plane.provizyon import tenant_provizyonla
 from app.core.db import fanout
-from app.core.db.session import get_session
+from app.core.db.session import get_session, oturum_ver
 from app.core.security import redis_istemci
 from app.main import create_app
 
@@ -135,13 +135,8 @@ async def kurulu_app(test_engine: object) -> AsyncIterator[FastAPI]:
     sm = async_sessionmaker(test_engine, expire_on_commit=False, autoflush=False)  # type: ignore[arg-type]
 
     async def _test_get_session() -> AsyncIterator[object]:
-        async with sm() as session:
-            try:
-                yield session
-                await session.commit()
-            except Exception:
-                await session.rollback()
-                raise
+        async with oturum_ver(sm) as session:  # üretimdeki commit/yayın sırasının aynısı
+            yield session
 
     app = create_app()
     app.dependency_overrides[get_session] = _test_get_session

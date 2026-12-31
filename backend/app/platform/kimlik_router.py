@@ -37,7 +37,7 @@ def _token_zarfi(access: str, refresh: str, mesaj: str) -> dict[str, Any]:
 async def token(
     request: Request,
     form: Annotated[OAuth2PasswordRequestForm, Depends()],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     ip = request.client.host if request.client else "bilinmiyor"
     sonuc = await rate_limit_kontrol(f"giris:platform:{ip}")
@@ -58,7 +58,7 @@ async def token(
 )
 async def yenile(
     govde: YenileGirdiDTO,
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     access, refresh = await kimlik_service.platform_token_yenile(
         db, refresh_token=govde.refresh_token

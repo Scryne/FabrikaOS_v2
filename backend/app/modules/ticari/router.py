@@ -40,7 +40,7 @@ _LISTE_SINIRI = 5
 @router.get("/ticari/ozet", response_model=Zarf[TicariOzetDTO], summary="Ticari özet (pano)")
 async def ticari_ozet(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("crm:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     bugun = is_gunu()

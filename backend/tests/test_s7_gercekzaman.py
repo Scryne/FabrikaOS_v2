@@ -16,7 +16,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.ext.asyncio import async_sessionmaker
 from starlette.websockets import WebSocketDisconnect
 
-from app.core.db.session import get_session
+from app.core.db.session import get_session, oturum_ver
 from app.core.security import redis_istemci
 from app.main import create_app
 from tests.conftest import ALFA, BETA
@@ -30,13 +30,8 @@ def ws_app(test_engine: object) -> Iterator[FastAPI]:
     sm = async_sessionmaker(test_engine, expire_on_commit=False, autoflush=False)  # type: ignore[arg-type]
 
     async def _gs() -> object:
-        async with sm() as session:
-            try:
-                yield session
-                await session.commit()
-            except Exception:
-                await session.rollback()
-                raise
+        async with oturum_ver(sm) as session:
+            yield session
 
     app = create_app()
     app.dependency_overrides[get_session] = _gs

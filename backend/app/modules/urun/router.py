@@ -117,7 +117,7 @@ async def _recete_cevap(db: AsyncSession, recete: Recete) -> dict[str, Any]:
 @router.get("/urunler", response_model=Zarf[list[UrunCevapDTO]], summary="Ürünleri listele")
 async def urun_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     sayfa: int = 1,
     adet: int = 20,
@@ -154,7 +154,7 @@ async def urun_listele(
 async def urun_olustur(
     govde: UrunOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     mevcut = (await db.execute(select(Urun.id).where(Urun.kod == govde.kod))).scalar_one_or_none()
@@ -173,7 +173,7 @@ async def urun_olustur(
 async def urun_detay(
     urun_id: int,
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     urun = await db.get(Urun, urun_id)
@@ -187,7 +187,7 @@ async def urun_guncelle(
     urun_id: int,
     govde: UrunGuncelleDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     urun = await db.get(Urun, urun_id)
@@ -211,7 +211,7 @@ async def urun_guncelle(
 async def recete_getir(
     urun_id: int,
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     if await db.get(Urun, urun_id) is None:
@@ -237,7 +237,7 @@ async def recete_kaydet(
     urun_id: int,
     govde: ReceteKaydetDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     if await db.get(Urun, urun_id) is None:

@@ -98,7 +98,7 @@ def _kaza_dogrula(tur: str, agirlik: str) -> None:
 async def kaza_olustur(
     govde: IsKazasiOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("isg:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     _kaza_dogrula(govde.tur, govde.agirlik)
@@ -137,7 +137,7 @@ async def kaza_olustur(
 )
 async def kaza_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("isg:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     sayfa: int = 1,
     adet: int = 20,
@@ -178,7 +178,7 @@ async def kaza_listele(
 async def kaza_detay(
     kaza_id: int,
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("isg:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     kaza = await repository.kaza_getir(db, kaza_id)
@@ -196,7 +196,7 @@ async def kaza_guncelle(
     kaza_id: int,
     govde: IsKazasiGuncelleDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("isg:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     kaza = await repository.kaza_getir(db, kaza_id)
@@ -266,7 +266,7 @@ def _risk_durum_dogrula(durum: str) -> None:
 async def risk_olustur(
     govde: RiskDegerlendirmeOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("isg:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     _risk_durum_dogrula(govde.durum)
@@ -307,7 +307,7 @@ async def risk_olustur(
 )
 async def risk_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("isg:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     sayfa: int = 1,
     adet: int = 20,
@@ -340,7 +340,7 @@ async def risk_listele(
 async def risk_detay(
     risk_id: int,
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("isg:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     risk = await repository.risk_getir(db, risk_id)
@@ -358,7 +358,7 @@ async def risk_guncelle(
     risk_id: int,
     govde: RiskDegerlendirmeGuncelleDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("isg:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     risk = await repository.risk_getir(db, risk_id)
@@ -399,7 +399,7 @@ async def risk_guncelle(
 @router.get("/isg/ozet", response_model=Zarf[IsgOzetDTO], summary="İSG özeti (kaza + risk KPI)")
 async def isg_ozet(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("isg:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     simdi = datetime.now(UTC)

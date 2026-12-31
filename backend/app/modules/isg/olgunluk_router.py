@@ -38,7 +38,7 @@ router = APIRouter(
 
 Oku = Annotated[Kullanici, Depends(izin_gerekli("isg:oku"))]
 Yaz = Annotated[Kullanici, Depends(izin_gerekli("isg:yaz"))]
-Db = Annotated[AsyncSession, Depends(get_session)]
+Db = Annotated[AsyncSession, Depends(get_session, scope="function")]
 
 
 # ── DTO ──────────────────────────────────────────────────────────────────────

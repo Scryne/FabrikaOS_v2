@@ -28,7 +28,7 @@ from app.modules.esg import hesap, service
 from app.modules.esg.models import EmisyonFaktoru
 
 router = APIRouter(tags=["ESG"], dependencies=[Depends(modul_gerekli("esg"))])
-Oturum = Annotated[AsyncSession, Depends(get_session)]
+Oturum = Annotated[AsyncSession, Depends(get_session, scope="function")]
 TenantDep = Annotated[Tenant, Depends(tenant_cozumle)]
 Oku = Annotated[Kullanici, Depends(izin_gerekli("esg:oku"))]
 Yaz = Annotated[Kullanici, Depends(izin_gerekli("esg:yaz"))]

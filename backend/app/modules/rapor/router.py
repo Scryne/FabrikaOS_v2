@@ -59,7 +59,7 @@ def _cevap(r: Rapor) -> dict[str, Any]:
 async def rapor_olustur(
     govde: RaporOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("rapor:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     if govde.tur == "esg":
@@ -91,7 +91,7 @@ async def rapor_olustur(
 @router.get("", response_model=Zarf[list[RaporCevapDTO]], summary="Raporları listele")
 async def rapor_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("rapor:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     sayfa: int = 1,
     adet: int = 20,
@@ -119,7 +119,7 @@ async def rapor_listele(
 async def rapor_detay(
     rapor_id: int,
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("rapor:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     kayit = await repository.rapor_getir(db, rapor_id)
@@ -132,7 +132,7 @@ async def rapor_detay(
 async def rapor_indir(
     rapor_id: int,
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("rapor:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> Response:
     kayit = await repository.rapor_getir(db, rapor_id)

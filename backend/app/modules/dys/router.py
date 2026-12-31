@@ -72,7 +72,7 @@ def _surum_cevap(s: BelgeSurumu) -> dict[str, Any]:
 async def belge_olustur(
     govde: BelgeOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("dys:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     belge = Belge(
@@ -94,7 +94,7 @@ async def belge_olustur(
 @router.get("/belgeler", response_model=Zarf[list[BelgeCevapDTO]], summary="Belgeleri listele")
 async def belge_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("dys:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     sayfa: int = 1,
     adet: int = 20,
@@ -123,7 +123,7 @@ async def belge_listele(
 async def belge_detay(
     belge_id: int,
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("dys:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     belge = await repository.belge_getir(db, belge_id)
@@ -137,7 +137,7 @@ async def belge_guncelle(
     belge_id: int,
     govde: BelgeGuncelleDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("dys:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     belge = await repository.belge_getir(db, belge_id)
@@ -163,7 +163,7 @@ async def belge_guncelle(
 async def surum_yukle(
     belge_id: int,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("dys:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
     dosya: Annotated[UploadFile, File(description="Yüklenecek dosya")],
     aciklama: Annotated[str, Form()] = "",
@@ -211,7 +211,7 @@ async def surum_yukle(
 async def surum_listele(
     belge_id: int,
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("dys:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     if await repository.belge_getir(db, belge_id) is None:
@@ -228,7 +228,7 @@ async def surum_indir(
     belge_id: int,
     surum_no: int,
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("dys:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> Response:
     surum = await repository.surum_getir(db, belge_id, surum_no)
@@ -246,7 +246,7 @@ async def surum_indir(
 @router.get("/dys/ozet", response_model=Zarf[DysOzetDTO], summary="DYS (belge) özeti (KPI)")
 async def dys_ozet(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("dys:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     ay_basi = datetime.now(UTC).replace(day=1, hour=0, minute=0, second=0, microsecond=0)

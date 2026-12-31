@@ -56,7 +56,7 @@ def _dugum_cevap(d: IkizDugum) -> dict[str, Any]:
 )
 async def yerlesim_getir(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     dugumler = await repository.dugumleri_getir(db)
     return basari([_dugum_cevap(d) for d in dugumler], mesaj="İkiz yerleşimi")
@@ -70,7 +70,7 @@ async def yerlesim_getir(
 async def yerlesim_kaydet(
     govde: YerlesimKaydetDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     makine_idler = [d.makine_id for d in govde.dugumler]
@@ -108,7 +108,7 @@ async def yerlesim_kaydet(
 )
 async def ikiz_durum(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     saat: _SaatParam = 24,
 ) -> dict[str, Any]:
     simdi = datetime.now(UTC)

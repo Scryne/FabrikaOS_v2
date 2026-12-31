@@ -67,7 +67,7 @@ async def _ozellik_durumlari(db: AsyncSession, tenant: Tenant) -> list[OzellikDu
 async def moduller(
     _kullanici: Annotated[Kullanici, Depends(mevcut_kullanici)],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     cevap = ModullerCevapDTO(
         moduller=await _modul_durumlari(db, tenant),
@@ -80,7 +80,7 @@ async def moduller(
 async def abonelik_ozeti(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("abonelik:oku"))],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> dict[str, Any]:
     ab = tenant.gecerli_abonelik
     plan = await entitlement_service.plan_getir(db, tenant)

@@ -93,7 +93,7 @@ def _birim_dogrula(birim: str) -> None:
 async def malzeme_olustur(
     govde: MalzemeOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("stok:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     _birim_dogrula(govde.birim)
@@ -122,7 +122,7 @@ async def malzeme_olustur(
 )
 async def malzeme_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("stok:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     sayfa: int = 1,
     adet: int = 20,
@@ -152,7 +152,7 @@ async def malzeme_listele(
 )
 async def kritik_stok(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("stok:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     kayitlar = await repository.kritik_listele(db)
@@ -165,7 +165,7 @@ async def kritik_stok(
 async def malzeme_detay(
     malzeme_id: int,
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("stok:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     malzeme = await repository.malzeme_getir(db, malzeme_id)
@@ -181,7 +181,7 @@ async def malzeme_guncelle(
     malzeme_id: int,
     govde: MalzemeGuncelleDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("stok:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     malzeme = await repository.malzeme_getir(db, malzeme_id)
@@ -246,7 +246,7 @@ def _hareket_cevap(h: StokHareketi) -> dict[str, Any]:
 async def stok_hareketi_olustur(
     govde: StokHareketiOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("stok:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
     idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ) -> dict[str, Any]:
@@ -337,7 +337,7 @@ async def stok_hareketi_olustur(
 )
 async def stok_hareketi_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("stok:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     sayfa: int = 1,
     adet: int = 20,
@@ -450,7 +450,7 @@ async def _kalemleri_dogrula(db: AsyncSession, kalemler: list[SatinalmaKalemDTO]
 async def talep_olustur(
     govde: SatinalmaTalebiOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("satinalma:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     await _kalemleri_dogrula(db, govde.kalemler)
@@ -490,7 +490,7 @@ async def talep_olustur(
 )
 async def talep_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("satinalma:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     sayfa: int = 1,
     adet: int = 20,
@@ -515,7 +515,7 @@ async def talep_listele(
 async def talep_detay(
     talep_id: int,
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("satinalma:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     talep = await repository.talep_getir_kalemli(db, talep_id)
@@ -533,7 +533,7 @@ async def talep_guncelle(
     talep_id: int,
     govde: SatinalmaTalebiGuncelleDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("satinalma:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     talep = await repository.talep_getir_kalemli(db, talep_id)
@@ -608,7 +608,7 @@ async def _gecis(
 async def talep_gonder(
     talep_id: int,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("satinalma:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     return await _gecis(db, tenant, kullanici, talep_id, "onay_bekliyor")
@@ -622,7 +622,7 @@ async def talep_gonder(
 async def talep_onayla(
     talep_id: int,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("satinalma:onay"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     return await _gecis(db, tenant, kullanici, talep_id, "onaylandi", onaylayan=kullanici)
@@ -637,7 +637,7 @@ async def talep_reddet(
     talep_id: int,
     govde: RedDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("satinalma:onay"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     return await _gecis(
@@ -659,7 +659,7 @@ async def talep_reddet(
 async def talep_iptal(
     talep_id: int,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("satinalma:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     return await _gecis(db, tenant, kullanici, talep_id, "iptal")
@@ -669,7 +669,7 @@ async def talep_iptal(
 @router.get("/stok/ozet", response_model=Zarf[StokOzetDTO], summary="Stok özeti (pano/KPI)")
 async def stok_ozet(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("stok:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     toplam = await db.scalar(select(func.count()).select_from(Malzeme)) or 0
@@ -724,7 +724,7 @@ async def stok_ozet(
 )
 async def satinalma_ozet(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("satinalma:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     durum_sonuc = await db.execute(

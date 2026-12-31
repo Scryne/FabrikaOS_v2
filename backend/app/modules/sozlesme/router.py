@@ -74,7 +74,7 @@ def _tur_dogrula(tur: str) -> None:
 async def sozlesme_olustur(
     govde: SozlesmeOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("sozlesme:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     _tur_dogrula(govde.tur)
@@ -101,7 +101,7 @@ async def sozlesme_olustur(
 )
 async def sozlesme_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("sozlesme:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     sayfa: int = 1,
     adet: int = 20,
@@ -135,7 +135,7 @@ async def sozlesme_listele(
 )
 async def sozlesme_yaklasan(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("sozlesme:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     esik_gun: int = 30,
 ) -> dict[str, Any]:
@@ -154,7 +154,7 @@ async def sozlesme_yaklasan(
 async def sozlesme_yaklasan_tara(
     govde: YaklasanTaraDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("sozlesme:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     adet = await service.yaklasan_tara(db, tenant_slug=tenant.slug, esik_gun=govde.esik_gun)
@@ -170,7 +170,7 @@ async def sozlesme_yaklasan_tara(
 async def sozlesme_detay(
     sozlesme_id: int,
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("sozlesme:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     sozlesme = await repository.getir(db, sozlesme_id)
@@ -186,7 +186,7 @@ async def sozlesme_guncelle(
     sozlesme_id: int,
     govde: SozlesmeGuncelleDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("sozlesme:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     sozlesme = await repository.getir(db, sozlesme_id)
@@ -218,7 +218,7 @@ async def sozlesme_durum(
     sozlesme_id: int,
     govde: SozlesmeDurumDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("sozlesme:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     sozlesme = await repository.getir_kilitli(db, sozlesme_id)
@@ -240,7 +240,7 @@ async def sozlesme_durum(
 @router.get("/sozlesme/ozet", response_model=Zarf[SozlesmeOzetDTO], summary="Sözleşme özeti (KPI)")
 async def sozlesme_ozet(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("sozlesme:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     durum_sonuc = await db.execute(select(Sozlesme.durum, func.count()).group_by(Sozlesme.durum))

@@ -69,7 +69,7 @@ def _tip_dogrula(tip: str) -> None:
 async def firma_olustur(
     govde: FirmaOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("crm:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     _tip_dogrula(govde.tip)
@@ -85,7 +85,7 @@ async def firma_olustur(
 @router.get("/firmalar", response_model=Zarf[list[FirmaCevapDTO]], summary="Firmaları listele")
 async def firma_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("crm:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     sayfa: int = 1,
     adet: int = 20,
@@ -107,7 +107,7 @@ async def firma_listele(
 async def firma_detay(
     firma_id: int,
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("crm:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     firma = await repository.firma_getir(db, firma_id)
@@ -124,7 +124,7 @@ async def firma_detay(
 async def firma_skor(
     firma_id: int,
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("crm:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     firma = await repository.firma_getir(db, firma_id)
@@ -150,7 +150,7 @@ async def firma_guncelle(
     firma_id: int,
     govde: FirmaGuncelleDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("crm:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     firma = await repository.firma_getir(db, firma_id)
@@ -190,7 +190,7 @@ def _ortak_cevap(o: Ortak) -> dict[str, Any]:
 async def ortak_olustur(
     govde: OrtakOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("crm:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     if await repository.firma_getir(db, govde.firma_id) is None:
@@ -206,7 +206,7 @@ async def ortak_olustur(
 @router.get("/ortaklar", response_model=Zarf[list[OrtakCevapDTO]], summary="Ortakları listele")
 async def ortak_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("crm:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     sayfa: int = 1,
     adet: int = 20,
@@ -226,7 +226,7 @@ async def ortak_guncelle(
     ortak_id: int,
     govde: OrtakGuncelleDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("crm:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     ortak = await repository.ortak_getir(db, ortak_id)

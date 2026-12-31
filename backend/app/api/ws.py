@@ -3,25 +3,34 @@
 Tarayıcı WS el sıkışmasında özel başlık gönderemediği için kimlik **query** ile taşınır:
 ``?token=<access>&tenant=<slug>``. Kabul öncesi: access token doğrulanır, token'daki
 ``tenant_slug`` istekteki ``tenant`` ile eşleşmek zorundadır (çapraz-tenant koruması) ve
-tenant aktif/abone olmalıdır. Ardından yalnız o tenant'ın kanalına abone olunur.
+tenant aktif/abone olmalıdır; HTTP uçlarındaki gibi kullanıcının hâlâ aktif olduğu ve tenant IP
+izin listesi de denetlenir. Ardından yalnız o tenant'ın kanalına abone olunur.
+
+Veritabanı bağlantısı akış başlamadan **bırakılır**: bağlantı süresince tutulduğunda havuz
+(5 + 10) 15 açık sekmede tükeniyor, bütün API 30 sn bekleyip düşüyordu. Akış, access token'ın
+ömrüyle sınırlıdır (``4401``); istemci tazelenmiş token'la yeniden bağlanır.
 """
 
 from __future__ import annotations
 
 import asyncio
 import logging
+import time
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, WebSocket
 from redis.asyncio.client import PubSub
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.websockets import WebSocketDisconnect, WebSocketState
 
 from app.core.db.session import get_session
-from app.core.db.tenancy import slug_gecerli_mi, tenant_bul
+from app.core.db.tenancy import search_path_ayarla, slug_gecerli_mi, tenant_bul
 from app.core.gercekzaman import kanal_adi
 from app.core.security import jwt as jwtmod
+from app.core.security.politika import guvenlik_ayari, ip_izinli_mi
 from app.core.security.redis_istemci import get_redis
+from app.kimlik.models import Kullanici
 
 logger = logging.getLogger("app.ws")
 router = APIRouter()
@@ -35,7 +44,7 @@ KOD_TENANT = 4404  # tenant yok/pasif
 @router.websocket("/ws/olaylar")
 async def olay_akisi(
     websocket: WebSocket,
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     token: Annotated[str | None, Query()] = None,
     tenant: Annotated[str | None, Query()] = None,
 ) -> None:
@@ -55,13 +64,27 @@ async def olay_akisi(
     if t is None or not t.aktif or not t.abonelik_gecerli:
         await websocket.close(code=KOD_TENANT)
         return
+    izin_listesi = guvenlik_ayari(t.guvenlik_ayarlari, "ip_izin_listesi")
+    istemci_ip = websocket.client.host if websocket.client else None
+    if izin_listesi and not ip_izinli_mi(istemci_ip, izin_listesi):
+        await websocket.close(code=KOD_YETKI)
+        return
+    await search_path_ayarla(db, slug)
+    aktif = await db.scalar(select(Kullanici.aktif).where(Kullanici.id == icerik.kullanici_id))
+    await db.close()  # bağlantı havuza döner; akış boyunca veritabanı kullanılmaz
+    if not aktif:
+        await websocket.close(code=KOD_KIMLIK)
+        return
 
     await websocket.accept()
     kanal = kanal_adi(slug)
     pubsub = get_redis().pubsub()
     await pubsub.subscribe(kanal)
     try:
-        await _kopru(websocket, pubsub)
+        async with asyncio.timeout(max(icerik.exp - time.time(), 0)):
+            await _kopru(websocket, pubsub)
+    except TimeoutError:
+        await websocket.close(code=KOD_KIMLIK)  # token süresi doldu; tazelenip bağlanılır
     except WebSocketDisconnect:
         pass
     finally:
@@ -77,9 +100,11 @@ async def _kopru(websocket: WebSocket, pubsub: PubSub) -> None:
     Biri biterse (kopuş ya da hata) diğeri iptal edilir."""
     ilet = asyncio.create_task(_pubsub_ilet(websocket, pubsub))
     dinle = asyncio.create_task(_kopus_dinle(websocket))
-    biten, bekleyen = await asyncio.wait({ilet, dinle}, return_when=asyncio.FIRST_COMPLETED)
-    for gorev in bekleyen:
-        gorev.cancel()
+    try:
+        biten, _ = await asyncio.wait({ilet, dinle}, return_when=asyncio.FIRST_COMPLETED)
+    finally:
+        for gorev in (ilet, dinle):
+            gorev.cancel()  # biten görevde etkisiz; zaman aşımında ikisi de durur
     for gorev in biten:
         hata = gorev.exception()
         if hata is not None and not isinstance(hata, WebSocketDisconnect):

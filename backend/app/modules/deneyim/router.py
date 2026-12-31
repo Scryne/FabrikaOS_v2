@@ -21,7 +21,7 @@ from app.modules.deneyim import service
 router = APIRouter(tags=["Platform deneyimi"])
 
 Kullanicim = Annotated[Kullanici, Depends(mevcut_kullanici)]
-Db = Annotated[AsyncSession, Depends(get_session)]
+Db = Annotated[AsyncSession, Depends(get_session, scope="function")]
 TenantDep = Annotated[Tenant, Depends(tenant_cozumle)]
 
 

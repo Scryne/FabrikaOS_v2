@@ -26,7 +26,7 @@ router = APIRouter(
 
 Oku = Annotated[Kullanici, Depends(izin_gerekli("ik:oku"))]
 Yaz = Annotated[Kullanici, Depends(izin_gerekli("ik:yaz"))]
-Db = Annotated[AsyncSession, Depends(get_session)]
+Db = Annotated[AsyncSession, Depends(get_session, scope="function")]
 
 
 class HakedisSatiriDTO(BaseModel):

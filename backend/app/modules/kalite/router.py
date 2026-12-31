@@ -116,7 +116,7 @@ def _kontrol_dogrula(govde: KaliteKontrolOlusturDTO) -> None:
 async def kontrol_olustur(
     govde: KaliteKontrolOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("kalite:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     _kontrol_dogrula(govde)
@@ -153,7 +153,7 @@ async def kontrol_olustur(
 )
 async def kontrol_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("kalite:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     sayfa: int = 1,
     adet: int = 20,
@@ -190,7 +190,7 @@ async def kontrol_listele(
 async def kontrol_detay(
     kontrol_id: int,
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("kalite:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     kontrol = await repository.kontrol_getir(db, kontrol_id)
@@ -282,7 +282,7 @@ def _onem_dogrula(onem: str) -> None:
 async def uygunsuzluk_olustur(
     govde: UygunsuzlukOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("kalite:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     _onem_dogrula(govde.onem)
@@ -361,7 +361,7 @@ async def uygunsuzluk_olustur(
 )
 async def uygunsuzluk_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("kalite:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     sayfa: int = 1,
     adet: int = 20,
@@ -396,7 +396,7 @@ async def uygunsuzluk_listele(
 async def uygunsuzluk_detay(
     uygunsuzluk_id: int,
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("kalite:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     u = await repository.uygunsuzluk_getir_aksiyonlu(db, uygunsuzluk_id)
@@ -414,7 +414,7 @@ async def uygunsuzluk_guncelle(
     uygunsuzluk_id: int,
     govde: UygunsuzlukGuncelleDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("kalite:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     u = await repository.uygunsuzluk_getir(db, uygunsuzluk_id)
@@ -447,7 +447,7 @@ async def uygunsuzluk_durum(
     uygunsuzluk_id: int,
     govde: DurumGecisDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("kalite:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     u = await repository.uygunsuzluk_getir_kilitli(db, uygunsuzluk_id)
@@ -478,7 +478,7 @@ async def aksiyon_ekle(
     uygunsuzluk_id: int,
     govde: AksiyonOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("kalite:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     u = await repository.uygunsuzluk_getir(db, uygunsuzluk_id)
@@ -523,7 +523,7 @@ async def aksiyon_guncelle(
     aksiyon_id: int,
     govde: AksiyonGuncelleDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("kalite:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     aksiyon = await repository.aksiyon_getir(db, aksiyon_id)
@@ -567,7 +567,7 @@ async def aksiyon_guncelle(
 )
 async def kalite_makine_secenekleri(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("kalite:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     satirlar = (
@@ -582,7 +582,7 @@ async def kalite_makine_secenekleri(
 @router.get("/kalite/ozet", response_model=Zarf[KaliteOzetDTO], summary="Kalite/CAPA özeti (KPI)")
 async def kalite_ozet(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("kalite:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     durum_sonuc = await db.execute(

@@ -35,7 +35,7 @@ def api_izin_gerekli(kapsam: str) -> Callable[..., Awaitable[ApiAnahtari]]:
     async def kontrol(
         request: Request,
         _tenant: Annotated[Tenant, Depends(tenant_cozumle)],
-        db: Annotated[AsyncSession, Depends(get_session)],
+        db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     ) -> ApiAnahtari:
         ham = request.headers.get(API_ANAHTAR_BASLIGI.lower())
         if not ham:

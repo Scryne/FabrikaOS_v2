@@ -28,7 +28,7 @@ platform_oauth2 = OAuth2PasswordBearer(
 
 async def mevcut_platform_yonetici(
     token: Annotated[str | None, Depends(platform_oauth2)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
 ) -> PlatformYonetici:
     """``platform_access`` token'ını doğrular ve platform yöneticisini döndürür."""
     if not token:

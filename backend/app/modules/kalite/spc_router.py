@@ -35,7 +35,7 @@ router = APIRouter(
 
 Oku = Annotated[Kullanici, Depends(izin_gerekli("kalite:oku"))]
 Yaz = Annotated[Kullanici, Depends(izin_gerekli("kalite:yaz"))]
-Db = Annotated[AsyncSession, Depends(get_session)]
+Db = Annotated[AsyncSession, Depends(get_session, scope="function")]
 TenantDep = Annotated[Tenant, Depends(tenant_cozumle)]
 
 

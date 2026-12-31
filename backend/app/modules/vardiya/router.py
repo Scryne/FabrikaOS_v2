@@ -58,7 +58,7 @@ def _cevap(v: Vardiya) -> dict[str, Any]:
 @router.get("/vardiyalar", response_model=Zarf[list[VardiyaCevapDTO]], summary="Vardiya tanımları")
 async def vardiya_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     kayitlar = (await db.execute(select(Vardiya).order_by(Vardiya.baslangic_saat))).scalars().all()
@@ -74,7 +74,7 @@ async def vardiya_listele(
 async def vardiya_olustur(
     govde: VardiyaOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     mevcut = (
@@ -98,7 +98,7 @@ async def vardiya_guncelle(
     vardiya_id: int,
     govde: VardiyaGuncelleDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     vardiya = await db.get(Vardiya, vardiya_id)

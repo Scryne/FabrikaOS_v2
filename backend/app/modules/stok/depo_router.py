@@ -40,7 +40,7 @@ router = APIRouter(tags=["Depo & Sayım"], dependencies=[Depends(modul_gerekli("
 Oku = Annotated[Kullanici, Depends(izin_gerekli("stok:oku"))]
 Yaz = Annotated[Kullanici, Depends(izin_gerekli("stok:yaz"))]
 Duzelt = Annotated[Kullanici, Depends(izin_gerekli("stok:duzeltme"))]
-Oturum = Annotated[AsyncSession, Depends(get_session)]
+Oturum = Annotated[AsyncSession, Depends(get_session, scope="function")]
 TenantDep = Annotated[Tenant, Depends(tenant_cozumle)]
 
 

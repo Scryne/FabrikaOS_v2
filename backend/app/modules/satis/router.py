@@ -31,7 +31,7 @@ from app.modules.uretim.models import Makine
 from app.modules.urun.models import Urun
 
 router = APIRouter(tags=["Satış"], dependencies=[Depends(modul_gerekli("satis"))])
-Oturum = Annotated[AsyncSession, Depends(get_session)]
+Oturum = Annotated[AsyncSession, Depends(get_session, scope="function")]
 TenantDep = Annotated[Tenant, Depends(tenant_cozumle)]
 Oku = Annotated[Kullanici, Depends(izin_gerekli("satis:oku"))]
 Yaz = Annotated[Kullanici, Depends(izin_gerekli("satis:yaz"))]

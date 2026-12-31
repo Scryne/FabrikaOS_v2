@@ -52,7 +52,7 @@ def _cevap(b: Bildirim) -> dict[str, Any]:
 )
 async def bildirim_listele(
     kullanici: Annotated[Kullanici, Depends(mevcut_kullanici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     sayfa: int = 1,
     adet: int = 20,
@@ -70,7 +70,7 @@ async def bildirim_listele(
 @router.get("/bildirimler/ozet", response_model=Zarf[BildirimOzetDTO], summary="Zil rozeti özeti")
 async def bildirim_ozet(
     kullanici: Annotated[Kullanici, Depends(mevcut_kullanici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     okunmamis, toplam, son = await repository.ozet(db, kullanici_id=kullanici.id)
@@ -90,7 +90,7 @@ async def bildirim_ozet(
 async def bildirim_okundu(
     bildirim_id: int,
     kullanici: Annotated[Kullanici, Depends(mevcut_kullanici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     bildirim = await repository.getir(db, bildirim_id, kullanici_id=kullanici.id)
@@ -110,7 +110,7 @@ async def bildirim_okundu(
 )
 async def bildirim_tumunu_okundu(
     kullanici: Annotated[Kullanici, Depends(mevcut_kullanici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     guncellenen = await repository.tumunu_okundu_yap(db, kullanici_id=kullanici.id)
@@ -124,7 +124,7 @@ async def bildirim_tumunu_okundu(
 )
 async def tercihleri_getir(
     kullanici: Annotated[Kullanici, Depends(mevcut_kullanici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     kayitli = {
@@ -149,7 +149,7 @@ async def tercihleri_getir(
 async def tercihleri_guncelle(
     govde: BildirimTercihGuncelleDTO,
     kullanici: Annotated[Kullanici, Depends(mevcut_kullanici)],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     gecersiz = [t.olay_turu for t in govde.tercihler if t.olay_turu not in BILDIRIM_OLAYLARI]

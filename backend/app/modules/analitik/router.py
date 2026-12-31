@@ -64,7 +64,7 @@ def _uretim_kpi(toplamlar: dict[str, Any]) -> UretimKpiDTO:
 @router.get("/kpi", response_model=Zarf[KpiCevapDTO], summary="Modüller-arası KPI özeti")
 async def kpi_ozeti(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("analitik:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     gun: _GunParam = 30,
 ) -> dict[str, Any]:
@@ -103,7 +103,7 @@ async def kpi_ozeti(
 )
 async def uretim_trendi(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("analitik:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     gun: _GunParam = 30,
 ) -> dict[str, Any]:

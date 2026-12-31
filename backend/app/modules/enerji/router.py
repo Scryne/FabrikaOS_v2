@@ -58,7 +58,7 @@ def _olcum_cevap(o: EnerjiTuketim, kodlar: dict[int, str] | None = None) -> dict
 async def olcum_olustur(
     govde: EnerjiOlcumOlusturDTO,
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("enerji:yaz"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     if govde.enerji_turu not in ENERJI_TURLERI:
@@ -93,7 +93,7 @@ async def olcum_olustur(
 )
 async def olcum_listele(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("enerji:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     sayfa: int = 1,
     adet: int = 20,
@@ -133,7 +133,7 @@ async def olcum_listele(
 )
 async def enerji_trend(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("enerji:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     makine_id: int | None = None,
     enerji_turu: str | None = None,
@@ -157,7 +157,7 @@ async def enerji_trend(
 @router.get("/enerji/ozet", response_model=Zarf[EnerjiOzetDTO], summary="Enerji özeti (KPI)")
 async def enerji_ozet(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("enerji:oku"))],
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     gun_basi, _ = gun_araligi()
