@@ -236,8 +236,8 @@ async def test_yarida_kalan_provizyon_yeniden_denenebilir(
             "admin_eposta": "admin@yarim17.test",
             "admin_parola": "Parola12345!",
         }
-        with pytest.raises(RuntimeError):
-            await kurulu_istemci.post(TENANTLAR, json=govde, headers=h)
+        r = await kurulu_istemci.post(TENANTLAR, json=govde, headers=h)
+        assert r.status_code == 500
 
     veri = await _tenant_ac(kurulu_istemci, h, "yarim17", plan="kurumsal")
     assert (veri["ad"], veri["plan_kodu"]) == ("Yarim17 Fabrika", "kurumsal")

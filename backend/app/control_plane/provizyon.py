@@ -75,7 +75,7 @@ async def _public_kayit(sm: _SM, slug: str, ad: str, plan_kodu: str) -> int:
 
 async def provizyon_tamam_mi(db: AsyncSession, slug: str) -> bool:
     """Tohumlama son adımdır: yönetici kullanıcı yoksa provizyon yarıda kalmıştır."""
-    tablo = f'"{sema_adi(slug)}".kullanicilar'
+    tablo = f'"{sema_adi(slug)}".{Kullanici.__tablename__}'
     if await db.scalar(select(func.to_regclass(tablo))) is None:
         return False
     # Şema adı sema_adi() ile doğrulanmış slug'dan gelir.
