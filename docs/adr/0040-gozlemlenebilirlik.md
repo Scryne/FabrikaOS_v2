@@ -49,9 +49,10 @@ yanıt başlığında olduğu için Sentry'deki hatadan isteğin tüm loglarına
 istisnayı yakalayıp 500 zarfına çevirdiği için Sentry'nin kendi entegrasyonu onu görmez;
 `hata_bildir` açıkça çağrılır (tek olay, testli).
 
-**KVKK:** `send_default_pii=False`, istek gövdesi hiç gönderilmez, `Authorization`/`Cookie`/
+**KVKK:** toplama kapalı (`VERI_TOPLAMA`; sentry-sdk 3 `send_default_pii`'yi kaldırdı ve her
+kategoriyi varsayılan açık getirdi, hepsi tek tek kapatıldı, 2027-01-01), istek gövdesi hiç gönderilmez, `Authorization`/`Cookie`/
 API anahtarı başlıkları ve sorgu dizesindeki token'lar maskelenir, **yığın çerçevesi yerelleri
-kapalıdır** (`include_local_variables=False`). Sonuncusu testle bulundu: ASGI `scope` yerel
+kapalıdır** (`stack_frame_variables=False`). Sonuncusu testle bulundu: ASGI `scope` yerel
 değişkeni ham `Authorization` başlığını olaya taşıyordu.
 
 ### 4. OpenTelemetry: isteğe bağlı, kapalıyken bedava

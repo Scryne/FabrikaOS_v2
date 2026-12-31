@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import uuid
 from collections.abc import Iterator
 from typing import Any
 
@@ -229,6 +230,53 @@ def test_sentry_olayi_tenant_ve_istek_baglamini_tasir(sentry_yakala: _Yakalayici
     assert olay["exception"]["values"][-1]["value"] == "altyapi yok"
     # Kimlik bilgisi ve token olaydan temizlenmiş olmalı.
     assert "gizli-jwt" not in json.dumps(olay, ensure_ascii=False, default=str)
+
+
+def test_sentry_olayi_kisisel_veri_tasimaz(sentry_yakala: _Yakalayici) -> None:
+    app = _uygulama()
+    # Olay, hatanın çevresindeki kaynak satırlarını da taşır: değerler kaynakta düz yazılmaz.
+    govde_sirri, cerez, anahtar = (uuid.uuid4().hex for _ in range(3))
+
+    @app.post("/_patla_govde")
+    async def _patla_govde(govde: dict[str, str]) -> None:
+        yerel = "yerel-" + govde["parola"]
+        raise RuntimeError(f"uzunluk {len(yerel)}")
+
+    r = TestClient(app, raise_server_exceptions=False).post(
+        "/_patla_govde",
+        json={"parola": govde_sirri},
+        headers={
+            "Cookie": f"oturum={cerez}",
+            "X-Forwarded-For": "203.0.113.77",
+            "X-Api-Key": anahtar,
+        },
+    )
+    assert r.status_code == 500
+    sentry_sdk.flush()
+    metin = json.dumps(sentry_yakala.olaylar, ensure_ascii=False, default=str)
+    assert "uzunluk 38" in metin
+    for sir in (govde_sirri, cerez, anahtar, "203.0.113.77"):
+        assert sir not in metin
+    assert all("vars" not in c for o in sentry_yakala.olaylar for c in _cerceveler(o))
+    assert all("user" not in o for o in sentry_yakala.olaylar)
+
+
+def test_sentry_veri_toplama_butun_kategorileri_acikca_belirler() -> None:
+    from sentry_sdk.data_collection import _resolve_data_collection
+
+    from app.core.hata_izleme import VERI_TOPLAMA
+
+    # Yeni bir SDK sürümü kategori eklerse varsayılanı "topla" olur: burada kırmızı yanmalı.
+    butun = set(_resolve_data_collection({"data_collection": {}}))
+    assert butun - {"frame_context_lines"} == set(VERI_TOPLAMA)
+
+
+def _cerceveler(olay: dict[str, Any]) -> list[dict[str, Any]]:
+    return [
+        c
+        for deger in olay["exception"]["values"]
+        for c in (deger.get("stacktrace") or {}).get("frames", [])
+    ]
 
 
 def test_sentry_dsn_yoksa_kurulmaz() -> None:
