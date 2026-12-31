@@ -16,12 +16,13 @@ from sqlalchemy import Select, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.control_plane.models import Tenant
+from app.core.alanlar import Sayi
 from app.core.audit import denetim_yaz
 from app.core.db.session import get_session
 from app.core.deps import izin_gerekli, modul_gerekli, tenant_cozumle
 from app.core.exceptions import CakismaHatasi, KaynakBulunamadi, YetkiHatasi
 from app.core.responses import Zarf, basari, sayfali
-from app.core.sorgu import siralama_uygula
+from app.core.sorgu import icerir, siralama_uygula
 from app.core.zaman import is_gunu
 from app.kimlik.models import Kullanici
 from app.modules.crm.models import Firma
@@ -123,12 +124,12 @@ class MrpIhtiyacDTO(BaseModel):
     malzeme_kod: str | None
     malzeme_ad: str | None
     birim: str | None
-    brut: float
-    eldeki: float
-    acik_tedarik: float
-    ayrilmis: float
-    kullanilabilir: float
-    net: float
+    brut: Sayi
+    eldeki: Sayi
+    acik_tedarik: Sayi
+    ayrilmis: Sayi
+    kullanilabilir: Sayi
+    net: Sayi
 
 
 class SatisMrpDTO(BaseModel):
@@ -249,8 +250,7 @@ async def siparis_listele(
             SatisSiparisi.teslim_tarihi < is_gunu(),
         ]
     if arama:
-        kalip = f"%{arama}%"
-        kosullar.append(or_(SatisSiparisi.kod.ilike(kalip), Firma.ad.ilike(kalip)))
+        kosullar.append(or_(icerir(SatisSiparisi.kod, arama), icerir(Firma.ad, arama)))
     sorgu = cast(
         "Select[Any]",
         select(SatisSiparisi).join(Firma, Firma.id == SatisSiparisi.firma_id).where(*kosullar),

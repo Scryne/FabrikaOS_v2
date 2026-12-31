@@ -7,7 +7,6 @@ Okuma ``uretim:oku``, yazma ``uretim:yaz``; modül kapısı ``uretim``.
 from __future__ import annotations
 
 from datetime import datetime
-from decimal import Decimal
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends
@@ -16,11 +15,13 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.core.alanlar import Miktar
 from app.core.audit import denetim_yaz
 from app.core.db.session import get_session
 from app.core.deps import izin_gerekli, modul_gerekli, tenant_cozumle
 from app.core.exceptions import CakismaHatasi, DogrulamaHatasi, KaynakBulunamadi
 from app.core.responses import Zarf, basari, sayfali
+from app.core.sorgu import icerir
 from app.kimlik.models import Kullanici
 from app.modules.stok.models import Malzeme
 from app.modules.urun.models import Recete, ReceteKalemi, Urun
@@ -54,7 +55,7 @@ class UrunCevapDTO(BaseModel):
 
 class ReceteKalemGirisDTO(BaseModel):
     malzeme_id: int
-    miktar: Decimal = Field(gt=0)
+    miktar: Miktar = Field(gt=0)
 
 
 class ReceteKaydetDTO(BaseModel):
@@ -128,7 +129,7 @@ async def urun_listele(
     adet = min(max(adet, 1), 100)
     kosullar: list[Any] = []
     if arama:
-        kosullar.append(Urun.ad.ilike(f"%{arama}%") | Urun.kod.ilike(f"%{arama}%"))
+        kosullar.append(icerir(Urun.ad, arama) | icerir(Urun.kod, arama))
     if aktif is not None:
         kosullar.append(Urun.aktif == aktif)
     toplam = (

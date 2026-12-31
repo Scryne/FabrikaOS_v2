@@ -20,6 +20,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import CakismaHatasi, DogrulamaHatasi, YetkiHatasi
+from app.core.zaman import is_gunu
 from app.kimlik.models import Kullanici
 from app.modules.stok.models import (
     Depo,
@@ -176,7 +177,7 @@ def sayim_gecici_kod() -> str:
 
 
 def sayim_kalici_kod(oturum_id: int) -> str:
-    return f"SAY-{datetime.now(UTC).year}-{oturum_id:06d}"
+    return f"SAY-{is_gunu().year}-{oturum_id:06d}"
 
 
 def sayim_gecisi(oturum: SayimOturumu, hedef: str) -> None:
@@ -194,9 +195,14 @@ async def sayim_satiri_yaz(
     *,
     lot_no: str,
     sayilan_miktar: Decimal,
+    sayan: Kullanici,
 ) -> SayimSatiri:
-    """Satır ilk açıldığında sistem miktarını anlık görüntüler; sonraki yazımlar yalnız
-    sayılan miktarı günceller (anlık görüntü değişmez — delta onun üzerinden hesaplanır)."""
+    """Sayılan miktarı ve **o andaki** sistem miktarını yazar; fark ikisinden hesaplanır.
+
+    Satır yeniden sayılırsa sistem miktarı da tazelenir. Eski görüntü korunduğunda iki sayım
+    arasındaki hareket farka karışıyordu: sistem 100, sayılan 95; araya 50 giriş; yeniden sayılan
+    145 → fark +45, onayda bakiye 145 yerine 195 oluyordu.
+    """
     if oturum.durum != "acik":
         raise CakismaHatasi("Yalnız açık sayıma satır yazılır")
     if sayilan_miktar < 0:
@@ -210,26 +216,29 @@ async def sayim_satiri_yaz(
             )
         )
     ).scalar_one_or_none()
-    if satir is None:
-        sistem = (
-            await db.execute(
-                select(StokBakiyesi.miktar).where(
-                    StokBakiyesi.malzeme_id == malzeme.id,
-                    StokBakiyesi.lokasyon_id == oturum.lokasyon_id,
-                    StokBakiyesi.lot_no == lot_no,
-                )
+    sistem = (
+        await db.execute(
+            select(StokBakiyesi.miktar).where(
+                StokBakiyesi.malzeme_id == malzeme.id,
+                StokBakiyesi.lokasyon_id == oturum.lokasyon_id,
+                StokBakiyesi.lot_no == lot_no,
             )
-        ).scalar_one_or_none()
+        )
+    ).scalar_one_or_none() or Decimal(0)
+    if satir is None:
         satir = SayimSatiri(
             oturum_id=oturum.id,
             malzeme_id=malzeme.id,
             lot_no=lot_no,
-            sistem_miktari=sistem if sistem is not None else Decimal(0),
+            sistem_miktari=sistem,
             sayilan_miktar=sayilan_miktar,
+            sayan_kullanici_id=sayan.id,
         )
         db.add(satir)
     else:
+        satir.sistem_miktari = sistem
         satir.sayilan_miktar = sayilan_miktar
+        satir.sayan_kullanici_id = sayan.id
     await db.flush()
     return satir
 
@@ -238,9 +247,10 @@ async def sayim_onayla(
     db: AsyncSession, oturum: SayimOturumu, *, onaylayan: Kullanici
 ) -> list[StokHareketi]:
     """Farkları DELTA olarak uygular (ADR-0024 §1). Sayanla onaylayan aynı kişi olamaz."""
+    from app.modules.stok.service import kritik_esik_kontrol  # döngüsel import: service → depo
+
     if oturum.olusturan_kullanici_id is not None and oturum.olusturan_kullanici_id == onaylayan.id:
         raise YetkiHatasi("Sayımı açan kullanıcı kendi sayımını onaylayamaz (görev ayrımı)")
-    sayim_gecisi(oturum, "onaylandi")
     satirlar = list(
         (
             await db.execute(
@@ -250,6 +260,9 @@ async def sayim_onayla(
             )
         ).scalars()
     )
+    if any(s.sayan_kullanici_id == onaylayan.id for s in satirlar):
+        raise YetkiHatasi("Bu sayımda satır sayan kullanıcı onu onaylayamaz (görev ayrımı)")
+    sayim_gecisi(oturum, "onaylandi")
     hareketler: list[StokHareketi] = []
     for satir in satirlar:
         fark = satir.fark
@@ -265,7 +278,9 @@ async def sayim_onayla(
         if yeni_lok < 0:
             raise _lokasyon_yetersiz(bakiye.miktar, -fark)
         bakiye.miktar = yeni_lok
-        malzeme.mevcut_miktar = malzeme.mevcut_miktar + fark
+        eski = malzeme.mevcut_miktar
+        malzeme.mevcut_miktar = eski + fark
+        await kritik_esik_kontrol(db, malzeme, eski=eski)
         hareket = StokHareketi(
             malzeme_id=satir.malzeme_id,
             tur="sayim_duzeltme",

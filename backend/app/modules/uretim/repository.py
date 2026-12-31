@@ -13,7 +13,7 @@ from typing import Any
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.sorgu import siralama_uygula
+from app.core.sorgu import icerir, siralama_uygula
 from app.modules.uretim.models import Makine, UretimVerisi
 
 # Sıralanabilir kolon beyaz-listeleri (istemci adı -> kolon).
@@ -57,6 +57,11 @@ async def makine_getir(db: AsyncSession, makine_id: int) -> Makine | None:
     return await db.get(Makine, makine_id)
 
 
+async def makine_getir_kilitli(db: AsyncSession, makine_id: int) -> Makine | None:
+    """Durum geçişi için: iki eşzamanlı "arızaya geç" isteği iki arıza kaydı açmasın."""
+    return await db.get(Makine, makine_id, with_for_update=True, populate_existing=True)
+
+
 async def makine_listele(
     db: AsyncSession,
     *,
@@ -73,8 +78,7 @@ async def makine_listele(
         kosul = kosul.where(Makine.durum == durum)
         sayim = sayim.where(Makine.durum == durum)
     if arama:
-        kalip = f"%{arama}%"
-        filtre = or_(Makine.kod.ilike(kalip), Makine.ad.ilike(kalip))
+        filtre = or_(icerir(Makine.kod, arama), icerir(Makine.ad, arama))
         kosul = kosul.where(filtre)
         sayim = sayim.where(filtre)
     toplam = await db.scalar(sayim) or 0

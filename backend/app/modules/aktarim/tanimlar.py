@@ -14,6 +14,9 @@ from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
+from app.modules.aktarim.ayristir import SayiHucre, baslik_normallestir
+from app.modules.stok.birimler import BIRIMLER
+
 
 class AlanHatasi(ValueError):
     """Hücre değeri geçersiz; mesaj kullanıcıya gösterilir."""
@@ -30,7 +33,7 @@ def metin(azami: int) -> Callable[[str], str]:
 
 def secim(*degerler: str) -> Callable[[str], str]:
     def donustur(ham: str) -> str:
-        d = ham.strip().lower().replace("ı", "i").replace(" ", "_")
+        d = baslik_normallestir(ham)
         if d not in degerler:
             raise AlanHatasi(f"Geçerli değerler: {', '.join(degerler)}")
         return d
@@ -39,19 +42,33 @@ def secim(*degerler: str) -> Callable[[str], str]:
 
 
 def sayi(
-    *, en_az: Decimal | None = None, en_cok: Decimal | None = None
+    *, en_az: Decimal | None = None, en_cok: Decimal | None = None, ondalik: int | None = None
 ) -> Callable[[str], Decimal]:
-    def donustur(ham: str) -> Decimal:
+    def coz(ham: str) -> str:
+        if isinstance(ham, SayiHucre):
+            return str(ham)
         s = ham.replace(" ", "").replace(" ", "")
-        if "," in s and "." in s:
-            # Son görülen ayraç ondalıktır: 1.234,5 (TR) ya da 1,234.5 (EN).
-            s = (
-                s.replace(".", "").replace(",", ".")
-                if s.rfind(",") > s.rfind(".")
-                else s.replace(",", "")
+        govde = s.lstrip("+-")
+        if re.fullmatch(r"\d{1,3}(\.\d{3})+,\d+|\d{1,3}(\.\d{3}){2,}", govde):
+            return s.replace(".", "").replace(",", ".")  # 1.234,5 · 1.234.567 (TR)
+        if re.fullmatch(r"\d{1,3}(,\d{3})+\.\d+|\d{1,3}(,\d{3}){2,}", govde):
+            return s.replace(",", "")  # 1,234.5 · 1,234,567 (EN)
+        if ondalik != 0 and re.fullmatch(r"[1-9]\d{0,2}\.\d{3}", govde):
+            # Türkçe Excel'de iki bin, İngilizce Excel'de iki: sessizce seçmek 1000 kat hatadır.
+            tam, kesir = s.split(".")
+            raise AlanHatasi(
+                f"Belirsiz sayı: binlik ise {tam}{kesir}, ondalık ise {tam},{kesir} yazın"
             )
-        elif "," in s:
-            s = s.replace(",", ".")
+        if ondalik == 0 and re.fullmatch(r"\d{1,3}\.\d{3}", govde):
+            return s.replace(".", "")
+        if "," in s and "." in s:
+            raise AlanHatasi("Sayı değil")
+        return s.replace(",", ".")
+
+    def donustur(ham: str) -> Decimal:
+        s = coz(ham)
+        if not re.fullmatch(r"[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?", s):
+            raise AlanHatasi("Sayı değil")
         try:
             d = Decimal(s)
         except InvalidOperation as exc:
@@ -62,13 +79,43 @@ def sayi(
             raise AlanHatasi(f"En az {en_az}")
         if en_cok is not None and d > en_cok:
             raise AlanHatasi(f"En çok {en_cok}")
+        if ondalik and d != round(d, ondalik):
+            raise AlanHatasi(f"En fazla {ondalik} ondalık hane")
         return d
 
     return donustur
 
 
+def miktar(*, en_az: Decimal) -> Callable[[str], Decimal]:
+    """Stok miktarı: ``Numeric(18, 3)``; fazla ondalık sessizce yuvarlanmaz, hata olur."""
+    return sayi(en_az=en_az, en_cok=Decimal("999999999999999.999"), ondalik=3)
+
+
+_BIRIM_KISALTMA = {
+    "ad": "adet",
+    "gr": "gram",
+    "g": "gram",
+    "lt": "litre",
+    "l": "litre",
+    "ml": "mililitre",
+    "m": "metre",
+    "mt": "metre",
+    "cm": "santimetre",
+    "pk": "paket",
+}
+
+
+def birim(ham: str) -> str:
+    """Ölçü birimi: uygulamanın birim listesi + yaygın kısaltmalar."""
+    d = baslik_normallestir(ham)
+    d = _BIRIM_KISALTMA.get(d, d)
+    if d not in BIRIMLER:
+        raise AlanHatasi(f"Geçerli değerler: {', '.join(sorted(BIRIMLER))}")
+    return d
+
+
 def tamsayi(*, en_az: int, en_cok: int) -> Callable[[str], int]:
-    taban = sayi(en_az=Decimal(en_az), en_cok=Decimal(en_cok))
+    taban = sayi(en_az=Decimal(en_az), en_cok=Decimal(en_cok), ondalik=0)
 
     def donustur(ham: str) -> int:
         d = taban(ham)
@@ -81,7 +128,8 @@ def tamsayi(*, en_az: int, en_cok: int) -> Callable[[str], int]:
 
 def oran(ham: str) -> float:
     """OEE hedefi: 0,85 / 85 / %85 → 0.85."""
-    d = sayi(en_az=Decimal(0), en_cok=Decimal(100))(ham.replace("%", ""))
+    ham = ham if isinstance(ham, SayiHucre) else ham.replace("%", "")
+    d = sayi(en_az=Decimal(0), en_cok=Decimal(100))(ham)
     return float(d / 100 if d > 1 else d)
 
 
@@ -234,11 +282,11 @@ TURLER: dict[str, Tur] = {
             alanlar=(
                 Alan("kod", metin(50), True, "", "SAC-2MM"),
                 Alan("ad", metin(200), True, "", "Sac levha 2 mm"),
-                Alan("birim", metin(20), True, "adet, kg, m, lt…", "kg"),
+                Alan("birim", birim, True, "adet, kg, metre (m), litre (lt)…", "kg"),
                 Alan("kategori", metin(100), False, "", "Hammadde"),
-                Alan("min_stok", sayi(en_az=SIFIR), False, "", "100"),
-                Alan("max_stok", sayi(en_az=SIFIR), False, "", "2.000"),
-                Alan("kritik_stok", sayi(en_az=SIFIR), False, "Altına inince uyarı", "50"),
+                Alan("min_stok", miktar(en_az=SIFIR), False, "", "100"),
+                Alan("max_stok", miktar(en_az=SIFIR), False, "", "2000"),
+                Alan("kritik_stok", miktar(en_az=SIFIR), False, "Altına inince uyarı", "50"),
                 Alan("lot_takipli", mantiksal, False, "evet / hayır", "hayır"),
                 Alan(
                     "tedarikci_vergi_no",
@@ -290,7 +338,7 @@ TURLER: dict[str, Tur] = {
                     "Önce malzeme olarak yüklenmiş olmalı",
                     "SAC-2MM",
                 ),
-                Alan("miktar", sayi(en_az=Decimal("0.001")), True, "", "1.250,5"),
+                Alan("miktar", miktar(en_az=Decimal("0.001")), True, "", "1.250,5"),
                 Alan("lokasyon", metin(80), False, "DEPO/LOKASYON; boşsa ANA/GENEL", "ANA/GENEL"),
                 Alan("lot_no", metin(50), False, "Lot takipli malzemede zorunlu", ""),
             ),

@@ -24,7 +24,7 @@ from app.core.exceptions import DogrulamaHatasi
 from app.core.responses import Zarf, basari
 from app.kimlik.models import Kullanici
 from app.modules.aktarim import service
-from app.modules.aktarim.ayristir import DosyaGecersiz, dosya_oku
+from app.modules.aktarim.ayristir import AZAMI_BAYT, DosyaGecersiz, Satir, dosya_oku
 from app.modules.aktarim.schemas import OnizlemeDTO, TurDTO
 from app.modules.aktarim.tanimlar import TURLER, Tur
 
@@ -56,9 +56,9 @@ async def turler(
     return basari(sonuc)
 
 
-async def _satirlar(dosya: UploadFile) -> list[dict[str, str]]:
+async def _satirlar(dosya: UploadFile) -> list[Satir]:
     try:
-        return dosya_oku(dosya.filename or "", await dosya.read())
+        return dosya_oku(dosya.filename or "", await dosya.read(AZAMI_BAYT + 1))
     except DosyaGecersiz as exc:
         raise DogrulamaHatasi(str(exc), hata_kodu="DOSYA_GECERSIZ") from exc
 
@@ -99,10 +99,13 @@ def _tur_router(t: Tur) -> APIRouter:
     )
     async def uygula(
         kullanici: Annotated[Kullanici, Depends(izin_gerekli(t.izin))],
+        tenant: Annotated[Tenant, Depends(tenant_cozumle)],
         db: Annotated[AsyncSession, Depends(get_session, scope="function")],
         dosya: Annotated[UploadFile, File()],
     ) -> dict[str, Any]:
-        o = await service.uygula(db, t, await _satirlar(dosya), kullanici, dosya.filename or "")
+        o = await service.uygula(
+            db, t, await _satirlar(dosya), kullanici, dosya.filename or "", tenant.slug
+        )
         return basari(
             _onizleme_dto(o), mesaj=f"{o.yeni} yeni, {o.guncelle} güncellendi, {o.ayni} değişmedi"
         )

@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.control_plane import entitlement_service
 from app.control_plane.models import Tenant
+from app.core.sorgu import icerir
 from app.kimlik.models import Kullanici
 from app.modules.crm.models import Firma
 from app.modules.dys.models import Belge
@@ -224,17 +225,11 @@ class AramaKaynagi:
     sorgu: Callable[[AsyncSession, str, int], Awaitable[list[dict[str, Any]]]]
 
 
-def _kalip(q: str) -> str:
-    kacis = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-    return f"%{kacis}%"
-
-
 async def _makine(db: AsyncSession, q: str, n: int) -> list[dict[str, Any]]:
-    k = _kalip(q)
     rows = (
         await db.execute(
             select(Makine.id, Makine.kod, Makine.ad)
-            .where(or_(Makine.kod.ilike(k), Makine.ad.ilike(k)))
+            .where(or_(icerir(Makine.kod, q), icerir(Makine.ad, q)))
             .order_by(Makine.kod)
             .limit(n)
         )
@@ -243,11 +238,10 @@ async def _makine(db: AsyncSession, q: str, n: int) -> list[dict[str, Any]]:
 
 
 async def _malzeme(db: AsyncSession, q: str, n: int) -> list[dict[str, Any]]:
-    k = _kalip(q)
     rows = (
         await db.execute(
             select(Malzeme.id, Malzeme.kod, Malzeme.ad)
-            .where(or_(Malzeme.kod.ilike(k), Malzeme.ad.ilike(k)))
+            .where(or_(icerir(Malzeme.kod, q), icerir(Malzeme.ad, q)))
             .order_by(Malzeme.kod)
             .limit(n)
         )
@@ -256,11 +250,10 @@ async def _malzeme(db: AsyncSession, q: str, n: int) -> list[dict[str, Any]]:
 
 
 async def _firma(db: AsyncSession, q: str, n: int) -> list[dict[str, Any]]:
-    k = _kalip(q)
     rows = (
         await db.execute(
             select(Firma.id, Firma.ad, Firma.vergi_no)
-            .where(or_(Firma.ad.ilike(k), Firma.vergi_no.ilike(k)))
+            .where(or_(icerir(Firma.ad, q), icerir(Firma.vergi_no, q)))
             .order_by(Firma.ad)
             .limit(n)
         )
@@ -272,11 +265,10 @@ async def _firma(db: AsyncSession, q: str, n: int) -> list[dict[str, Any]]:
 
 
 async def _belge(db: AsyncSession, q: str, n: int) -> list[dict[str, Any]]:
-    k = _kalip(q)
     rows = (
         await db.execute(
             select(Belge.id, Belge.kod, Belge.ad)
-            .where(or_(Belge.kod.ilike(k), Belge.ad.ilike(k)))
+            .where(or_(icerir(Belge.kod, q), icerir(Belge.ad, q)))
             .order_by(Belge.kod)
             .limit(n)
         )
@@ -287,11 +279,10 @@ async def _belge(db: AsyncSession, q: str, n: int) -> list[dict[str, Any]]:
 
 
 async def _is_emri(db: AsyncSession, q: str, n: int) -> list[dict[str, Any]]:
-    k = _kalip(q)
     rows = (
         await db.execute(
             select(IsEmri.id, IsEmri.kod, IsEmri.baslik)
-            .where(or_(IsEmri.kod.ilike(k), IsEmri.baslik.ilike(k)))
+            .where(or_(icerir(IsEmri.kod, q), icerir(IsEmri.baslik, q)))
             .order_by(IsEmri.id.desc())
             .limit(n)
         )
@@ -302,12 +293,11 @@ async def _is_emri(db: AsyncSession, q: str, n: int) -> list[dict[str, Any]]:
 
 
 async def _personel(db: AsyncSession, q: str, n: int) -> list[dict[str, Any]]:
-    k = _kalip(q)
     tam_ad = func.concat(Personel.ad, " ", Personel.soyad)
     rows = (
         await db.execute(
             select(Personel.id, Personel.sicil_no, Personel.ad, Personel.soyad, Personel.unvan)
-            .where(or_(Personel.sicil_no.ilike(k), tam_ad.ilike(k)))
+            .where(or_(icerir(Personel.sicil_no, q), icerir(tam_ad, q)))
             .order_by(Personel.ad, Personel.soyad)
             .limit(n)
         )
@@ -324,12 +314,11 @@ async def _personel(db: AsyncSession, q: str, n: int) -> list[dict[str, Any]]:
 
 
 async def _fatura(db: AsyncSession, q: str, n: int) -> list[dict[str, Any]]:
-    k = _kalip(q)
     rows = (
         await db.execute(
             select(Fatura.id, Fatura.kod, Fatura.durum, Firma.ad)
             .join(Firma, Firma.id == Fatura.firma_id)
-            .where(or_(Fatura.kod.ilike(k), Firma.ad.ilike(k)))
+            .where(or_(icerir(Fatura.kod, q), icerir(Firma.ad, q)))
             .order_by(Fatura.id.desc())
             .limit(n)
         )

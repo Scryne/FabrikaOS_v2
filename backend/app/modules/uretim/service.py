@@ -12,9 +12,9 @@ sorguda yalnız üretim verisi duruşu sayılır — belgelenmiş sınır).
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.gercekzaman import yayinla
@@ -22,9 +22,46 @@ from app.core.olaylar import GidenOlay, olay_yayinla
 from app.core.zaman import gun_araligi, is_gunu
 from app.modules.durus import repository as durus_repository
 from app.modules.uretim import repository
-from app.modules.uretim.models import Makine
+from app.modules.uretim.models import ArizaKaydi, Makine
 from app.modules.uretim.oee import OeeSonuc, oee_hesapla
 from app.modules.uretim.repository import OeeToplam
+
+
+async def makine_durumu_degistir(
+    db: AsyncSession, makine: Makine, yeni: str, *, tenant_slug: str
+) -> None:
+    """Makine durumunu değiştirir; arızaya giriş/çıkışın yan etkilerini tek yerde uygular.
+
+    Panodan, içe aktarmadan ya da başka bir yoldan gelsin: arızaya **geçişte** bir kez açık
+    ``ArizaKaydi`` + ``ariza.olustu`` olayı yazılır, arızadan çıkışta açık kayıt kapanır
+    (MTBF/MTTR bu kayıtlardan hesaplanır).
+    """
+    onceki = makine.durum
+    if onceki == yeni:
+        return
+    makine.durum = yeni
+    simdi = datetime.now(UTC)
+    if yeni == "ariza":
+        db.add(ArizaKaydi(makine_id=makine.id, baslangic=simdi, tur="ariza"))
+        await olay_yayinla(
+            db,
+            olay_turu="ariza.olustu",
+            govde={
+                "makine_id": makine.id,
+                "makine_kod": makine.kod,
+                "makine_ad": makine.ad,
+                "onceki_durum": onceki,
+            },
+        )
+    elif onceki == "ariza":
+        await db.execute(
+            update(ArizaKaydi)
+            .where(ArizaKaydi.makine_id == makine.id, ArizaKaydi.bitis.is_(None))
+            .values(bitis=simdi, cozuldu=True)
+        )
+    await yayinla(
+        tenant_slug, {"tur": "makine.durum", "makine_id": makine.id, "durum": makine.durum}
+    )
 
 
 def oee_toplamdan(t: OeeToplam) -> OeeSonuc:

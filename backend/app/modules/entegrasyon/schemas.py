@@ -8,6 +8,8 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
+from app.core.alanlar import Sayi, Zaman
+
 
 class WebhookOlusturDTO(BaseModel):
     ad: str = Field(min_length=1, max_length=120)
@@ -64,7 +66,7 @@ class ApiAnahtariOlusturDTO(BaseModel):
     ad: str = Field(min_length=1, max_length=120)
     # ENTEGRASYON_IZIN_KAPSAMLARI alt kümesi; en az bir kapsam zorunlu.
     izinler: list[str] = Field(min_length=1)
-    gecerlilik_tarihi: datetime | None = None
+    gecerlilik_tarihi: Zaman | None = None
 
 
 class ApiAnahtariGuncelleDTO(BaseModel):
@@ -95,16 +97,16 @@ class StokBakiyeDTO(BaseModel):
     ad: str
     birim: str
     kategori: str
-    mevcut_miktar: float
-    kritik_stok: float
+    mevcut_miktar: Sayi
+    kritik_stok: Sayi
     kritik_altinda: bool
 
 
 class SatinalmaKalemiDisDTO(BaseModel):
     malzeme_id: int
-    miktar: float
+    miktar: Sayi
     birim: str
-    tahmini_birim_fiyat: float | None
+    tahmini_birim_fiyat: Sayi | None
 
 
 class SatinalmaTalebiDisDTO(BaseModel):
@@ -113,8 +115,8 @@ class SatinalmaTalebiDisDTO(BaseModel):
     baslik: str
     durum: str
     para_birimi: str
-    onay_tarihi: datetime | None
-    olusturma_tarihi: datetime
+    onay_tarihi: Zaman | None
+    olusturma_tarihi: Zaman
     kalemler: list[SatinalmaKalemiDisDTO]
 
 

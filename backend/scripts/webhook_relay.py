@@ -28,6 +28,7 @@ from app.core.config import get_settings
 from app.core.hata_izleme import hata_bildir, hata_izleme_kur
 from app.core.logging import yapilandir_loglama
 from app.core.metrikler import isci_sonuc, metrik_sunucusu_baslat
+from app.modules.entegrasyon.hedef import HedefDenetimliTasima
 from app.modules.entegrasyon.relay import HTTP_ZAMAN_ASIMI_SN, tenant_relay_turu
 
 logger = logging.getLogger("app.entegrasyon.relay.script")
@@ -52,7 +53,9 @@ async def calistir(*, araligi: float, tek_tur: bool, tenant: str | None, db_url:
     engine = create_async_engine(db_url, poolclass=NullPool)
     sm = async_sessionmaker(engine, expire_on_commit=False)
     try:
-        async with httpx.AsyncClient(timeout=HTTP_ZAMAN_ASIMI_SN) as http:
+        async with httpx.AsyncClient(
+            timeout=HTTP_ZAMAN_ASIMI_SN, transport=HedefDenetimliTasima()
+        ) as http:
             logger.info("webhook relay başlıyor (araligi=%.1fs, tek_tur=%s)", araligi, tek_tur)
             while True:
                 await tur(sm, http, tenant)

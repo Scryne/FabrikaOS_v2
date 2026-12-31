@@ -71,6 +71,10 @@ class Settings(BaseSettings):
     smtp_parola: str = ""
     smtp_gonderen: str = "bildirim@fabrikaos.test"
 
+    # --- Webhook (S18) ---
+    # Özel ağdaki (10/8, 172.16/12, 192.168/16) alıcılara teslimat; varsayılan kapalı (SSRF).
+    webhook_ozel_ag: bool = False
+
     # --- Gözlemlenebilirlik (S19, ADR-0040) ---
     # Boş DSN = Sentry kapalı (dev/test varsayılanı). Ortam boşsa app_env kullanılır.
     sentry_dsn: str = ""

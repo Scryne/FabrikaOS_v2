@@ -13,7 +13,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.core.sorgu import siralama_uygula
+from app.core.sorgu import icerir, siralama_uygula
 from app.modules.kalite.models import CapaAksiyon, KaliteKontrol, Uygunsuzluk
 
 _KONTROL_SIRALAMA = {
@@ -54,7 +54,7 @@ async def kontrol_listele(
     if sonuc is not None:
         filtreler.append(KaliteKontrol.sonuc == sonuc)
     if arama:
-        filtreler.append(KaliteKontrol.kod.ilike(f"%{arama}%"))
+        filtreler.append(icerir(KaliteKontrol.kod, arama))
     if baslangic is not None:
         filtreler.append(KaliteKontrol.zaman >= baslangic)
     if bitis is not None:
@@ -136,8 +136,7 @@ async def uygunsuzluk_listele(
     if tedarikci_firma_id is not None:
         filtreler.append(Uygunsuzluk.tedarikci_firma_id == tedarikci_firma_id)
     if arama:
-        kalip = f"%{arama}%"
-        filtreler.append(or_(Uygunsuzluk.kod.ilike(kalip), Uygunsuzluk.baslik.ilike(kalip)))
+        filtreler.append(or_(icerir(Uygunsuzluk.kod, arama), icerir(Uygunsuzluk.baslik, arama)))
 
     kosul = select(Uygunsuzluk)
     sayim = select(func.count()).select_from(Uygunsuzluk)

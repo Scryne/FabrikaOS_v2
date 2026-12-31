@@ -19,6 +19,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.control_plane.models import Tenant
+from app.core.alanlar import Zaman
 from app.core.audit import DenetimIzi, denetim_yaz
 from app.core.db.session import get_session
 from app.core.db.tenancy import search_path_ayarla
@@ -30,6 +31,7 @@ from app.core.exceptions import (
     SureDoldu,
 )
 from app.core.responses import Zarf, basari, sayfali
+from app.core.sorgu import icerir
 from app.kimlik.models import Kullanici
 from app.modules.uyum import models, service
 from app.modules.uyum.models import CONSENT_TURLERI, ConsentKaydi, KvkkIhraci
@@ -120,14 +122,14 @@ async def denetim_listele(
     kullanici_eposta: Annotated[str | None, Query(max_length=255)] = None,
     kaynak: Annotated[str | None, Query(max_length=80)] = None,
     eylem: Annotated[str | None, Query(max_length=50)] = None,
-    baslangic: Annotated[datetime | None, Query()] = None,
-    bitis: Annotated[datetime | None, Query()] = None,
+    baslangic: Annotated[Zaman | None, Query()] = None,
+    bitis: Annotated[Zaman | None, Query()] = None,
 ) -> dict[str, Any]:
     sayfa = max(sayfa, 1)
     adet = min(max(adet, 1), 100)
     kosullar: list[Any] = []
     if kullanici_eposta:
-        kosullar.append(DenetimIzi.kullanici_eposta.ilike(f"%{kullanici_eposta}%"))
+        kosullar.append(icerir(DenetimIzi.kullanici_eposta, kullanici_eposta))
     if kaynak:
         kosullar.append(DenetimIzi.kaynak == kaynak)
     if eylem:

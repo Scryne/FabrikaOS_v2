@@ -209,7 +209,7 @@ class SayimOturumu(KimlikMixin, ZamanDamgaliMixin, TenantBase):
 
 
 class SayimSatiri(KimlikMixin, ZamanDamgaliMixin, TenantBase):
-    """Sayım satırı. ``sistem_miktari`` satır açıldığı andaki bakiyedir; onayda fark DELTA
+    """Sayım satırı. ``sistem_miktari`` satırın (son) sayıldığı andaki bakiyedir; onayda fark DELTA
     olarak uygulanır, aradaki hareketler korunur (ADR-0024 §1)."""
 
     __tablename__ = "sayim_satirlari"
@@ -227,6 +227,10 @@ class SayimSatiri(KimlikMixin, ZamanDamgaliMixin, TenantBase):
     lot_no: Mapped[str] = mapped_column(String(60), default="", nullable=False)
     sistem_miktari: Mapped[Decimal] = mapped_column(_MIKTAR, nullable=False)
     sayilan_miktar: Mapped[Decimal] = mapped_column(_MIKTAR, nullable=False)
+    # Satırı son sayan kişi: onaylayan olamaz (sayımı başkası açmış olsa da).
+    sayan_kullanici_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("kullanici.id", ondelete="SET NULL"), nullable=True
+    )
     uygulanan_hareket_id: Mapped[int | None] = mapped_column(
         BigInteger, ForeignKey("stok_hareketleri.id", ondelete="SET NULL"), nullable=True
     )

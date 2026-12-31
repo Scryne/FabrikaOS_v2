@@ -11,15 +11,17 @@ from decimal import Decimal
 
 from pydantic import BaseModel, Field
 
+from app.core.alanlar import Miktar, Para
+
 
 class MalzemeOlusturDTO(BaseModel):
     kod: str = Field(min_length=1, max_length=50)
     ad: str = Field(min_length=1, max_length=200)
     birim: str = Field(min_length=1, max_length=20)
     kategori: str = Field(default="", max_length=100)
-    min_stok: Decimal = Field(default=Decimal(0), ge=0)
-    max_stok: Decimal | None = Field(default=None, ge=0)
-    kritik_stok: Decimal = Field(default=Decimal(0), ge=0)
+    min_stok: Miktar = Field(default=Decimal(0), ge=0)
+    max_stok: Miktar | None = Field(default=None, ge=0)
+    kritik_stok: Miktar = Field(default=Decimal(0), ge=0)
     # Ana tedarikçi (S-VB): tedarikçi performans skoru kalite bileşeni bağlantısı.
     tedarikci_firma_id: int | None = None
     # S25 (ADR-0024 §4): açıksa giriş hareketi ve teslim alma lot numarası ister.
@@ -30,9 +32,9 @@ class MalzemeGuncelleDTO(BaseModel):
     ad: str | None = Field(default=None, min_length=1, max_length=200)
     birim: str | None = Field(default=None, min_length=1, max_length=20)
     kategori: str | None = Field(default=None, max_length=100)
-    min_stok: Decimal | None = Field(default=None, ge=0)
-    max_stok: Decimal | None = Field(default=None, ge=0)
-    kritik_stok: Decimal | None = Field(default=None, ge=0)
+    min_stok: Miktar | None = Field(default=None, ge=0)
+    max_stok: Miktar | None = Field(default=None, ge=0)
+    kritik_stok: Miktar | None = Field(default=None, ge=0)
     aktif: bool | None = None
     tedarikci_firma_id: int | None = None
     lot_takipli: bool | None = None
@@ -58,7 +60,7 @@ class MalzemeCevapDTO(BaseModel):
 class StokHareketiOlusturDTO(BaseModel):
     malzeme_id: int
     tur: str = Field(min_length=1, max_length=10)
-    miktar: Decimal = Field(gt=0)
+    miktar: Miktar = Field(gt=0)
     aciklama: str = Field(default="", max_length=500)
     kaynak: str | None = Field(default=None, max_length=50)
     # S25: boşsa varsayılan ANA/GENEL lokasyonu; lot takipli malzemede girişte zorunlu.
@@ -86,9 +88,9 @@ class StokHareketiCevapDTO(BaseModel):
 
 class SatinalmaKalemDTO(BaseModel):
     malzeme_id: int
-    miktar: Decimal = Field(gt=0)
+    miktar: Miktar = Field(gt=0)
     birim: str = Field(min_length=1, max_length=20)
-    tahmini_birim_fiyat: Decimal | None = Field(default=None, ge=0)
+    tahmini_birim_fiyat: Para | None = Field(default=None, ge=0)
     aciklama: str = Field(default="", max_length=500)
 
 

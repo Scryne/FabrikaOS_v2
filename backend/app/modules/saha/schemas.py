@@ -12,6 +12,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field, model_validator
 
+from app.core.alanlar import Sayi, Zaman
+
 # Desteklenen saha protokolleri (MVP'de yalnız simülasyon yazar; opcua/modbus iskelet).
 PROTOKOLLER = frozenset({"simulasyon", "opcua", "modbus"})
 
@@ -21,13 +23,13 @@ class OlcumPaketi(BaseModel):
 
     olcum_id: UUID
     makine_kod: str = Field(min_length=1, max_length=50)
-    zaman: datetime
+    zaman: Zaman
     vardiya: str | None = Field(default=None, max_length=20)
-    planlanan_sure_dk: float = Field(ge=0)
-    durus_sure_dk: float = Field(ge=0)
+    planlanan_sure_dk: Sayi = Field(ge=0)
+    durus_sure_dk: Sayi = Field(ge=0)
     toplam_adet: int = Field(ge=0)
     saglam_adet: int = Field(ge=0)
-    ideal_cevrim_sn: float = Field(ge=0)
+    ideal_cevrim_sn: Sayi = Field(ge=0)
 
     @model_validator(mode="after")
     def _saglam_kontrol(self) -> OlcumPaketi:

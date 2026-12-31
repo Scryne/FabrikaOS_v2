@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import uuid
 from collections.abc import Awaitable, Callable, MutableMapping
 from typing import Any
@@ -46,6 +47,9 @@ def _tenant_slug(headers: dict[str, str]) -> str:
     return "-"
 
 
+_REQUEST_ID = re.compile(r"[A-Za-z0-9._:/+=-]{1,64}")
+
+
 class RequestContextMiddleware:
     def __init__(self, app: ASGIApp) -> None:
         self.app = app
@@ -58,7 +62,11 @@ class RequestContextMiddleware:
         headers = {
             k.decode("latin1").lower(): v.decode("latin1") for k, v in scope.get("headers", [])
         }
-        request_id = headers.get("x-request-id") or uuid.uuid4().hex
+        request_id = headers.get("x-request-id") or ""
+        # Sütun ve günlük alanı 64 karakterdir; uzun ya da biçimsiz kimlik yazma isteğini 500 ile
+        # düşürüyordu. Tanınmayan biçimde yenisi üretilir.
+        if not _REQUEST_ID.fullmatch(request_id):
+            request_id = uuid.uuid4().hex
 
         request_id_ctx.set(request_id)
         slug = _tenant_slug(headers)

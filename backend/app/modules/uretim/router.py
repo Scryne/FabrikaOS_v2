@@ -15,12 +15,12 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.control_plane.models import Tenant
+from app.core.alanlar import Sayi, Zaman
 from app.core.audit import denetim_yaz
 from app.core.db.session import get_session
 from app.core.deps import izin_gerekli, modul_gerekli, tenant_cozumle
 from app.core.exceptions import CakismaHatasi, DogrulamaHatasi, KaynakBulunamadi
 from app.core.gercekzaman import yayinla
-from app.core.olaylar import olay_yayinla
 from app.core.responses import Zarf, basari, sayfali
 from app.kimlik.models import Kullanici
 from app.modules.uretim import repository, service
@@ -182,43 +182,10 @@ async def makine_durum_guncelle(
                 {"alan": "durum", "mesaj": f"Geçerli: {', '.join(sorted(MAKINE_DURUMLARI))}"}
             ],
         )
-    makine = await repository.makine_getir(db, makine_id)
+    makine = await repository.makine_getir_kilitli(db, makine_id)
     if makine is None:
         raise KaynakBulunamadi("Makine bulunamadı")
-    onceki_durum = makine.durum
-    makine.durum = govde.durum
-    # Kenar-tetikli `ariza.olustu` (S18): yalnız arızaya GEÇİŞTE bir kez — durum
-    # değişikliğiyle aynı transaction'da outbox'a yazılır (webhook relay teslim eder).
-    if govde.durum == "ariza" and onceki_durum != "ariza":
-        # Arıza kaydı otomasyonu (S24): geçişle birlikte açık ArizaKaydi açılır —
-        # MTBF/MTTR metriklerinin veri kaynağı.
-        db.add(ArizaKaydi(makine_id=makine.id, baslangic=datetime.now(UTC), tur="ariza"))
-        await olay_yayinla(
-            db,
-            olay_turu="ariza.olustu",
-            govde={
-                "makine_id": makine.id,
-                "makine_kod": makine.kod,
-                "makine_ad": makine.ad,
-                "onceki_durum": onceki_durum,
-            },
-        )
-    if onceki_durum == "ariza" and govde.durum != "ariza":
-        # Arızadan çıkış: açık kayıt kapanır (onarım süresi = MTTR girdisi).
-        acik_kayitlar = (
-            (
-                await db.execute(
-                    select(ArizaKaydi).where(
-                        ArizaKaydi.makine_id == makine.id, ArizaKaydi.bitis.is_(None)
-                    )
-                )
-            )
-            .scalars()
-            .all()
-        )
-        for kayit in acik_kayitlar:
-            kayit.bitis = datetime.now(UTC)
-            kayit.cozuldu = True
+    await service.makine_durumu_degistir(db, makine, govde.durum, tenant_slug=tenant.slug)
     await denetim_yaz(
         db,
         eylem="durum_guncelle",
@@ -226,10 +193,6 @@ async def makine_durum_guncelle(
         kaynak_id=str(makine.id),
         kullanici=kullanici,
         detay={"durum": govde.durum},
-    )
-    await yayinla(
-        tenant.slug,
-        {"tur": "makine.durum", "makine_id": makine.id, "durum": makine.durum},
     )
     return basari(_makine_cevap(makine), mesaj="Durum güncellendi")
 
@@ -239,8 +202,8 @@ async def makine_oee(
     makine_id: int,
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:oku"))],
     db: Annotated[AsyncSession, Depends(get_session, scope="function")],
-    baslangic: Annotated[datetime | None, Query()] = None,
-    bitis: Annotated[datetime | None, Query()] = None,
+    baslangic: Annotated[Zaman | None, Query()] = None,
+    bitis: Annotated[Zaman | None, Query()] = None,
     vardiya: Annotated[str | None, Query(max_length=20)] = None,
 ) -> dict[str, Any]:
     makine = await repository.makine_getir(db, makine_id)
@@ -313,8 +276,8 @@ async def uretim_listele(
     sayfa: int = 1,
     adet: int = 20,
     makine_id: int | None = None,
-    baslangic: Annotated[datetime | None, Query()] = None,
-    bitis: Annotated[datetime | None, Query()] = None,
+    baslangic: Annotated[Zaman | None, Query()] = None,
+    bitis: Annotated[Zaman | None, Query()] = None,
     siralama: str | None = None,
     yon: str | None = None,
 ) -> dict[str, Any]:
@@ -339,8 +302,8 @@ async def uretim_listele(
 async def oee_ozet(
     _kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:oku"))],
     db: Annotated[AsyncSession, Depends(get_session, scope="function")],
-    baslangic: Annotated[datetime | None, Query()] = None,
-    bitis: Annotated[datetime | None, Query()] = None,
+    baslangic: Annotated[Zaman | None, Query()] = None,
+    bitis: Annotated[Zaman | None, Query()] = None,
     vardiya: Annotated[str | None, Query(max_length=20)] = None,
 ) -> dict[str, Any]:
     satirlar = await service.oee_ozet(db, baslangic=baslangic, bitis=bitis, vardiya=vardiya)
@@ -368,7 +331,7 @@ async def oee_dusuk_tara(
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:yaz"))],
     db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
-    esik: Annotated[float, Query(gt=0, le=1)] = 0.6,
+    esik: Annotated[Sayi, Query(gt=0, le=1)] = 0.6,
 ) -> dict[str, Any]:
     """Bugünkü OEE'si hedefin (``makine.oee_hedefi``, yoksa ``esik``) altındaki makineler
     için ``oee.dustu`` outbox olayı yazar — S12 ``yaklasan-tara`` deseni (webhook S18)."""
@@ -420,8 +383,8 @@ class IzlenebilirlikIsEmriDTO(BaseModel):
     kod: str
     durum: str
     urun_id: int | None = None
-    miktar: float | None = None
-    kapanis_tarihi: datetime | None = None
+    miktar: Sayi | None = None
+    kapanis_tarihi: Zaman | None = None
 
 
 class IzlenebilirlikUretimDTO(BaseModel):
@@ -430,15 +393,15 @@ class IzlenebilirlikUretimDTO(BaseModel):
     kayit_sayisi: int
     toplam_adet: int
     saglam_adet: int
-    ilk_zaman: datetime | None = None
-    son_zaman: datetime | None = None
+    ilk_zaman: Zaman | None = None
+    son_zaman: Zaman | None = None
 
 
 class IzlenebilirlikTuketimDTO(BaseModel):
     malzeme_id: int
     malzeme_kod: str
     malzeme_ad: str
-    miktar: float
+    miktar: Sayi
     is_emri_kod: str
 
 

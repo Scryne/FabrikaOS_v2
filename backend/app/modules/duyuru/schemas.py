@@ -6,13 +6,15 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field
 
+from app.core.alanlar import Zaman
+
 
 class DuyuruOlusturDTO(BaseModel):
     baslik: str = Field(min_length=1, max_length=200)
     icerik: str = Field(default="", max_length=5000)
     onem: str = Field(default="bilgi", max_length=20)
     hedef_departman: str = Field(default="", max_length=100)
-    bitis_tarihi: datetime | None = None
+    bitis_tarihi: Zaman | None = None
 
 
 class DuyuruGuncelleDTO(BaseModel):
@@ -20,7 +22,7 @@ class DuyuruGuncelleDTO(BaseModel):
     icerik: str | None = Field(default=None, max_length=5000)
     onem: str | None = Field(default=None, max_length=20)
     hedef_departman: str | None = Field(default=None, max_length=100)
-    bitis_tarihi: datetime | None = None
+    bitis_tarihi: Zaman | None = None
 
 
 class DuyuruCevapDTO(BaseModel):

@@ -6,6 +6,7 @@ Tüm uçlar tenant-kapsamlı + RBAC. Okuma/indirme ``dys:oku``, yazma/yükleme `
 
 from __future__ import annotations
 
+import re
 from datetime import UTC, datetime
 from typing import Annotated, Any
 from urllib.parse import quote
@@ -153,6 +154,17 @@ async def belge_guncelle(
     return basari(_belge_cevap(belge), mesaj="Belge güncellendi")
 
 
+def _dosya_adi(ham: str | None) -> str:
+    """Yol ayraçsız, 255 karaktere sığan ad (uzantı korunur)."""
+    ad = re.split(r"[\\/]", ham or "")[-1].strip() or "dosya"
+    if len(ad) <= 255:
+        return ad
+    kok, nokta, uzanti = ad.rpartition(".")
+    if not nokta or len(uzanti) > 20:
+        return ad[:255]
+    return f"{kok[: 254 - len(uzanti)]}.{uzanti}"
+
+
 # --- Sürümler ---
 @router.post(
     "/belgeler/{belge_id}/surumler",
@@ -166,12 +178,12 @@ async def surum_yukle(
     db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
     dosya: Annotated[UploadFile, File(description="Yüklenecek dosya")],
-    aciklama: Annotated[str, Form()] = "",
+    aciklama: Annotated[str, Form(max_length=1000)] = "",
 ) -> dict[str, Any]:
     belge = await repository.belge_getir(db, belge_id)
     if belge is None:
         raise KaynakBulunamadi("Belge bulunamadı")
-    veri = await dosya.read()
+    veri = await dosya.read(_MAKS_BOYUT + 1)
     if len(veri) == 0:
         raise DogrulamaHatasi(
             "Boş dosya yüklenemez", detaylar=[{"alan": "dosya", "mesaj": "içerik gerekli"}]
@@ -185,8 +197,8 @@ async def surum_yukle(
         db,
         tenant_slug=tenant.slug,
         belge=belge,
-        dosya_adi=dosya.filename or "dosya",
-        icerik_tipi=dosya.content_type or "application/octet-stream",
+        dosya_adi=_dosya_adi(dosya.filename),
+        icerik_tipi=(dosya.content_type or "application/octet-stream")[:100],
         veri=veri,
         yukleyen_kullanici_id=kullanici.id,
         aciklama=aciklama,

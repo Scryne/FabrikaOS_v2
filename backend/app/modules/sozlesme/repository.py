@@ -13,7 +13,7 @@ from typing import Any
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.sorgu import siralama_uygula
+from app.core.sorgu import icerir, siralama_uygula
 from app.modules.sozlesme.models import Sozlesme
 
 _SIRALAMA = {
@@ -62,8 +62,7 @@ async def listele(
     if tur is not None:
         filtreler.append(Sozlesme.tur == tur)
     if arama:
-        kalip = f"%{arama}%"
-        filtreler.append(or_(Sozlesme.kod.ilike(kalip), Sozlesme.baslik.ilike(kalip)))
+        filtreler.append(or_(icerir(Sozlesme.kod, arama), icerir(Sozlesme.baslik, arama)))
 
     kosul = select(Sozlesme)
     sayim = select(func.count()).select_from(Sozlesme)

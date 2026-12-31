@@ -11,7 +11,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.sorgu import siralama_uygula
+from app.core.sorgu import icerir, siralama_uygula
 from app.modules.bakim.models import BakimPlani
 
 # Sıralanabilir kolon beyaz-listesi (istemci adı -> kolon).
@@ -50,7 +50,7 @@ async def listele(
     if aktif is not None:
         filtreler.append(BakimPlani.aktif == aktif)
     if arama:
-        filtreler.append(BakimPlani.ad.ilike(f"%{arama}%"))
+        filtreler.append(icerir(BakimPlani.ad, arama))
 
     kosul = select(BakimPlani)
     sayim = select(func.count()).select_from(BakimPlani)

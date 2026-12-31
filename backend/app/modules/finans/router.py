@@ -9,10 +9,10 @@ from __future__ import annotations
 
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
-from typing import Annotated, Any, cast
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Header, Response
-from sqlalchemy import Select, func, or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.control_plane.models import Tenant
@@ -21,7 +21,7 @@ from app.core.db.session import get_session
 from app.core.deps import izin_gerekli, modul_gerekli, tenant_cozumle
 from app.core.exceptions import CakismaHatasi, KaynakBulunamadi, YetkiHatasi
 from app.core.responses import Zarf, basari, sayfali
-from app.core.sorgu import siralama_uygula
+from app.core.sorgu import icerir, siralama_uygula
 from app.core.zaman import is_gunu
 from app.kimlik.models import Kullanici
 from app.modules.crm.models import Firma
@@ -184,13 +184,8 @@ async def fatura_listele(
             Fatura.odenen_tutar < Fatura.genel_toplam,
         ]
     if arama:
-        kalip = f"%{arama}%"
-        kosullar.append(or_(Fatura.kod.ilike(kalip), Firma.ad.ilike(kalip)))
-    # Tek varlık değil (Fatura, firma adı) satırı: sıralama yardımcısının tip sınırına uydur.
-    sorgu = cast(
-        "Select[Any]",
-        select(Fatura, Firma.ad).join(Firma, Firma.id == Fatura.firma_id).where(*kosullar),
-    )
+        kosullar.append(or_(icerir(Fatura.kod, arama), icerir(Firma.ad, arama)))
+    sorgu = select(Fatura, Firma.ad).join(Firma, Firma.id == Fatura.firma_id).where(*kosullar)
     toplam = await db.scalar(
         select(func.count())
         .select_from(Fatura)
@@ -410,8 +405,7 @@ async def odeme_listele(
     if firma_id is not None:
         kosullar.append(Odeme.firma_id == firma_id)
     if arama:
-        kalip = f"%{arama}%"
-        kosullar.append(or_(Odeme.kod.ilike(kalip), Firma.ad.ilike(kalip)))
+        kosullar.append(or_(icerir(Odeme.kod, arama), icerir(Firma.ad, arama)))
     taban = (
         select(Odeme, Firma.ad, Fatura.kod)
         .join(Firma, Firma.id == Odeme.firma_id)
@@ -517,7 +511,7 @@ async def cari_listele(
     )
     kosullar: list[Any] = []
     if arama:
-        kosullar.append(Firma.ad.ilike(f"%{arama}%"))
+        kosullar.append(icerir(Firma.ad, arama))
     if bakiyeli:
         kosullar.append(CariHesap.bakiye != 0)
     sorgu = (

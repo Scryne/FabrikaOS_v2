@@ -30,8 +30,9 @@ from app.core.db.session import get_sessionmaker
 from app.core.db.tenancy import search_path_ayarla, sema_adi
 from app.core.exceptions import CakismaHatasi, DogrulamaHatasi, KaynakBulunamadi
 from app.core.security.parola import parola_ozetle
+from app.core.security.sirlar import sirsiz
 from app.kimlik.models import Kullanici, Oturum
-from app.modules.dys.depolama import nesne_depo_al
+from app.modules.dys.depolama import arka_plan_hatasi, nesne_depo_al, nesne_oku
 from app.modules.ik.models import Personel
 from app.modules.uyum.models import IHRAC_SAKLAMA_GUN, KISI_TURLERI, KvkkIhraci
 
@@ -110,7 +111,7 @@ async def ihrac_calistir(ihrac_id: int, slug: str) -> None:
 
 async def _satirlar(db: AsyncSession, sql: str, /, **params: Any) -> list[dict[str, Any]]:
     sonuc = await db.execute(text(sql), params)
-    return [dict(m) for m in sonuc.mappings().all()]
+    return [sirsiz(dict(m)) for m in sonuc.mappings().all()]
 
 
 async def _kisi_tablolari(db: AsyncSession, sema: str, kisi_turu: str) -> list[tuple[str, str]]:
@@ -155,10 +156,6 @@ async def _uret_dene(ihrac_id: int, slug: str) -> None:
         ana = await _satirlar(db, f'SELECT * FROM "{sema}"."{ana_tablo}" WHERE id = :i', i=kisi_id)
         if not ana:
             raise RuntimeError(f"Kişi bulunamadı: {kisi_turu} #{kisi_id}")
-        # Parola özeti/totp sırrı kişisel veri ihracına girmez (güvenlik sırrıdır).
-        for hassas in ("parola_ozet", "totp_sirri"):
-            for satir_ in ana:
-                satir_.pop(hassas, None)
         dosyalar[f"{ana_tablo}.json"] = _json_bayt(ana)
         kayit_sayisi += len(ana)
 
@@ -220,7 +217,7 @@ async def _basarisiz_isaretle(ihrac_id: int, slug: str, hata: Exception) -> None
         async with _fabrika()() as db:
             await db.execute(
                 text(f'UPDATE "{sema}"."kvkk_ihraclari" SET durum = :d, hata = :h WHERE id = :i'),
-                {"d": "basarisiz", "h": str(hata)[:1000], "i": ihrac_id},
+                {"d": "basarisiz", "h": arka_plan_hatasi(hata), "i": ihrac_id},
             )
             await db.commit()
     except Exception:  # noqa: BLE001 — işaretleme de düşerse yalnız logla
@@ -229,8 +226,7 @@ async def _basarisiz_isaretle(ihrac_id: int, slug: str, hata: Exception) -> None
 
 async def ihrac_icerik_indir(kayit: KvkkIhraci) -> bytes:
     """Hazır ihracın ZIP baytlarını nesne deposundan okur."""
-    depo = nesne_depo_al()
-    return await asyncio.to_thread(depo.indir, kayit.nesne_anahtari)
+    return await nesne_oku(kayit.nesne_anahtari, "İhraç")
 
 
 def suresi_doldu_mu(kayit: KvkkIhraci, *, simdi: datetime | None = None) -> bool:
@@ -353,6 +349,14 @@ async def anonimlestir(
         hedef.parola_ozet = parola_ozetle(secrets.token_urlsafe(24))
         hedef.totp_sirri = None
         hedef.iki_asama_aktif = False
+
+        # Kişiyi dolaylı taşıyan kayıtlar: yorumdaki e-posta kopyası, rıza IP'si, kurtarma kodları.
+        for sql in (
+            "UPDATE is_emri_yorumlari SET yazan_eposta = :e WHERE yazan_kullanici_id = :i",
+            "UPDATE consent_kayitlari SET ip_adresi = NULL WHERE kullanici_id = :i AND :e <> ''",
+            "DELETE FROM kurtarma_kodlari WHERE kullanici_id = :i AND :e <> ''",
+        ):
+            await db.execute(text(sql), {"i": kisi_id, "e": hedef.eposta})
 
         # Denetim izi: yalnız kişisel veri kolonları (trigger adli çekirdeği kilitler).
         denetimler = (

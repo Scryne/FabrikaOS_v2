@@ -6,6 +6,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field
 
+from app.core.alanlar import Zaman
+
 
 class TalepOlusturDTO(BaseModel):
     firma_id: int | None = None
@@ -16,7 +18,7 @@ class TalepOlusturDTO(BaseModel):
     atanan_kullanici_id: int | None = None
     talep_eden_ad: str = Field(default="", max_length=200)
     # SLA hedefi (S-VB): boş = SLA takibi yok.
-    hedef_tarih: datetime | None = None
+    hedef_tarih: Zaman | None = None
 
 
 class TalepGuncelleDTO(BaseModel):

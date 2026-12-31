@@ -10,12 +10,12 @@ from __future__ import annotations
 
 import asyncio
 import uuid
-from datetime import UTC, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import HizmetKullanilamaz
-from app.modules.dys.depolama import belge_nesne_anahtari, nesne_depo_al
+from app.core.zaman import is_gunu
+from app.modules.dys.depolama import belge_nesne_anahtari, nesne_depo_al, nesne_oku
 from app.modules.dys.models import Belge, BelgeSurumu
 
 
@@ -25,7 +25,7 @@ def belge_gecici_kod() -> str:
 
 def belge_kalici_kod(belge_id: int) -> str:
     """İnsan-okur belge numarası: ``BLG-{yıl}-{id:06d}``."""
-    return f"BLG-{datetime.now(UTC).year}-{belge_id:06d}"
+    return f"BLG-{is_gunu().year}-{belge_id:06d}"
 
 
 async def surum_ekle(
@@ -40,6 +40,9 @@ async def surum_ekle(
     aciklama: str = "",
 ) -> BelgeSurumu:
     """Belgeye yeni bir sürüm ekler (içeriği nesne deposuna yazar, ``guncel_surum``'u artırır)."""
+    # Sürüm numarası kilit altında verilir: iki eşzamanlı yükleme aynı numarayı (aynı adlı
+    # dosyada aynı nesne anahtarını) alıp birbirinin içeriğini eziyordu.
+    await db.refresh(belge, with_for_update=True)
     yeni_no = belge.guncel_surum + 1
     anahtar = belge_nesne_anahtari(tenant_slug, belge.id, yeni_no, dosya_adi)
     depo = nesne_depo_al()
@@ -67,5 +70,4 @@ async def surum_ekle(
 
 async def surum_indir(surum: BelgeSurumu) -> bytes:
     """Sürümün içeriğini nesne deposundan okur."""
-    depo = nesne_depo_al()
-    return await asyncio.to_thread(depo.indir, surum.nesne_anahtari)
+    return await nesne_oku(surum.nesne_anahtari, "Belge")

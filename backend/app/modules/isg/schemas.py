@@ -10,10 +10,12 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, Field
 
+from app.core.alanlar import Zaman
+
 
 class IsKazasiOlusturDTO(BaseModel):
     tur: str = Field(default="kaza", max_length=20)
-    olay_tarihi: datetime | None = None
+    olay_tarihi: Zaman | None = None
     yer: str = Field(default="", max_length=200)
     aciklama: str = Field(default="", max_length=2000)
     agirlik: str = Field(default="hafif", max_length=20)

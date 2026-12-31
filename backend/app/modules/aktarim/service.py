@@ -12,23 +12,28 @@ dosyasındaki T.C. kimlik no ve iletişim bilgisi yanıta, dolayısıyla tarayı
 
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.audit import denetim_yaz
-from app.core.exceptions import DogrulamaHatasi
+from app.core.exceptions import CakismaHatasi, DogrulamaHatasi
+from app.core.sorgu import sade_kolon, sade_metin
 from app.kimlik.models import Kullanici
+from app.modules.aktarim.ayristir import Satir, SayiHucre
 from app.modules.aktarim.tanimlar import AlanHatasi, Tur
 from app.modules.crm.models import Firma
 from app.modules.ik.models import Personel
 from app.modules.stok import depo_service
 from app.modules.stok.models import Depo, Lokasyon, Malzeme, StokHareketi
-from app.modules.stok.service import stok_hareketi_uygula
+from app.modules.stok.repository import malzeme_getir_kilitli
+from app.modules.stok.service import birim_degisebilir_mi, stok_hareketi_uygula
 from app.modules.uretim.models import Makine
+from app.modules.uretim.service import makine_durumu_degistir
 
 ONIZLEME_SATIR_SINIRI = 500  # yanıtta satır ayrıntısı; sayılar her zaman tam
 
@@ -79,11 +84,11 @@ def _anahtar_metni(tur: Tur, d: dict[str, Any]) -> str:
 
 
 def _firma_anahtari(d: dict[str, Any]) -> tuple[str, str]:
-    return ("v", d["vergi_no"]) if d.get("vergi_no") else ("a", str(d.get("ad", "")).casefold())
+    return ("v", d["vergi_no"]) if d.get("vergi_no") else ("a", sade_metin(str(d.get("ad", ""))))
 
 
 async def _hazirla(
-    db: AsyncSession, tur: Tur, satirlar: list[dict[str, str]]
+    db: AsyncSession, tur: Tur, satirlar: list[Satir]
 ) -> tuple[list[_Hazir], list[str], list[str]]:
     kolonlar = set(satirlar[0]) if satirlar else set()
     bilinen = {a.ad for a in tur.alanlar}
@@ -92,11 +97,12 @@ async def _hazirla(
 
     hazir: list[_Hazir] = []
     gorulen: dict[Any, int] = {}
-    for i, ham in enumerate(satirlar, start=2):  # 1. satır başlık
+    for ham in satirlar:
         hatalar: list[dict[str, str]] = []
         degerler: dict[str, Any] = {}
         for alan in tur.alanlar:
-            hucre = (ham.get(alan.ad) or "").strip()
+            hucre = ham.get(alan.ad) or ""
+            hucre = hucre if isinstance(hucre, SayiHucre) else hucre.strip()
             if not hucre:
                 if alan.zorunlu:
                     hatalar.append({"alan": alan.ad, "mesaj": "Zorunlu"})
@@ -105,8 +111,16 @@ async def _hazirla(
                 degerler[alan.ad] = alan.donustur(hucre)
             except AlanHatasi as exc:
                 hatalar.append({"alan": alan.ad, "mesaj": str(exc)})
+        if ham.tasan:
+            hatalar.append(
+                {
+                    "alan": "—",
+                    "mesaj": "Başlığı olmayan kolonda değer var; ayraç ya da ondalık virgülü "
+                    "satırı kaydırmış olabilir",
+                }
+            )
         sonuc = SatirSonucu(
-            satir=i, anahtar=_anahtar_metni(tur, degerler), islem="hata", hatalar=hatalar
+            satir=ham.no, anahtar=_anahtar_metni(tur, degerler), islem="hata", hatalar=hatalar
         )
         if not hatalar:
             k = (
@@ -119,7 +133,7 @@ async def _hazirla(
                     {"alan": tur.anahtar[0], "mesaj": f"Dosyada {gorulen[k]}. satırla aynı kayıt"}
                 )
             else:
-                gorulen[k] = i
+                gorulen[k] = ham.no
         hazir.append(_Hazir(sonuc=sonuc, degerler=degerler))
 
     if eksik:
@@ -144,7 +158,7 @@ async def _kayit_esle(db: AsyncSession, tur: Tur, hazir: list[_Hazir]) -> None:
     model = _MODELLER[tur.kod]
     if tur.kod == "firma":
         vergiler = [h.degerler["vergi_no"] for h in hazir if h.degerler.get("vergi_no")]
-        adlar = [str(h.degerler["ad"]).casefold() for h in hazir if not h.degerler.get("vergi_no")]
+        adlar = [sade_metin(str(h.degerler["ad"])) for h in hazir]
         mevcutlar: dict[Any, Any] = {}
         if vergiler:
             for f in (
@@ -153,11 +167,17 @@ async def _kayit_esle(db: AsyncSession, tur: Tur, hazir: list[_Hazir]) -> None:
                 mevcutlar[("v", f.vergi_no)] = f
         if adlar:
             for f in (
-                await db.execute(select(Firma).where(func.lower(Firma.ad).in_(adlar)))
+                await db.execute(
+                    select(Firma).where(sade_kolon(Firma.ad).in_(adlar)).order_by(Firma.id)
+                )
             ).scalars():
-                mevcutlar.setdefault(("a", f.ad.casefold()), f)
+                mevcutlar.setdefault(("a", sade_metin(f.ad)), f)
         for h in hazir:
             h.mevcut = mevcutlar.get(_firma_anahtari(h.degerler))
+            if h.mevcut is None and h.degerler.get("vergi_no"):
+                # Vergi no'su henüz girilmemiş aynı adlı firma tamamlanır, ikincisi açılmaz.
+                aday = mevcutlar.get(("a", sade_metin(str(h.degerler["ad"]))))
+                h.mevcut = aday if aday is not None and not aday.vergi_no else None
     else:
         alan = tur.anahtar[0]
         degerler = [h.degerler[alan] for h in hazir]
@@ -208,6 +228,12 @@ async def _kayit_esle(db: AsyncSession, tur: Tur, hazir: list[_Hazir]) -> None:
         degisen = [
             a for a, v in h.degerler.items() if getattr(h.mevcut, _MODEL_ALANI.get(a, a)) != v
         ]
+        if tur.kod == "malzeme" and "birim" in degisen:
+            try:
+                await birim_degisebilir_mi(db, h.mevcut)
+            except CakismaHatasi as exc:
+                h.sonuc.hatalar.append({"alan": "birim", "mesaj": exc.mesaj})
+                continue
         h.sonuc.degisen = [next((k for k, m in _MODEL_ALANI.items() if m == a), a) for a in degisen]
         h.sonuc.islem = "guncelle" if degisen else "ayni"
 
@@ -226,7 +252,13 @@ async def _lokasyon_id(db: AsyncSession, yol: str | None) -> int | None:
 
 
 def acilis_anahtari(malzeme_id: int, lokasyon_id: int, lot_no: str) -> str:
-    return f"acilis:{malzeme_id}:{lokasyon_id}:{lot_no}"[:64]
+    """Hareketin tekillik anahtarı; 64 karaktere sığmayan lot özetlenir (kırpılınca yalnız sonu
+    farklı iki lot tek kayıt sayılırdı)."""
+    anahtar = f"acilis:{malzeme_id}:{lokasyon_id}:{lot_no}"
+    if len(anahtar) <= 64:
+        return anahtar
+    ozet = hashlib.sha256(lot_no.encode()).hexdigest()[:24]
+    return f"acilis:{malzeme_id}:{lokasyon_id}:#{ozet}"
 
 
 async def _acilis_esle(db: AsyncSession, hazir: list[_Hazir]) -> None:
@@ -239,6 +271,10 @@ async def _acilis_esle(db: AsyncSession, hazir: list[_Hazir]) -> None:
         if kodlar
         else {}
     )
+    lokasyonlar = {
+        yol: await _lokasyon_id(db, yol) for yol in {h.degerler.get("lokasyon") for h in hazir}
+    }
+    eslesen: list[_Hazir] = []
     for h in hazir:
         d = h.degerler
         malzeme = malzemeler.get(d["malzeme_kod"])
@@ -250,7 +286,7 @@ async def _acilis_esle(db: AsyncSession, hazir: list[_Hazir]) -> None:
                 }
             )
             continue
-        lokasyon_id = await _lokasyon_id(db, d.get("lokasyon"))
+        lokasyon_id = lokasyonlar[d.get("lokasyon")]
         if lokasyon_id is None:
             h.sonuc.hatalar.append(
                 {"alan": "lokasyon", "mesaj": "Lokasyon bulunamadı (DEPO/LOKASYON kodu)"}
@@ -263,12 +299,28 @@ async def _acilis_esle(db: AsyncSession, hazir: list[_Hazir]) -> None:
             )
             continue
         anahtar = acilis_anahtari(malzeme.id, lokasyon_id, lot)
-        onceki = (
-            await db.execute(
-                select(StokHareketi).where(StokHareketi.idempotency_anahtari == anahtar)
-            )
-        ).scalar_one_or_none()
         h.ek = {"malzeme": malzeme, "lokasyon_id": lokasyon_id, "lot_no": lot, "anahtar": anahtar}
+        eslesen.append(h)
+
+    # Önceki açılışlar yere göre aranır (anahtar biçimi değişse de eski yükleme tanınır).
+    oncekiler = (
+        {
+            (o.malzeme_id, o.lokasyon_id, o.lot_no): o
+            for o in (
+                await db.execute(
+                    select(StokHareketi).where(
+                        StokHareketi.malzeme_id.in_({h.ek["malzeme"].id for h in eslesen}),
+                        StokHareketi.idempotency_anahtari.startswith("acilis:"),
+                    )
+                )
+            ).scalars()
+        }
+        if eslesen
+        else {}
+    )
+    for h in eslesen:
+        d = h.degerler
+        onceki = oncekiler.get((h.ek["malzeme"].id, h.ek["lokasyon_id"], h.ek["lot_no"]))
         if onceki is None:
             h.sonuc.islem = "yeni"
         elif Decimal(onceki.miktar) == d["miktar"]:
@@ -284,6 +336,9 @@ async def _acilis_esle(db: AsyncSession, hazir: list[_Hazir]) -> None:
 
 
 def _ozet(tur: Tur, hazir: list[_Hazir], eksik: list[str], bilinmeyen: list[str]) -> Onizleme:
+    # Ayrıntı sınırlıysa hatalı satırlar öncelikli: 501. satırdaki hata "hatali: 1" sayısında
+    # görünüp listede hiç görünmüyordu.
+    hazirlar = [h.sonuc for h in hazir]
     say = {
         k: sum(1 for h in hazir if h.sonuc.islem == k) for k in ("yeni", "guncelle", "ayni", "hata")
     }
@@ -296,17 +351,25 @@ def _ozet(tur: Tur, hazir: list[_Hazir], eksik: list[str], bilinmeyen: list[str]
         hatali=say["hata"],
         eksik_kolonlar=eksik,
         bilinmeyen_kolonlar=bilinmeyen,
-        satirlar=[h.sonuc for h in hazir][:ONIZLEME_SATIR_SINIRI],
+        satirlar=sorted(
+            sorted(hazirlar, key=lambda s: s.islem != "hata")[:ONIZLEME_SATIR_SINIRI],
+            key=lambda s: s.satir,
+        ),
     )
 
 
-async def onizle(db: AsyncSession, tur: Tur, satirlar: list[dict[str, str]]) -> Onizleme:
+async def onizle(db: AsyncSession, tur: Tur, satirlar: list[Satir]) -> Onizleme:
     hazir, eksik, bilinmeyen = await _hazirla(db, tur, satirlar)
     return _ozet(tur, hazir, eksik, bilinmeyen)
 
 
 async def uygula(
-    db: AsyncSession, tur: Tur, satirlar: list[dict[str, str]], kullanici: Kullanici, dosya_adi: str
+    db: AsyncSession,
+    tur: Tur,
+    satirlar: list[Satir],
+    kullanici: Kullanici,
+    dosya_adi: str,
+    slug: str,
 ) -> Onizleme:
     hazir, eksik, bilinmeyen = await _hazirla(db, tur, satirlar)
     ozet = _ozet(tur, hazir, eksik, bilinmeyen)
@@ -324,6 +387,10 @@ async def uygula(
             detaylar=hatalar,
         )
 
+    if tur.kod == "acilis_stogu":
+        # Malzeme satırları artan id ile kilitlenir (diğer stok yollarıyla aynı sıra).
+        for malzeme_id in sorted({h.ek["malzeme"].id for h in hazir if h.sonuc.islem == "yeni"}):
+            await malzeme_getir_kilitli(db, malzeme_id)
     for h in hazir:
         if h.sonuc.islem == "ayni":
             continue
@@ -341,8 +408,17 @@ async def uygula(
                 lot_no=h.ek["lot_no"],
             )
         elif h.mevcut is None:
-            db.add(_MODELLER[tur.kod](**h.degerler))
+            kayit = _MODELLER[tur.kod](**h.degerler)
+            db.add(kayit)
+            if tur.kod == "makine" and kayit.durum == "ariza":
+                kayit.durum = "durdu"
+                await db.flush()
+                await makine_durumu_degistir(db, kayit, "ariza", tenant_slug=slug)
         else:
+            if tur.kod == "makine" and "durum" in h.degerler:
+                await makine_durumu_degistir(
+                    db, h.mevcut, h.degerler.pop("durum"), tenant_slug=slug
+                )
             for alan, deger in h.degerler.items():
                 setattr(h.mevcut, alan, deger)
     await db.flush()

@@ -6,23 +6,25 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field
 
+from app.core.alanlar import Sayi, Zaman
+
 
 class MakineOlusturDTO(BaseModel):
     kod: str = Field(min_length=1, max_length=50)
     ad: str = Field(min_length=1, max_length=200)
-    oee_hedefi: float | None = Field(default=None, ge=0, le=1)
+    oee_hedefi: Sayi | None = Field(default=None, ge=0, le=1)
     # Coğrafi site haritası (S-VB): opsiyonel; koordinatsız makine yalnız SVG şemada.
-    enlem: float | None = Field(default=None, ge=-90, le=90)
-    boylam: float | None = Field(default=None, ge=-180, le=180)
+    enlem: Sayi | None = Field(default=None, ge=-90, le=90)
+    boylam: Sayi | None = Field(default=None, ge=-180, le=180)
 
 
 class MakineGuncelleDTO(BaseModel):
     """Kısmi güncelleme; ``enlem``/``boylam`` null gönderilerek koordinat silinebilir."""
 
     ad: str | None = Field(default=None, min_length=1, max_length=200)
-    oee_hedefi: float | None = Field(default=None, ge=0, le=1)
-    enlem: float | None = Field(default=None, ge=-90, le=90)
-    boylam: float | None = Field(default=None, ge=-180, le=180)
+    oee_hedefi: Sayi | None = Field(default=None, ge=0, le=1)
+    enlem: Sayi | None = Field(default=None, ge=-90, le=90)
+    boylam: Sayi | None = Field(default=None, ge=-180, le=180)
 
 
 class MakineDurumDTO(BaseModel):
@@ -44,13 +46,13 @@ class MakineCevapDTO(BaseModel):
 
 class UretimGirisDTO(BaseModel):
     makine_id: int
-    zaman: datetime | None = None
+    zaman: Zaman | None = None
     vardiya: str | None = Field(default=None, max_length=20)
-    planlanan_sure_dk: float = Field(ge=0)
-    durus_sure_dk: float = Field(ge=0)
+    planlanan_sure_dk: Sayi = Field(ge=0)
+    durus_sure_dk: Sayi = Field(ge=0)
     toplam_adet: int = Field(ge=0)
     saglam_adet: int = Field(ge=0)
-    ideal_cevrim_sn: float = Field(ge=0)
+    ideal_cevrim_sn: Sayi = Field(ge=0)
     # İzlenebilirlik (S24): üretilen lot/parti numarası.
     lot_no: str | None = Field(default=None, max_length=50)
 

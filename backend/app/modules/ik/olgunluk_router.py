@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.alanlar import Zaman
 from app.core.audit import denetim_yaz
 from app.core.db.session import get_session
 from app.core.deps import izin_gerekli, modul_gerekli, tenant_cozumle
@@ -64,7 +65,7 @@ class KontrolMaddesiDTO(BaseModel):
     ad: str
     tamam: bool
     tamamlayan_kullanici_id: int | None = None
-    zaman: datetime | None = None
+    zaman: Zaman | None = None
 
 
 class KontrolListesiDTO(BaseModel):

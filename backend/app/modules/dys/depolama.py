@@ -16,11 +16,17 @@ sahte depoyu enjekte eder (``redis_ayarla`` deseni).
 
 from __future__ import annotations
 
+import asyncio
 import io
 import logging
 from typing import Protocol, runtime_checkable
 
+import urllib3
+from minio.error import S3Error
+from sqlalchemy.exc import SQLAlchemyError
+
 from app.core.config import get_settings
+from app.core.exceptions import HizmetKullanilamaz, KaynakBulunamadi
 
 logger = logging.getLogger("app.dys.depolama")
 
@@ -36,6 +42,33 @@ class NesneDepo(Protocol):
     def sil(self, anahtar: str) -> None: ...
 
     def var_mi(self, anahtar: str) -> bool: ...
+
+
+def arka_plan_hatasi(hata: Exception) -> str:
+    """Arka plan üretiminde (rapor, ihraç) kayda yazılıp kullanıcıya gösterilecek metin.
+
+    Altyapı istisnasının ham metni (iç sunucu adı, SQL ve parametreleri) gösterilmez; ayrıntı
+    sunucu günlüğündedir. Kodun kendi yazdığı mesajlar olduğu gibi kalır.
+    """
+    if isinstance(hata, urllib3.exceptions.HTTPError | S3Error | OSError):
+        return "Dosya deposuna ulaşılamadı; birazdan yeniden deneyin."
+    if isinstance(hata, SQLAlchemyError):
+        return "Veri okunurken beklenmedik bir hata oluştu; ayrıntı sunucu günlüğünde."
+    return str(hata)[:1000]
+
+
+async def nesne_oku(anahtar: str, ad: str) -> bytes:
+    """Nesneyi okur; dosya yoksa 404, depoya ulaşılamıyorsa 503 (ikisi de 500 değil)."""
+    try:
+        return await asyncio.to_thread(nesne_depo_al().indir, anahtar)
+    except KeyError as exc:
+        logger.warning("nesne depoda yok: %s", anahtar)
+        raise KaynakBulunamadi(f"{ad} dosyası depoda bulunamadı") from exc
+    except Exception as exc:  # noqa: BLE001 — bağlantı, kimlik, zaman aşımı: hepsi "şu an yok"
+        logger.warning("nesne deposu okunamadı: %s", exc)
+        raise HizmetKullanilamaz(
+            "Dosya deposuna şu an ulaşılamıyor; birazdan yeniden deneyin"
+        ) from exc
 
 
 def belge_nesne_anahtari(slug: str, belge_id: int, surum_no: int, dosya_adi: str) -> str:
@@ -112,8 +145,6 @@ class MinioNesneDepo:
         )
 
     def indir(self, anahtar: str) -> bytes:
-        from minio.error import S3Error
-
         self._bucket_sagla()
         try:
             yanit = self._istemci.get_object(self._bucket, anahtar)

@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.control_plane.models import Tenant
+from app.core.alanlar import Sayi
 from app.core.audit import denetim_yaz
 from app.core.db.session import get_session
 from app.core.deps import izin_gerekli, modul_gerekli, tenant_cozumle
@@ -147,7 +148,7 @@ class KontrolPlaniDetayDTO(KontrolPlaniDTO):
 
 
 class OlcumDTO(BaseModel):
-    degerler: list[float] = Field(min_length=2, max_length=10)
+    degerler: list[Sayi] = Field(min_length=2, max_length=10)
     cihaz_id: int | None = None
     aciklama: str = Field(default="", max_length=500)
 

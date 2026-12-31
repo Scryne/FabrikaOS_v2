@@ -9,7 +9,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.sorgu import siralama_uygula
+from app.core.sorgu import icerir, siralama_uygula
 from app.modules.saha.models import AlinanOlcum, Cihaz
 from app.modules.uretim.models import Makine
 
@@ -53,8 +53,7 @@ async def cihaz_listele(
     kosul = select(Cihaz)
     sayim = select(func.count()).select_from(Cihaz)
     if arama:
-        kalip = f"%{arama}%"
-        filtre = or_(Cihaz.kod.ilike(kalip), Cihaz.ad.ilike(kalip))
+        filtre = or_(icerir(Cihaz.kod, arama), icerir(Cihaz.ad, arama))
         kosul = kosul.where(filtre)
         sayim = sayim.where(filtre)
     toplam = await session.scalar(sayim) or 0

@@ -8,7 +8,7 @@ from typing import Any
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.sorgu import siralama_uygula
+from app.core.sorgu import icerir, siralama_uygula
 from app.modules.crm.models import Firma, Ortak
 
 _FIRMA_SIRALAMA = {
@@ -49,9 +49,8 @@ async def firma_listele(
     if aktif is not None:
         filtreler.append(Firma.aktif == aktif)
     if arama:
-        kalip = f"%{arama}%"
         filtreler.append(
-            or_(Firma.ad.ilike(kalip), Firma.vergi_no.ilike(kalip), Firma.il.ilike(kalip))
+            or_(icerir(Firma.ad, arama), icerir(Firma.vergi_no, arama), icerir(Firma.il, arama))
         )
 
     kosul = select(Firma)

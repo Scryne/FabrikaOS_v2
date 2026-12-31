@@ -10,12 +10,14 @@ from __future__ import annotations
 
 import uuid
 from datetime import UTC, datetime
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import CakismaHatasi, DogrulamaHatasi, YetkiHatasi
 from app.core.olaylar import olay_yayinla
+from app.core.zaman import is_gunu
 from app.kimlik.models import Kullanici
 from app.modules.stok import depo_service, talep_durum
 from app.modules.stok.models import Malzeme, SatinalmaTalebi, StokHareketi
@@ -28,6 +30,54 @@ OLAY_KRITIK = "stok.kritik"
 # iznine daraltıldı ve her kullanımı uyarı logu + ayrı denetim eylemi bırakıyor.
 # S25 sayım akışı bu türü KULLANMAZ (delta uygular).
 ESKI_MUTLAK_TUR = "duzeltme"
+
+
+MIKTAR_ADIMI = Decimal("0.001")  # stok sütunları Numeric(18, 3)
+
+
+def miktar_yuvarla(miktar: Decimal) -> Decimal:
+    """Hesapla doğan miktarı (reçete × iş emri) stok hassasiyetine indirir.
+
+    Yuvarlama tek yerdedir: hareket satırı, malzeme toplamı ve lokasyon bakiyesi ayrı ayrı
+    veritabanında yuvarlanınca hareketlerin toplamı bakiyeyle tutmayabiliyordu. Sıfırdan büyük
+    tüketim sıfıra düşmez.
+    """
+    yuvarlak = miktar.quantize(MIKTAR_ADIMI, rounding=ROUND_HALF_UP)
+    if yuvarlak == miktar:
+        return miktar  # zaten sığıyor: denetim kaydında "42" yazılan "42.000" olmasın
+    return yuvarlak if yuvarlak > 0 else MIKTAR_ADIMI
+
+
+async def birim_degisebilir_mi(db: AsyncSession, malzeme: Malzeme) -> None:
+    """Hareketi olan malzemenin birimi değişmez: eldeki 500 kg, 500 ton okunmaya başlardı."""
+    hareket = await db.scalar(
+        select(StokHareketi.id).where(StokHareketi.malzeme_id == malzeme.id).limit(1)
+    )
+    if malzeme.mevcut_miktar != 0 or hareket is not None:
+        raise CakismaHatasi(
+            f"{malzeme.kod} malzemesinin stok hareketi var; birimi ({malzeme.birim}) "
+            "değiştirilemez. Yeni birim için yeni bir malzeme kartı açın.",
+            hata_kodu="BIRIM_KILITLI",
+        )
+
+
+async def kritik_esik_kontrol(db: AsyncSession, malzeme: Malzeme, *, eski: Decimal) -> bool:
+    """Bakiye kritik eşiğin üstünden altına **ilk** geçtiğinde ``stok.kritik`` olayını yazar."""
+    kritik, yeni = malzeme.kritik_stok, malzeme.mevcut_miktar
+    if not (kritik > 0 and eski > kritik and yeni <= kritik):
+        return False
+    await olay_yayinla(
+        db,
+        olay_turu=OLAY_KRITIK,
+        govde={
+            "malzeme_id": malzeme.id,
+            "kod": malzeme.kod,
+            "ad": malzeme.ad,
+            "mevcut_miktar": float(yeni),
+            "kritik_stok": float(kritik),
+        },
+    )
+    return True
 
 
 def _yeni_bakiye(eski: Decimal, *, tur: str, miktar: Decimal) -> Decimal:
@@ -70,16 +120,12 @@ async def stok_hareketi_uygula(
             "Lot numarası gerekli",
             detaylar=[{"alan": "lot_no", "mesaj": "Bu malzeme lot takipli"}],
         )
+    miktar = miktar_yuvarla(miktar)
     eski = malzeme.mevcut_miktar
     yeni = _yeni_bakiye(eski, tur=tur, miktar=miktar)
     hareket_lokasyonu = await depo_service.lokasyon_bakiyesine_uygula(
         db, malzeme, lokasyon_id=lokasyon_id, lot_no=lot_no, delta=yeni - eski
     )
-
-    kritik = malzeme.kritik_stok
-    ustteydi = kritik > 0 and eski > kritik
-    simdi_altinda = kritik > 0 and yeni <= kritik
-    kritige_dustu = ustteydi and simdi_altinda
 
     malzeme.mevcut_miktar = yeni
     hareket = StokHareketi(
@@ -97,18 +143,7 @@ async def stok_hareketi_uygula(
     )
     db.add(hareket)
 
-    if kritige_dustu:
-        await olay_yayinla(
-            db,
-            olay_turu=OLAY_KRITIK,
-            govde={
-                "malzeme_id": malzeme.id,
-                "kod": malzeme.kod,
-                "ad": malzeme.ad,
-                "mevcut_miktar": float(yeni),
-                "kritik_stok": float(kritik),
-            },
-        )
+    kritige_dustu = await kritik_esik_kontrol(db, malzeme, eski=eski)
     await db.flush()
     return hareket, kritige_dustu
 
@@ -120,7 +155,7 @@ def talep_gecici_kod() -> str:
 
 def talep_kalici_kod(talep_id: int) -> str:
     """İnsan-okur satınalma talebi numarası: ``ST-{yıl}-{id:06d}``."""
-    return f"ST-{datetime.now(UTC).year}-{talep_id:06d}"
+    return f"ST-{is_gunu().year}-{talep_id:06d}"
 
 
 async def talep_durum_gecisi(

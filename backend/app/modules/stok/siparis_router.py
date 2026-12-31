@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.control_plane.models import Tenant
+from app.core.alanlar import Miktar, Para, Zaman
 from app.core.audit import denetim_yaz
 from app.core.db.session import get_session
 from app.core.deps import izin_gerekli, modul_gerekli, tenant_cozumle
@@ -51,8 +52,10 @@ TenantDep = Annotated[Tenant, Depends(tenant_cozumle)]
 
 class SiparisKalemAyarDTO(BaseModel):
     talep_kalemi_id: int
-    birim_fiyat: Decimal | None = Field(default=None, ge=0)
-    fazla_teslim_toleransi_yuzde: Decimal = Field(default=Decimal(0), ge=0, le=100)
+    birim_fiyat: Para | None = Field(default=None, ge=0)
+    fazla_teslim_toleransi_yuzde: Decimal = Field(
+        default=Decimal(0), ge=0, le=100, decimal_places=2
+    )
 
 
 class SiparisOlusturDTO(BaseModel):
@@ -65,7 +68,7 @@ class SiparisOlusturDTO(BaseModel):
 
 class TeslimKalemDTO(BaseModel):
     siparis_kalemi_id: int
-    miktar: Decimal = Field(gt=0)
+    miktar: Miktar = Field(gt=0)
     lot_no: str = Field(default="", max_length=60)
     birim: str | None = Field(default=None, max_length=20)
     lokasyon_id: int | None = None
@@ -73,7 +76,7 @@ class TeslimKalemDTO(BaseModel):
 
 class TeslimAlDTO(BaseModel):
     irsaliye_no: str = Field(min_length=1, max_length=40)
-    fiili_tarih: datetime | None = None
+    fiili_tarih: Zaman | None = None
     lokasyon_id: int | None = None
     aciklama: str = Field(default="", max_length=500)
     kalemler: list[TeslimKalemDTO] = Field(min_length=1)
@@ -81,7 +84,7 @@ class TeslimAlDTO(BaseModel):
 
 class IadeKalemDTO(BaseModel):
     teslim_alma_kalemi_id: int
-    miktar: Decimal = Field(gt=0)
+    miktar: Miktar = Field(gt=0)
 
 
 class IadeDTO(BaseModel):
@@ -482,7 +485,7 @@ async def iade(
     db: Oturum,
     tenant: TenantDep,
     response: Response,
-    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key", max_length=64)] = None,
 ) -> dict[str, Any]:
     teslim = await db.get(TeslimAlma, teslim_id)
     if teslim is None:

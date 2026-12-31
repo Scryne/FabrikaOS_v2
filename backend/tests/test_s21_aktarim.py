@@ -15,7 +15,7 @@ import pytest
 from httpx import AsyncClient
 from openpyxl import Workbook
 
-from app.modules.aktarim.ayristir import DosyaGecersiz, baslik_normallestir, dosya_oku
+from app.modules.aktarim.ayristir import DosyaGecersiz, SayiHucre, baslik_normallestir, dosya_oku
 from app.modules.aktarim.tanimlar import AlanHatasi, oran, sayi, tarih, tckn_gecerli
 from tests.conftest import ALFA
 from tests.test_s16_entitlement import GAMMA, _giris, gamma_db  # noqa: F401 — fixture
@@ -42,7 +42,15 @@ def test_sayi_tr_ve_en_bicimleri() -> None:
     assert d("1.234,5") == Decimal("1234.5")
     assert d("1,234.5") == Decimal("1234.5")
     assert d("12,5") == Decimal("12.5")
-    assert d("2.000") == Decimal("2.000")  # tek nokta: ondalık ayracı sayılır (İngilizce Excel)
+    # Denetim turu 7: tek nokta + üç hane iki türlü okunur (2000 / 2). Eskiden sessizce 2
+    # sayılıyordu; Türkçe Excel'den gelen iki bin kiloluk stok 2 kg yazılıyordu.
+    with pytest.raises(AlanHatasi, match="2000"):
+        d("2.000")
+    assert d("0.125") == Decimal("0.125") and d("1,234") == Decimal("1.234")
+    assert d("1.250.000") == Decimal(1250000) and d(SayiHucre("2.125")) == Decimal("2.125")
+    for bozuk in ("1.2.3", "1,2,3", "12.34,5.6", "1_000"):
+        with pytest.raises(AlanHatasi):
+            d(bozuk)
     with pytest.raises(AlanHatasi):
         d("on iki")
     with pytest.raises(AlanHatasi):

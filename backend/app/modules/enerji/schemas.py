@@ -6,17 +6,18 @@
 from __future__ import annotations
 
 from datetime import datetime
-from decimal import Decimal
 
 from pydantic import BaseModel, Field
+
+from app.core.alanlar import Miktar, Zaman
 
 
 class EnerjiOlcumOlusturDTO(BaseModel):
     makine_id: int | None = None
     enerji_turu: str = Field(min_length=1, max_length=20)
-    tuketim: Decimal = Field(gt=0)
+    tuketim: Miktar = Field(gt=0)
     birim: str = Field(min_length=1, max_length=20)
-    zaman: datetime | None = None
+    zaman: Zaman | None = None
 
 
 class EnerjiOlcumCevapDTO(BaseModel):

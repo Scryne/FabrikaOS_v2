@@ -6,14 +6,16 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field
 
+from app.core.alanlar import Zaman
+
 
 class BakimPlaniOlusturDTO(BaseModel):
     makine_id: int
     ad: str = Field(min_length=1, max_length=200)
     tip: str = Field(default="onleyici", max_length=20)
     periyot_gun: int | None = Field(default=None, ge=1)
-    son_bakim_tarihi: datetime | None = None
-    sonraki_bakim_tarihi: datetime | None = None
+    son_bakim_tarihi: Zaman | None = None
+    sonraki_bakim_tarihi: Zaman | None = None
     aciklama: str = Field(default="", max_length=1000)
     # Yedek parça = malzeme ilişkisi (S24).
     yedek_parca_malzeme_id: int | None = None
@@ -23,8 +25,8 @@ class BakimPlaniGuncelleDTO(BaseModel):
     ad: str | None = Field(default=None, min_length=1, max_length=200)
     tip: str | None = Field(default=None, max_length=20)
     periyot_gun: int | None = Field(default=None, ge=1)
-    son_bakim_tarihi: datetime | None = None
-    sonraki_bakim_tarihi: datetime | None = None
+    son_bakim_tarihi: Zaman | None = None
+    sonraki_bakim_tarihi: Zaman | None = None
     aktif: bool | None = None
     aciklama: str | None = Field(default=None, max_length=1000)
     yedek_parca_malzeme_id: int | None = None

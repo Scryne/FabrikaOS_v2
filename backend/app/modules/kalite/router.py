@@ -14,6 +14,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.control_plane.models import Tenant
+from app.core.alanlar import Zaman
 from app.core.audit import denetim_yaz
 from app.core.db.session import get_session
 from app.core.deps import izin_gerekli, modul_gerekli, tenant_cozumle
@@ -160,8 +161,8 @@ async def kontrol_listele(
     makine_id: int | None = None,
     sonuc: str | None = None,
     arama: str | None = None,
-    baslangic: datetime | None = None,
-    bitis: datetime | None = None,
+    baslangic: Zaman | None = None,
+    bitis: Zaman | None = None,
     siralama: str | None = None,
     yon: str | None = None,
 ) -> dict[str, Any]:

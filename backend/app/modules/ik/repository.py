@@ -12,7 +12,7 @@ from typing import Any
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.sorgu import siralama_uygula
+from app.core.sorgu import icerir, siralama_uygula
 from app.modules.ik.models import FazlaMesai, IzinTalebi, Personel, Sertifika, Zimmet
 
 _PERSONEL_SIRALAMA = {
@@ -66,12 +66,11 @@ async def personel_listele(
     if aktif is not None:
         filtreler.append(Personel.aktif == aktif)
     if arama:
-        kalip = f"%{arama}%"
         filtreler.append(
             or_(
-                Personel.sicil_no.ilike(kalip),
-                Personel.ad.ilike(kalip),
-                Personel.soyad.ilike(kalip),
+                icerir(Personel.sicil_no, arama),
+                icerir(Personel.ad, arama),
+                icerir(Personel.soyad, arama),
             )
         )
 
@@ -141,7 +140,7 @@ async def izin_listele(
     if durum is not None:
         filtreler.append(IzinTalebi.durum == durum)
     if arama:
-        filtreler.append(IzinTalebi.kod.ilike(f"%{arama}%"))
+        filtreler.append(icerir(IzinTalebi.kod, arama))
 
     kosul = select(IzinTalebi)
     sayim = select(func.count()).select_from(IzinTalebi)

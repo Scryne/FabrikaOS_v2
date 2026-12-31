@@ -5,7 +5,6 @@ Tenant-kapsamlı + RBAC (``enerji:oku``/``enerji:yaz``); yazma audit'lenir.
 
 from __future__ import annotations
 
-from datetime import datetime
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends
@@ -13,6 +12,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.control_plane.models import Tenant
+from app.core.alanlar import Zaman
 from app.core.audit import denetim_yaz
 from app.core.db.session import get_session
 from app.core.deps import izin_gerekli, modul_gerekli, tenant_cozumle
@@ -99,8 +99,8 @@ async def olcum_listele(
     adet: int = 20,
     makine_id: int | None = None,
     enerji_turu: str | None = None,
-    baslangic: datetime | None = None,
-    bitis: datetime | None = None,
+    baslangic: Zaman | None = None,
+    bitis: Zaman | None = None,
     siralama: str | None = None,
     yon: str | None = None,
 ) -> dict[str, Any]:
@@ -137,8 +137,8 @@ async def enerji_trend(
     _tenant: Annotated[object, Depends(tenant_cozumle)],
     makine_id: int | None = None,
     enerji_turu: str | None = None,
-    baslangic: datetime | None = None,
-    bitis: datetime | None = None,
+    baslangic: Zaman | None = None,
+    bitis: Zaman | None = None,
     aralik: str = "saat",
 ) -> dict[str, Any]:
     if aralik not in _ARALIKLAR:

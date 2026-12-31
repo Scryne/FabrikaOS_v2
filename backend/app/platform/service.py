@@ -22,6 +22,7 @@ from app.core.config import get_settings
 from app.core.db.tenancy import sema_adi, slug_gecerli_mi, tenant_bul
 from app.core.exceptions import CakismaHatasi, DogrulamaHatasi, KaynakBulunamadi
 from app.core.security.redis_istemci import get_redis
+from app.core.sorgu import icerir
 from app.modules.dys.depolama import nesne_depo_al
 from app.platform import guvenlik_ayar
 from app.platform.denetim import platform_denetim_yaz
@@ -110,8 +111,7 @@ async def tenant_listele(
 ) -> tuple[list[TenantOzetDTO], int]:
     sorgu = select(Tenant)
     if arama:
-        desen = f"%{arama}%"
-        sorgu = sorgu.where(or_(Tenant.slug.ilike(desen), Tenant.ad.ilike(desen)))
+        sorgu = sorgu.where(or_(icerir(Tenant.slug, arama), icerir(Tenant.ad, arama)))
     toplam = await db.scalar(select(func.count()).select_from(sorgu.subquery())) or 0
     sonuc = await db.execute(sorgu.order_by(Tenant.id).offset((sayfa - 1) * adet).limit(adet))
     planlar = await plan_haritasi(db)

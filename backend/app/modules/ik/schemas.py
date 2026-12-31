@@ -106,7 +106,7 @@ class RedDTO(BaseModel):
 class FazlaMesaiOlusturDTO(BaseModel):
     personel_id: int
     tarih: date
-    saat: Decimal = Field(gt=0)
+    saat: Decimal = Field(gt=0, le=24, decimal_places=2)
     aciklama: str = Field(default="", max_length=1000)
 
 

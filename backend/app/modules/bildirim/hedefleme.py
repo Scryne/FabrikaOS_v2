@@ -76,13 +76,21 @@ def bildirim_hedef_kurali(olay_turu: str, govde: dict[str, Any]) -> HedefKurali 
     return kural
 
 
+# Olay gövdeleri kaynağın kimliğini kendi adıyla taşır (webhook sözleşmesi, değiştirilmez).
+_KIMLIK_ALANLARI = ("kaynak_id", "id", "malzeme_id", "sozlesme_id", "makine_id", "tahmin_id")
+
+
+def _kaynak_id(govde: dict[str, Any]) -> Any:
+    return next((govde[a] for a in _KIMLIK_ALANLARI if govde.get(a) is not None), None)
+
+
 def _kod(govde: dict[str, Any]) -> str:
     """Gövdeden insan-okur kaynak kodu (yoksa id, o da yoksa boş)."""
-    for alan in ("kod", "makine_kodu", "malzeme_kodu"):
+    for alan in ("kod", "makine_kod", "makine_kodu", "malzeme_kodu"):
         deger = govde.get(alan)
         if deger:
             return str(deger)
-    kaynak_id = govde.get("kaynak_id") or govde.get("id")
+    kaynak_id = _kaynak_id(govde)
     return f"#{kaynak_id}" if kaynak_id is not None else ""
 
 
@@ -182,7 +190,7 @@ def bildirim_verisi(olay_turu: str, govde: dict[str, Any]) -> dict[str, Any]:
         "mrp.tetiklendi": "satis_siparisi",
     }
     kaynak_tur = str(govde.get("kaynak_tur") or varsayilan_kaynak.get(olay_turu, ""))
-    kaynak_id = govde.get("kaynak_id") or govde.get("id")
+    kaynak_id = _kaynak_id(govde)
     veri: dict[str, Any] = {}
     if kaynak_tur:
         veri["kaynak_tur"] = kaynak_tur

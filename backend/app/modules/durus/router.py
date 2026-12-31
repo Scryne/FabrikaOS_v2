@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.alanlar import Sayi, Zaman
 from app.core.audit import denetim_yaz
 from app.core.db.session import get_session
 from app.core.deps import izin_gerekli, modul_gerekli, tenant_cozumle
@@ -69,9 +70,9 @@ class DurusKaydiCevapDTO(BaseModel):
 class ParetoSatirDTO(BaseModel):
     neden: str
     sinif: str
-    toplam_dk: float
-    yuzde: float
-    kumulatif_yuzde: float
+    toplam_dk: Sayi
+    yuzde: Sayi
+    kumulatif_yuzde: Sayi
 
 
 def _neden_cevap(n: DurusNedeni) -> dict[str, Any]:
@@ -182,8 +183,8 @@ async def kayit_listele(
     adet: int = 20,
     makine_id: int | None = None,
     neden_id: int | None = None,
-    baslangic: Annotated[datetime | None, Query()] = None,
-    bitis: Annotated[datetime | None, Query()] = None,
+    baslangic: Annotated[Zaman | None, Query()] = None,
+    bitis: Annotated[Zaman | None, Query()] = None,
 ) -> dict[str, Any]:
     sayfa = max(sayfa, 1)
     adet = min(max(adet, 1), 100)

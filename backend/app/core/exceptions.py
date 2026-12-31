@@ -126,6 +126,7 @@ async def _validation_handler(request: Request, exc: Exception) -> JSONResponse:
 # PostgreSQL'de reddediliyordu. Bunlar istemci hatasıdır → 422. Liste bilerek dar: sınıf 22'nin geri
 # kalanı (ör. 22012 sıfıra bölme) sunucu kusurudur ve 500 olarak kalır.
 _GIRDI_SQLSTATE = {
+    "22001",  # string_data_right_truncation (sütundan uzun metin)
     "22003",  # numeric_value_out_of_range (int32/int64 sütun sınırı)
     "22021",  # character_not_in_repertoire (metinde NUL baytı)
     "22P02",  # invalid_text_representation

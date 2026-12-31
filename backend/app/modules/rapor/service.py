@@ -33,7 +33,7 @@ from app.core.exceptions import DogrulamaHatasi
 from app.core.gercekzaman import yayinla
 from app.core.olaylar import olay_yayinla
 from app.modules.analitik.hesap import donem_oee, fire_orani
-from app.modules.dys.depolama import nesne_depo_al
+from app.modules.dys.depolama import arka_plan_hatasi, nesne_depo_al, nesne_oku
 from app.modules.rapor import repository
 from app.modules.rapor.birimler import (
     ICERIK_TIPLERI,
@@ -195,7 +195,7 @@ async def _basarisiz_isaretle(rapor_id: int, slug: str, hata: Exception, baslang
             if kayit is None:
                 return
             kayit.durum = "basarisiz"
-            kayit.hata = str(hata)[:1000]
+            kayit.hata = arka_plan_hatasi(hata)
             kayit.uretim_suresi_sn = round(time.monotonic() - baslangic, 3)
             await db.commit()
     except Exception:  # noqa: BLE001 — işaretleme de düşerse yalnız logla
@@ -347,8 +347,7 @@ def _uret(bicim: str, icerik: RaporIcerik) -> bytes:
 
 async def rapor_icerik_indir(kayit: Rapor) -> bytes:
     """Hazır raporun baytlarını nesne deposundan okur."""
-    depo = nesne_depo_al()
-    return await asyncio.to_thread(depo.indir, kayit.nesne_anahtari)
+    return await nesne_oku(kayit.nesne_anahtari, "Rapor")
 
 
 async def _esg_icerik(

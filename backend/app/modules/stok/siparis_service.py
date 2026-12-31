@@ -16,14 +16,17 @@ en son bakiye satırları (``stok_hareketi_uygula`` → ``bakiye_kilitle``).
 
 from __future__ import annotations
 
+import hashlib
+import uuid
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import CakismaHatasi, DogrulamaHatasi, KaynakBulunamadi
+from app.core.zaman import is_gunu, is_saat_dilimi
 from app.kimlik.models import Kullanici
 from app.modules.crm.models import Firma
 from app.modules.stok import depo_service
@@ -37,9 +40,6 @@ from app.modules.stok.models import (
     TeslimAlmaKalemi,
 )
 from app.modules.stok.service import stok_hareketi_uygula
-
-# Türkiye 2016'dan beri sabit UTC+3 (yaz saati yok); "zamanında" gün bazında yerel saatle ölçülür.
-YEREL_SAAT = timezone(timedelta(hours=3))
 
 TESLIM_ALINABILIR = frozenset({"acik", "kismi_teslim"})
 DURUMLAR = frozenset({"acik", "kismi_teslim", "tamamlandi", "kapatildi", "iptal"})
@@ -63,8 +63,17 @@ class IadeSatiri:
 # ── Saf kurallar (DB'siz, birim testli) ──────────────────────────────────────
 
 
+def _teslim_anahtari(kalem_id: int, irsaliye_no: str) -> str:
+    """Hareketin tekillik anahtarı (64 karakter sütun). Uzun irsaliye no'su kırpılmaz, özetlenir:
+    kırpılınca yalnız sonu farklı iki irsaliye aynı anahtara düşüp ikincisi reddedilirdi."""
+    anahtar = f"teslim-{kalem_id}-{irsaliye_no}"
+    if len(anahtar) <= 64:
+        return anahtar
+    return f"teslim-{kalem_id}-{hashlib.sha256(irsaliye_no.encode()).hexdigest()[:32]}"
+
+
 def siparis_kalici_kod(siparis_id: int) -> str:
-    return f"SS-{datetime.now(UTC).year}-{siparis_id:06d}"
+    return f"SS-{is_gunu().year}-{siparis_id:06d}"
 
 
 def teslim_alma_kalemine_gore_miktar(kalem: SatinalmaSiparisiKalemi, miktar: Decimal) -> Decimal:
@@ -108,7 +117,7 @@ def siparis_durumu_hesapla(kalemler: list[SatinalmaSiparisiKalemi]) -> str:
 def zamaninda_mi(fiili: datetime, beklenen: date | None) -> bool | None:
     if beklenen is None:
         return None
-    return fiili.astimezone(YEREL_SAAT).date() <= beklenen
+    return fiili.astimezone(is_saat_dilimi()).date() <= beklenen
 
 
 def fiili_tarih_dogrula(fiili: datetime, siparis_tarihi: datetime) -> None:
@@ -124,7 +133,10 @@ def fiili_tarih_dogrula(fiili: datetime, siparis_tarihi: datetime) -> None:
             "Fiili tarih gelecekte olamaz",
             detaylar=[{"alan": "fiili_tarih", "mesaj": fiili.isoformat()}],
         )
-    if fiili.astimezone(YEREL_SAAT).date() < siparis_tarihi.astimezone(YEREL_SAAT).date():
+    if (
+        fiili.astimezone(is_saat_dilimi()).date()
+        < siparis_tarihi.astimezone(is_saat_dilimi()).date()
+    ):
         raise DogrulamaHatasi(
             "Fiili tarih sipariş tarihinden önce olamaz",
             detaylar=[{"alan": "fiili_tarih", "mesaj": fiili.isoformat()}],
@@ -174,7 +186,7 @@ async def siparis_olustur(
     firma = await db.get(Firma, tedarikci_firma_id)
     if firma is None:
         raise KaynakBulunamadi("Tedarikçi firma bulunamadı")
-    if firma.tip != "tedarikci":
+    if firma.tip not in ("tedarikci", "her_ikisi"):
         raise DogrulamaHatasi(
             "Firma tedarikçi değil",
             detaylar=[{"alan": "tedarikci_firma_id", "mesaj": f"Firma tipi: {firma.tip}"}],
@@ -197,7 +209,7 @@ async def siparis_olustur(
             )
 
     siparis = SatinalmaSiparisi(
-        kod=f"GECICI-{talep.id}-{datetime.now(UTC).timestamp():.0f}",
+        kod=f"GECICI-{uuid.uuid4().hex}",
         talep_id=talep.id,
         tedarikci_firma_id=firma.id,
         para_birimi=talep.para_birimi,
@@ -389,7 +401,7 @@ async def teslim_al(
                 aciklama=f"{siparis.kod} · irsaliye {irsaliye_no}",
                 kaynak=siparis.kod,
                 kullanici=kullanici,
-                idempotency_anahtari=f"teslim-{kalem.id}-{irsaliye_no}"[:64],
+                idempotency_anahtari=_teslim_anahtari(kalem.id, irsaliye_no),
                 lokasyon_id=hedef_lok,
                 lot_no=s.lot_no,
             )

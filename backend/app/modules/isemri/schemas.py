@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 from datetime import datetime
-from decimal import Decimal
 
 from pydantic import BaseModel, Field
+
+from app.core.alanlar import Miktar, Zaman
 
 
 class IsEmriOlusturDTO(BaseModel):
@@ -16,10 +17,10 @@ class IsEmriOlusturDTO(BaseModel):
     kod: str | None = Field(default=None, max_length=50)
     atanan_kullanici_id: int | None = None
     # SLA hedefi (S-VB): boş = SLA takibi yok.
-    hedef_tarih: datetime | None = None
+    hedef_tarih: Zaman | None = None
     # Ürün/BOM bağı (S24): ikisi de doluysa kapanışta BOM patlatma stok tüketir.
     urun_id: int | None = None
-    miktar: Decimal | None = Field(default=None, gt=0)
+    miktar: Miktar | None = Field(default=None, gt=0)
     # İzlenebilirlik (S24): üretilecek lot/parti numarası.
     lot_no: str | None = Field(default=None, max_length=50)
     # Arıza bağlantısı (S24): iş emri bir arıza kaydına karşılık açılıyorsa.

@@ -7,7 +7,6 @@ satınalma uçları sonraki task'larda eklenir.
 from __future__ import annotations
 
 import logging
-from datetime import datetime
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Header
@@ -15,6 +14,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.control_plane.models import Tenant
+from app.core.alanlar import Zaman
 from app.core.audit import denetim_yaz
 from app.core.db.session import get_session
 from app.core.deps import izin_gerekli, modul_gerekli, tenant_cozumle
@@ -184,11 +184,12 @@ async def malzeme_guncelle(
     db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
-    malzeme = await repository.malzeme_getir(db, malzeme_id)
+    malzeme = await repository.malzeme_getir_kilitli(db, malzeme_id)
     if malzeme is None:
         raise KaynakBulunamadi("Malzeme bulunamadı")
-    if govde.birim is not None:
+    if govde.birim is not None and govde.birim != malzeme.birim:
         _birim_dogrula(govde.birim)
+        await service.birim_degisebilir_mi(db, malzeme)
         malzeme.birim = govde.birim
     for alan in (
         "ad",
@@ -201,7 +202,9 @@ async def malzeme_guncelle(
         "lot_takipli",
     ):
         deger = getattr(govde, alan)
-        if deger is not None:
+        # Açıkça gönderilen null yalnız boş bırakılabilen alanı temizler.
+        temizle = alan in govde.model_fields_set and alan in ("max_stok", "tedarikci_firma_id")
+        if deger is not None or temizle:
             setattr(malzeme, alan, deger)
     await db.flush()
     await denetim_yaz(
@@ -248,7 +251,7 @@ async def stok_hareketi_olustur(
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("stok:yaz"))],
     db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
-    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key", max_length=64)] = None,
 ) -> dict[str, Any]:
     if govde.tur not in STOK_HAREKET_TURLERI:
         raise DogrulamaHatasi(
@@ -280,14 +283,20 @@ async def stok_hareketi_olustur(
             "Hızlı mal kabul giriş hareketidir ve irsaliye numarası ister",
             detaylar=[{"alan": "kaynak", "mesaj": "İrsaliye no zorunlu (sonra siparişe eşlenir)"}],
         )
-    if idempotency_key is not None:
-        mevcut = await repository.hareket_idempotent_getir(db, idempotency_key)
-        if mevcut is not None:
-            return basari(_hareket_cevap(mevcut), mesaj="Hareket zaten işlenmiş")
-
     malzeme = await repository.malzeme_getir_kilitli(db, govde.malzeme_id)
     if malzeme is None:
         raise KaynakBulunamadi("Malzeme bulunamadı")
+    # Kilitten SONRA bakılır: aynı anahtarla eşzamanlı ikinci istek ilkini bekler ve onun
+    # kaydını döner (önce bakılırsa ikisi de "yok" görür, ikincisi 409 alırdı).
+    if idempotency_key is not None:
+        mevcut = await repository.hareket_idempotent_getir(db, idempotency_key)
+        if mevcut is not None:
+            if mevcut.malzeme_id != govde.malzeme_id or mevcut.tur != govde.tur:
+                raise CakismaHatasi(
+                    "Bu Idempotency-Key başka bir stok hareketinde kullanılmış",
+                    hata_kodu="IDEMPOTENCY",
+                )
+            return basari(_hareket_cevap(mevcut), mesaj="Hareket zaten işlenmiş")
 
     hareket, kritige_dustu = await service.stok_hareketi_uygula(
         db,
@@ -343,8 +352,8 @@ async def stok_hareketi_listele(
     adet: int = 20,
     malzeme_id: int | None = None,
     tur: str | None = None,
-    baslangic: datetime | None = None,
-    bitis: datetime | None = None,
+    baslangic: Zaman | None = None,
+    bitis: Zaman | None = None,
     siralama: str | None = None,
     yon: str | None = None,
 ) -> dict[str, Any]:
@@ -430,15 +439,22 @@ async def _talep_detay_cevap(db: AsyncSession, t: SatinalmaTalebi) -> dict[str, 
 
 async def _kalemleri_dogrula(db: AsyncSession, kalemler: list[SatinalmaKalemDTO]) -> None:
     for k in kalemler:
-        if k.birim not in BIRIMLER:
+        malzeme = await repository.malzeme_getir(db, k.malzeme_id)
+        if malzeme is None:
+            raise KaynakBulunamadi(f"Malzeme bulunamadı: {k.malzeme_id}")
+        # Sipariş ve teslim miktarı malzemenin temel biriminde işler, dönüşüm yok (ADR-0024 §6):
+        # "5 ton" yazılan talep 5 kg olarak stoğa girerdi.
+        if k.birim != malzeme.birim:
             raise DogrulamaHatasi(
-                "Geçersiz birim",
+                "Birim uyuşmuyor",
+                hata_kodu="BIRIM_UYUSMAZLIGI",
                 detaylar=[
-                    {"alan": "kalemler.birim", "mesaj": f"Geçerli: {', '.join(sorted(BIRIMLER))}"}
+                    {
+                        "alan": "kalemler.birim",
+                        "mesaj": f"{malzeme.kod} birimi {malzeme.birim}, gelen {k.birim}",
+                    }
                 ],
             )
-        if await repository.malzeme_getir(db, k.malzeme_id) is None:
-            raise KaynakBulunamadi(f"Malzeme bulunamadı: {k.malzeme_id}")
 
 
 @router.post(
@@ -536,9 +552,11 @@ async def talep_guncelle(
     db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     _tenant: Annotated[object, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
-    talep = await repository.talep_getir_kalemli(db, talep_id)
-    if talep is None:
+    # Kilitli okunur: aynı anda onaya gönderilen talebin kalemleri onaydan sonra değişemez.
+    if await repository.talep_getir_kilitli(db, talep_id) is None:
         raise KaynakBulunamadi("Satınalma talebi bulunamadı")
+    talep = await repository.talep_getir_kalemli(db, talep_id)
+    assert talep is not None
     if talep.durum != "taslak":
         raise CakismaHatasi("Yalnız taslak talep düzenlenebilir")
     if govde.baslik is not None:
@@ -681,7 +699,11 @@ async def stok_ozet(
         await db.scalar(
             select(func.count())
             .select_from(Malzeme)
-            .where(Malzeme.kritik_stok > 0, Malzeme.mevcut_miktar <= Malzeme.kritik_stok)
+            .where(
+                Malzeme.aktif.is_(True),
+                Malzeme.kritik_stok > 0,
+                Malzeme.mevcut_miktar <= Malzeme.kritik_stok,
+            )
         )
         or 0
     )
@@ -689,7 +711,11 @@ async def stok_ozet(
         await db.scalar(
             select(func.count())
             .select_from(Malzeme)
-            .where(Malzeme.min_stok > 0, Malzeme.mevcut_miktar <= Malzeme.min_stok)
+            .where(
+                Malzeme.aktif.is_(True),
+                Malzeme.min_stok > 0,
+                Malzeme.mevcut_miktar <= Malzeme.min_stok,
+            )
         )
         or 0
     )

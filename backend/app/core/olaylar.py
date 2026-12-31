@@ -17,7 +17,7 @@ import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import DateTime, Integer, String
+from sqlalchemy import Boolean, DateTime, Index, Integer, String, text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -36,6 +36,13 @@ class GidenOlay(KimlikMixin, ZamanDamgaliMixin, TenantBase):
     """Tenant şemasındaki giden domain olayı (webhook teslimatı için outbox satırı)."""
 
     __tablename__ = "giden_olaylar"
+    __table_args__ = (
+        Index(
+            "ix_giden_olaylar_bildirim_bekleyen",
+            "id",
+            postgresql_where=text("NOT bildirim_islendi"),
+        ),
+    )
 
     dis_anahtar: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), default=uuid.uuid4, unique=True, index=True, nullable=False
@@ -44,6 +51,10 @@ class GidenOlay(KimlikMixin, ZamanDamgaliMixin, TenantBase):
     govde: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
     durum: Mapped[str] = mapped_column(String(20), default="beklemede", index=True, nullable=False)
     deneme_sayisi: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    # Bildirim üreticisinin kendi işareti (webhook ``durum``undan bağımsız ikinci tüketici).
+    bildirim_islendi: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=text("false"), nullable=False
+    )
     gonderim_tarihi: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 

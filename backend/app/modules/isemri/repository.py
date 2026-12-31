@@ -13,7 +13,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.core.sorgu import siralama_uygula
+from app.core.sorgu import icerir, siralama_uygula
 from app.kimlik.models import Kullanici
 from app.modules.isemri.models import IsEmri, IsEmriYorum
 
@@ -80,8 +80,7 @@ async def listele(
     if atanan_kullanici_id is not None:
         filtreler.append(IsEmri.atanan_kullanici_id == atanan_kullanici_id)
     if arama:
-        kalip = f"%{arama}%"
-        filtreler.append(or_(IsEmri.kod.ilike(kalip), IsEmri.baslik.ilike(kalip)))
+        filtreler.append(or_(icerir(IsEmri.kod, arama), icerir(IsEmri.baslik, arama)))
 
     kosul = select(IsEmri)
     sayim = select(func.count()).select_from(IsEmri)

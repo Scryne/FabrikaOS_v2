@@ -22,8 +22,9 @@ from sqlalchemy.orm import selectinload
 from app.core.exceptions import DogrulamaHatasi
 from app.kimlik.models import Kullanici
 from app.modules.isemri.models import IsEmri
-from app.modules.stok.models import Malzeme, StokHareketi
-from app.modules.stok.service import stok_hareketi_uygula
+from app.modules.stok.depo_service import varsayilan_lokasyon_id
+from app.modules.stok.models import Malzeme, StokBakiyesi, StokHareketi
+from app.modules.stok.service import miktar_yuvarla, stok_hareketi_uygula
 from app.modules.urun.models import Recete
 
 
@@ -49,15 +50,10 @@ async def bom_patlat(db: AsyncSession, is_emri: IsEmri, *, kullanici: Kullanici)
         return 0
 
     uretilen = 0
-    for kalem in recete.kalemler:
+    # Malzemeler artan id sırasıyla kilitlenir (sipariş/transfer ile aynı sıra): iki iş emri aynı
+    # malzemeleri farklı reçete sırasıyla kilitleyince birbirini bekleyip kilitleniyordu.
+    for kalem in sorted(recete.kalemler, key=lambda k: k.malzeme_id):
         anahtar = f"bom-{is_emri.id}-{kalem.malzeme_id}"
-        mevcut = (
-            await db.execute(
-                select(StokHareketi.id).where(StokHareketi.idempotency_anahtari == anahtar)
-            )
-        ).scalar_one_or_none()
-        if mevcut is not None:
-            continue  # bu kalem zaten tüketilmiş (idempotent)
         malzeme = (
             await db.execute(
                 select(Malzeme).where(Malzeme.id == kalem.malzeme_id).with_for_update()
@@ -68,16 +64,59 @@ async def bom_patlat(db: AsyncSession, is_emri: IsEmri, *, kullanici: Kullanici)
                 "Reçete malzemesi bulunamadı",
                 detaylar=[{"alan": "malzeme_id", "mesaj": f"#{kalem.malzeme_id}"}],
             )
-        tuketim = Decimal(kalem.miktar) * Decimal(is_emri.miktar)
-        await stok_hareketi_uygula(
-            db,
-            malzeme,
-            tur="cikis",
-            miktar=tuketim,
-            aciklama=f"BOM tüketimi — {is_emri.kod}",
-            kaynak=f"bom:{is_emri.id}",
-            kullanici=kullanici,
-            idempotency_anahtari=anahtar,
-        )
+        mevcut = (
+            await db.execute(
+                select(StokHareketi.id).where(StokHareketi.idempotency_anahtari == anahtar)
+            )
+        ).scalar_one_or_none()
+        if mevcut is not None:
+            continue  # bu kalem zaten tüketilmiş (idempotent)
+        tuketim = miktar_yuvarla(Decimal(kalem.miktar) * Decimal(is_emri.miktar))
+        for sira, (lokasyon_id, lot_no, miktar) in enumerate(
+            await _tuketim_dagit(db, malzeme, tuketim)
+        ):
+            await stok_hareketi_uygula(
+                db,
+                malzeme,
+                tur="cikis",
+                miktar=miktar,
+                aciklama=f"BOM tüketimi — {is_emri.kod}",
+                kaynak=f"bom:{is_emri.id}",
+                kullanici=kullanici,
+                idempotency_anahtari=anahtar if sira == 0 else f"{anahtar}-{sira}",
+                lokasyon_id=lokasyon_id,
+                lot_no=lot_no,
+            )
         uretilen += 1
     return uretilen
+
+
+async def _tuketim_dagit(
+    db: AsyncSession, malzeme: Malzeme, tuketim: Decimal
+) -> list[tuple[int | None, str, Decimal]]:
+    """Tüketimi stoğun gerçekten durduğu lokasyon ve lotlara böler: ``(lokasyon, lot, miktar)``.
+
+    Önce varsayılan lokasyon (ANA/GENEL), sonra en eski açılan bakiye (ilk giren ilk çıkar).
+    Yalnız ANA/GENEL'in lotsuz bakiyesinden düşülünce, başka rafa teslim alınan ya da lot takipli
+    malzeme kullanan iş emri stok yeterliyken bile kapanamıyordu. Toplam yetmiyorsa bölünmez;
+    "yetersiz stok" yanıtını ``stok_hareketi_uygula`` verir.
+    """
+    varsayilan = await varsayilan_lokasyon_id(db)
+    if malzeme.mevcut_miktar < tuketim:
+        return [(varsayilan, "", tuketim)]
+    bakiyeler = (
+        await db.execute(
+            select(StokBakiyesi.lokasyon_id, StokBakiyesi.lot_no, StokBakiyesi.miktar)
+            .where(StokBakiyesi.malzeme_id == malzeme.id, StokBakiyesi.miktar > 0)
+            .order_by((StokBakiyesi.lokasyon_id != varsayilan), StokBakiyesi.id)
+        )
+    ).all()
+    kalan = tuketim
+    dagilim: list[tuple[int | None, str, Decimal]] = []
+    for lokasyon_id, lot_no, eldeki in bakiyeler:
+        if kalan <= 0:
+            break
+        pay = min(kalan, eldeki)
+        dagilim.append((lokasyon_id, lot_no, pay))
+        kalan -= pay
+    return dagilim if kalan <= 0 else [(varsayilan, "", tuketim)]

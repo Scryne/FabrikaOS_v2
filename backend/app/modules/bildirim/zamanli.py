@@ -14,20 +14,59 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Awaitable, Callable
+from datetime import UTC, datetime, timedelta
 
+from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.control_plane.models import TenantIhrac
 from app.core.db.tenancy import search_path_ayarla
+from app.core.gercekzaman import yayin_ertele
 from app.core.hata_izleme import hata_bildir
+from app.modules.ai.models import ModelKaydi
 from app.modules.isemri.service import sla_tara
 from app.modules.kalite.spc_service import kalibrasyon_tara
+from app.modules.rapor.models import Rapor
 from app.modules.sozlesme.service import yaklasan_tara
+from app.modules.uyum.models import KvkkIhraci
 
 logger = logging.getLogger("app.bildirim.zamanli")
 
 Tarama = Callable[[AsyncSession, str], Awaitable[int]]
 
+YARIM_KALMA_SURESI = timedelta(hours=1)
+YARIM_KALDI = "İşlem yarıda kaldı (sunucu yeniden başlamış olabilir); yeniden başlatın."
+
+
+async def yarim_kalanlari_kapat(db: AsyncSession, slug: str) -> int:
+    """Süreç yeniden başlayınca sahipsiz kalan arka plan işlerini ``basarisiz`` yapar.
+
+    Rapor, KVKK/kiracı ihracı ve model eğitimi istek sürecinin içinde koşar; süreç kapanırsa
+    kayıt sonsuza dek "hazırlanıyor" görünür ve kullanıcı yeniden denemesi gerektiğini bilmez.
+    """
+    esik = datetime.now(UTC) - YARIM_KALMA_SURESI
+    toplam = 0
+    for model, kosullar in (
+        (Rapor, [Rapor.durum.in_(("kuyrukta", "hazirlaniyor"))]),
+        (KvkkIhraci, [KvkkIhraci.durum.in_(("kuyrukta", "hazirlaniyor"))]),
+        (ModelKaydi, [ModelKaydi.durum == "egitiliyor"]),
+        (
+            TenantIhrac,
+            [TenantIhrac.durum.in_(("kuyrukta", "hazirlaniyor")), TenantIhrac.slug == slug],
+        ),
+    ):
+        sonuc = await db.execute(
+            update(model)
+            .where(*kosullar, model.guncelleme_tarihi < esik)
+            .values(durum="basarisiz", hata=YARIM_KALDI)
+            .returning(model.id)
+        )
+        toplam += len(sonuc.all())
+    return toplam
+
+
 TARAMALAR: dict[str, Tarama] = {
+    "yarim.kalan": yarim_kalanlari_kapat,
     "sozlesme.yaklasiyor": lambda db, slug: yaklasan_tara(db, tenant_slug=slug),
     "sla.asildi": lambda db, slug: sla_tara(db, tenant_slug=slug),
     "kalibrasyon.yaklasiyor": lambda db, slug: kalibrasyon_tara(db, tenant_slug=slug),
@@ -41,7 +80,7 @@ async def tenant_zamanli_taramalar(
     sonuc: dict[str, int | None] = {}
     for ad, tarama in TARAMALAR.items():
         try:
-            async with sm() as session, session.begin():
+            async with yayin_ertele(), sm() as session, session.begin():
                 await search_path_ayarla(session, slug)
                 sonuc[ad] = await tarama(session, slug)
         except Exception as exc:  # noqa: BLE001 — bir tarama diğerlerini düşürmez

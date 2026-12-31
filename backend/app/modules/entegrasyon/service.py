@@ -6,8 +6,10 @@ import hashlib
 import secrets
 from urllib.parse import urlsplit
 
+from app.core.config import get_settings
 from app.core.exceptions import DogrulamaHatasi
 from app.modules.entegrasyon.birimler import ENTEGRASYON_IZIN_KAPSAMLARI, OLAY_TURU_KATALOGU
+from app.modules.entegrasyon.hedef import adres_serbest_mi
 
 ONEK_UZUNLUGU = 12  # görüntü kimliği: anahtarın ilk 12 karakteri (ör. "fos_AbCd1234")
 
@@ -75,10 +77,21 @@ def url_dogrula(url: str) -> None:
         parca = None
         host = None
     if parca is not None and host:
-        if parca.scheme == "https":
-            return
-        if parca.scheme == "http" and host in ("localhost", "127.0.0.1"):
-            return
+        yerel = host in ("localhost", "127.0.0.1")
+        if parca.scheme == "https" or (
+            parca.scheme == "http" and yerel and not get_settings().is_prod
+        ):
+            # IP olarak yazılmış hedef kayıtta reddedilir; ad çözümü relay'de denetlenir.
+            try:
+                serbest = adres_serbest_mi(host)
+            except ValueError:
+                serbest = True
+            if serbest:
+                return
+            raise DogrulamaHatasi(
+                "Webhook hedefi iç ağ adresi olamaz",
+                detaylar=[{"alan": "url", "mesaj": "Genel ağda erişilebilir bir adres verin"}],
+            )
     raise DogrulamaHatasi(
         "Webhook URL'i https olmalı",
         detaylar=[

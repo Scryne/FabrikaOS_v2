@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.alanlar import Sayi
 from app.core.audit import denetim_yaz
 from app.core.db.session import get_session
 from app.core.deps import izin_gerekli, modul_gerekli, tenant_cozumle
@@ -71,7 +72,7 @@ class EgitimDTO(BaseModel):
     konu: str
     baslik: str
     tarih: date
-    sure_saat: float
+    sure_saat: Sayi
     egitmen: str
     gecerlilik_ay: int
     gecerlilik_sonu: date | None

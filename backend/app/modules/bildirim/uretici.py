@@ -1,10 +1,12 @@
 """Bildirim üretici — outbox → kişi-hedefli bildirim fan-out'u (S-VB / ADR-0021).
 
 Webhook relay'den **bağımsız** ikinci outbox tüketicisidir: relay ``giden_olaylar.durum``
-alanını koordinasyon için kullanır; üretici kendi ``bildirim_imleci`` yüksek-su-işaretiyle
-``id`` sırasında okur. İki tüketici tek outbox'ı çakışmasız paylaşır (decoupled).
+alanını koordinasyon için kullanır; üretici olayın ``bildirim_islendi`` işaretini. İki tüketici
+tek outbox'ı çakışmasız paylaşır (decoupled). İşaret olay başınadır: "son işlenen id" imleciyle
+okunurken, kimliği küçük ama commit'i geç kalan olay imlecin arkasında kalıp hiç bildirilmiyordu
+(``bildirim_imleci`` yalnız gösterge olarak ilerler).
 
-İdempotency iki katmanlıdır: imleç tarama penceresini daraltır; ``UNIQUE(kullanici_id,
+İdempotency iki katmanlıdır: işaret tarama penceresini daraltır; ``UNIQUE(kullanici_id,
 giden_olay_id)`` kısıtı (ON CONFLICT DO NOTHING) tekrar taramada çift bildirimi yapısal
 olarak önler. Kanal gönderimi (e-posta) best-effort'tur — uygulama-içi satır otoritedir.
 """
@@ -18,11 +20,10 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.db.tenancy import search_path_ayarla
-from app.core.gercekzaman import yayinla
+from app.core.gercekzaman import yayin_ertele, yayinla
 from app.core.olaylar import GidenOlay
 from app.kimlik.models import Izin, Kullanici, kullanici_rol, rol_izin
 from app.modules.bildirim.hedefleme import (
-    BILDIRIM_OLAYLARI,
     bildirim_hedef_kurali,
     bildirim_metni,
     bildirim_verisi,
@@ -100,24 +101,24 @@ async def _tercihler(
 
 
 async def bildirim_uret(
-    db: AsyncSession, *, tenant_slug: str, eposta_kanali: EPostaKanali | None = None
+    db: AsyncSession, *, tenant_slug: str, epostalar: list[tuple[str, str, str]] | None = None
 ) -> int:
     """Bir tenant şemasında bir üretim turu koşar; üretilen bildirim sayısını döner.
 
     Çağıran ``search_path``'i ayarlamış olmalıdır (tenant-rbac-conventions). Commit
-    çağırana aittir; fonksiyon yalnız flush eder.
+    çağırana aittir; fonksiyon yalnız flush eder. Gönderilecek e-postalar ``epostalar``'a
+    ``(alıcı, başlık, gövde)`` olarak eklenir; çağıran onları commit'ten **sonra** gönderir.
     """
     imlec = await _imlec_getir(db)
     olaylar = (
         (
             await db.execute(
                 select(GidenOlay)
-                .where(
-                    GidenOlay.id > imlec.son_islenen_olay_id,
-                    GidenOlay.olay_turu.in_(BILDIRIM_OLAYLARI),
-                )
+                .where(GidenOlay.bildirim_islendi.is_(False))
                 .order_by(GidenOlay.id)
                 .limit(PARTI_BOYU)
+                # İki üretici aynı anda koşarsa ikincisi bu satırları atlar.
+                .with_for_update(skip_locked=True)
             )
         )
         .scalars()
@@ -136,8 +137,10 @@ async def bildirim_uret(
             tercihler = await _tercihler(db, hedefler, olay.olay_turu)
             for kullanici_id in hedefler:
                 tercih = tercihler.get(kullanici_id)
+                if tercih is not None and tercih.eposta:
+                    eposta_gorevleri.append((kullanici_id, baslik, govde_metin))
                 if tercih is not None and not tercih.uygulama_ici:
-                    continue  # kullanıcı bu olay türünü kapatmış
+                    continue  # kullanıcı bu olay türünün uygulama içi bildirimini kapatmış
                 sonuc = await db.execute(
                     pg_insert(Bildirim)
                     .values(
@@ -166,20 +169,21 @@ async def bildirim_uret(
                         "onem": onem,
                     },
                 )
-                if tercih is not None and tercih.eposta:
-                    eposta_gorevleri.append((kullanici_id, baslik, govde_metin))
-        imlec.son_islenen_olay_id = olay.id
+        olay.bildirim_islendi = True
+        imlec.son_islenen_olay_id = max(imlec.son_islenen_olay_id, olay.id)
     await db.flush()
 
-    # Kanal gönderimi (best-effort): DB durumu kesinleşti, hata bildirimi düşürmez.
-    if eposta_gorevleri and eposta_kanali is not None:
-        idler = [k for k, _, _ in eposta_gorevleri]
-        sorgu = select(Kullanici.id, Kullanici.eposta).where(Kullanici.id.in_(idler))
-        epostalar = dict((await db.execute(sorgu)).tuples().all())
-        for kullanici_id, baslik, govde_metin in eposta_gorevleri:
-            alici = epostalar.get(kullanici_id)
-            if alici:
-                await eposta_kanali.gonder(alici_eposta=alici, baslik=baslik, govde=govde_metin)
+    if eposta_gorevleri and epostalar is not None:
+        idler = {k for k, _, _ in eposta_gorevleri}
+        sorgu = select(Kullanici.id, Kullanici.eposta).where(
+            Kullanici.id.in_(idler), Kullanici.aktif
+        )
+        adresler = dict((await db.execute(sorgu)).tuples().all())
+        epostalar.extend(
+            (adresler[kullanici_id], baslik, govde_metin)
+            for kullanici_id, baslik, govde_metin in eposta_gorevleri
+            if kullanici_id in adresler
+        )
     return uretilen
 
 
@@ -189,10 +193,18 @@ async def tenant_uretici_turu(
     *,
     eposta_kanali: EPostaKanali | None = None,
 ) -> int:
-    """Tek tenant için bir üretim turu (kendi transaction'ında); üretilen sayıyı döner."""
-    async with sm() as session, session.begin():
+    """Tek tenant için bir üretim turu (kendi transaction'ında); üretilen sayıyı döner.
+
+    E-posta ve canlı sinyal commit'ten sonra çıkar: önce gönderilirse geri alınan tur bir
+    sonrakinde aynı iletiyi yeniden yollar, SMTP yavaşken satır kilitleri de açık kalırdı.
+    """
+    epostalar: list[tuple[str, str, str]] = []
+    async with yayin_ertele(), sm() as session, session.begin():
         await search_path_ayarla(session, slug)
-        uretilen = await bildirim_uret(session, tenant_slug=slug, eposta_kanali=eposta_kanali)
+        uretilen = await bildirim_uret(session, tenant_slug=slug, epostalar=epostalar)
+    if eposta_kanali is not None:
+        for alici, baslik, govde in epostalar:  # best-effort: hata bildirimi düşürmez
+            await eposta_kanali.gonder(alici_eposta=alici, baslik=baslik, govde=govde)
     if uretilen:
         logger.info("bildirim turu: tenant=%s uretilen=%d", slug, uretilen)
     return uretilen

@@ -7,7 +7,6 @@ düşer; transfer ve sayım gerçek zamanlı ``stok.hareket`` yayını yapar.
 
 from __future__ import annotations
 
-from decimal import Decimal
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Header, Query, Response
@@ -16,6 +15,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.control_plane.models import Tenant
+from app.core.alanlar import Miktar
 from app.core.audit import denetim_yaz
 from app.core.db.session import get_session
 from app.core.deps import izin_gerekli, modul_gerekli, tenant_cozumle
@@ -61,7 +61,7 @@ class TransferDTO(BaseModel):
     malzeme_id: int
     kaynak_lokasyon_id: int
     hedef_lokasyon_id: int
-    miktar: Decimal = Field(gt=0)
+    miktar: Miktar = Field(gt=0)
     lot_no: str = Field(default="", max_length=60)
     aciklama: str = Field(default="", max_length=500)
 
@@ -73,7 +73,7 @@ class SayimOlusturDTO(BaseModel):
 
 class SayimSatirDTO(BaseModel):
     malzeme_id: int
-    sayilan_miktar: Decimal = Field(ge=0)
+    sayilan_miktar: Miktar = Field(ge=0)
     lot_no: str = Field(default="", max_length=60)
 
 
@@ -289,11 +289,19 @@ async def transfer(
     kullanici: Yaz,
     db: Oturum,
     tenant: TenantDep,
-    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key", max_length=64)] = None,
 ) -> dict[str, Any]:
+    malzeme = await repository.malzeme_getir_kilitli(db, govde.malzeme_id)
+    if malzeme is None:
+        raise KaynakBulunamadi("Malzeme bulunamadı")
     if idempotency_key is not None:
         mevcut = await repository.hareket_idempotent_getir(db, idempotency_key)
         if mevcut is not None:
+            if mevcut.transfer_grubu is None or mevcut.malzeme_id != govde.malzeme_id:
+                raise CakismaHatasi(
+                    "Bu Idempotency-Key başka bir stok hareketinde kullanılmış",
+                    hata_kodu="IDEMPOTENCY",
+                )
             ikiz = (
                 await db.execute(
                     select(StokHareketi).where(
@@ -306,9 +314,6 @@ async def transfer(
                 {"cikis": _hareket(mevcut), "giris": _hareket(ikiz) if ikiz else None},
                 mesaj="Transfer zaten işlenmiş",
             )
-    malzeme = await repository.malzeme_getir_kilitli(db, govde.malzeme_id)
-    if malzeme is None:
-        raise KaynakBulunamadi("Malzeme bulunamadı")
     cikis, giris = await depo_service.transfer_uygula(
         db,
         malzeme,
@@ -383,13 +388,18 @@ async def sayim_detay(sayim_id: int, _k: Oku, db: Oturum) -> dict[str, Any]:
 
 
 @router.put("/sayimlar/{sayim_id}/satirlar", summary="Sayım satırı yaz (malzeme başına)")
-async def sayim_satir(sayim_id: int, govde: SayimSatirDTO, _k: Yaz, db: Oturum) -> dict[str, Any]:
+async def sayim_satir(sayim_id: int, govde: SayimSatirDTO, k: Yaz, db: Oturum) -> dict[str, Any]:
     oturum = await _sayim_kilitli(db, sayim_id)
     malzeme = await db.get(Malzeme, govde.malzeme_id)
     if malzeme is None:
         raise KaynakBulunamadi("Malzeme bulunamadı")
     await depo_service.sayim_satiri_yaz(
-        db, oturum, malzeme, lot_no=govde.lot_no, sayilan_miktar=govde.sayilan_miktar
+        db,
+        oturum,
+        malzeme,
+        lot_no=govde.lot_no,
+        sayilan_miktar=govde.sayilan_miktar,
+        sayan=k,
     )
     return basari(await _sayim_detay(db, oturum), mesaj="Satır kaydedildi")
 

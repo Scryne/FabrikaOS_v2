@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Query
@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.alanlar import Sayi, Zaman
 from app.core.audit import denetim_yaz
 from app.core.db.session import get_session
 from app.core.deps import izin_gerekli, modul_gerekli, tenant_cozumle
@@ -26,8 +27,8 @@ Oturum = Annotated[AsyncSession, Depends(get_session, scope="function")]
 
 
 class ZamanAraligiDTO(BaseModel):
-    baslangic: datetime
-    bitis: datetime
+    baslangic: Zaman
+    bitis: Zaman
 
 
 class CizelgeIsiDTO(BaseModel):
@@ -36,14 +37,14 @@ class CizelgeIsiDTO(BaseModel):
     baslik: str
     durum: str
     oncelik: str
-    hedef_tarih: datetime | None
-    sure_dk: float
+    hedef_tarih: Zaman | None
+    sure_dk: Sayi
     sure_kaynagi: str
     elle_sira: int | None
-    baslangic: datetime | None
-    bitis: datetime | None
+    baslangic: Zaman | None
+    bitis: Zaman | None
     parcalar: list[ZamanAraligiDTO]
-    gecikme_dk: float
+    gecikme_dk: Sayi
     sigmadi: bool
     kapasite_asimi: bool
     sira_kaynakli_gecikme: bool
@@ -51,8 +52,8 @@ class CizelgeIsiDTO(BaseModel):
 
 class GunlukYukDTO(BaseModel):
     gun: date
-    plan_dk: float
-    kapasite_dk: float
+    plan_dk: Sayi
+    kapasite_dk: Sayi
 
 
 class MakineCizelgesiDTO(BaseModel):
@@ -71,8 +72,8 @@ class CizelgeOzetDTO(BaseModel):
 
 
 class CizelgeDTO(BaseModel):
-    baslangic: datetime
-    bitis: datetime
+    baslangic: Zaman
+    bitis: Zaman
     varsayilan_vardiya: bool
     pencereler: list[ZamanAraligiDTO]
     makineler: list[MakineCizelgesiDTO]
@@ -82,7 +83,7 @@ class CizelgeDTO(BaseModel):
 class PlanGirdisiDTO(BaseModel):
     """İkisi de boşsa plan girdisi silinir (süre tahmine, sıra EDD'ye döner)."""
 
-    sure_dk: float | None = Field(default=None, gt=0, le=60 * 24 * 60)
+    sure_dk: Sayi | None = Field(default=None, gt=0, le=60 * 24 * 60)
     elle_sira: int | None = Field(default=None, ge=1, le=10_000)
 
 

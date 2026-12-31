@@ -8,7 +8,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.sorgu import siralama_uygula
+from app.core.sorgu import icerir, siralama_uygula
 from app.modules.isg.models import IsKazasi, RiskDegerlendirme
 
 _KAZA_SIRALAMA = {
@@ -60,7 +60,7 @@ async def kaza_listele(
     if personel_id is not None:
         filtreler.append(IsKazasi.personel_id == personel_id)
     if arama:
-        filtreler.append(IsKazasi.kod.ilike(f"%{arama}%"))
+        filtreler.append(icerir(IsKazasi.kod, arama))
 
     kosul = select(IsKazasi)
     sayim = select(func.count()).select_from(IsKazasi)
@@ -107,7 +107,7 @@ async def risk_listele(
     if risk_seviyesi is not None:
         filtreler.append(RiskDegerlendirme.risk_seviyesi == risk_seviyesi)
     if arama:
-        filtreler.append(RiskDegerlendirme.kod.ilike(f"%{arama}%"))
+        filtreler.append(icerir(RiskDegerlendirme.kod, arama))
 
     kosul = select(RiskDegerlendirme)
     sayim = select(func.count()).select_from(RiskDegerlendirme)

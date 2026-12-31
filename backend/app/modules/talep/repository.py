@@ -8,7 +8,7 @@ from typing import Any
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.sorgu import siralama_uygula
+from app.core.sorgu import icerir, siralama_uygula
 from app.modules.talep.models import Talep
 
 _SIRALAMA = {
@@ -62,8 +62,7 @@ async def listele(
     if atanan_kullanici_id is not None:
         filtreler.append(Talep.atanan_kullanici_id == atanan_kullanici_id)
     if arama:
-        kalip = f"%{arama}%"
-        filtreler.append(or_(Talep.kod.ilike(kalip), Talep.baslik.ilike(kalip)))
+        filtreler.append(or_(icerir(Talep.kod, arama), icerir(Talep.baslik, arama)))
 
     kosul = select(Talep)
     sayim = select(func.count()).select_from(Talep)

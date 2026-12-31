@@ -7,9 +7,10 @@ ve CAPA aksiyon DTO'ları sonraki task'ta eklenir.
 from __future__ import annotations
 
 from datetime import datetime
-from decimal import Decimal
 
 from pydantic import BaseModel, Field
+
+from app.core.alanlar import Miktar, Zaman
 
 
 class KaliteKontrolOlusturDTO(BaseModel):
@@ -19,13 +20,13 @@ class KaliteKontrolOlusturDTO(BaseModel):
     malzeme_id: int | None = None
     kontrol_turu: str = Field(default="uretim", max_length=20)
     sonuc: str = Field(min_length=1, max_length=20)
-    olculen_deger: Decimal | None = None
-    alt_limit: Decimal | None = None
-    ust_limit: Decimal | None = None
+    olculen_deger: Miktar | None = None
+    alt_limit: Miktar | None = None
+    ust_limit: Miktar | None = None
     numune_adedi: int = Field(default=0, ge=0)
     uygunsuz_adet: int = Field(default=0, ge=0)
     aciklama: str = Field(default="", max_length=1000)
-    zaman: datetime | None = None
+    zaman: Zaman | None = None
 
 
 class KaliteKontrolCevapDTO(BaseModel):
@@ -75,14 +76,14 @@ class AksiyonOlusturDTO(BaseModel):
     tur: str = Field(min_length=1, max_length=20)
     aciklama: str = Field(min_length=1, max_length=1000)
     sorumlu_kullanici_id: int | None = None
-    termin_tarihi: datetime | None = None
+    termin_tarihi: Zaman | None = None
 
 
 class AksiyonGuncelleDTO(BaseModel):
     durum: str | None = Field(default=None, max_length=20)
     aciklama: str | None = Field(default=None, min_length=1, max_length=1000)
     sorumlu_kullanici_id: int | None = None
-    termin_tarihi: datetime | None = None
+    termin_tarihi: Zaman | None = None
 
 
 class AksiyonCevapDTO(BaseModel):

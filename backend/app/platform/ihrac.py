@@ -29,7 +29,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.control_plane.models import TenantIhrac
 from app.core.db.session import get_sessionmaker
 from app.core.db.tenancy import sema_adi
-from app.modules.dys.depolama import nesne_depo_al
+from app.core.security.sirlar import sirsiz
+from app.modules.dys.depolama import arka_plan_hatasi, nesne_depo_al, nesne_oku
 
 logger = logging.getLogger("app.platform.ihrac")
 
@@ -74,7 +75,7 @@ def _zip_uret(dosyalar: dict[str, bytes]) -> bytes:
 
 async def _satirlar(db: AsyncSession, sql: str, /, **params: Any) -> list[dict[str, Any]]:
     sonuc = await db.execute(text(sql), params)
-    return [dict(m) for m in sonuc.mappings().all()]
+    return [sirsiz(dict(m)) for m in sonuc.mappings().all()]
 
 
 async def uretim_planla(ihrac_id: int) -> None:
@@ -182,7 +183,7 @@ async def _basarisiz_isaretle(ihrac_id: int, hata: Exception) -> None:
             if kayit is None:
                 return
             kayit.durum = "basarisiz"
-            kayit.hata = str(hata)[:1000]
+            kayit.hata = arka_plan_hatasi(hata)
             await db.commit()
     except Exception:  # noqa: BLE001 — işaretleme de düşerse yalnız logla
         logger.exception("başarısız ihraç kaydı işaretlenemedi (kayit=%s)", ihrac_id)
@@ -192,5 +193,4 @@ async def ihrac_icerik_indir(kayit: TenantIhrac) -> bytes:
     """Hazır ihracın ZIP baytlarını nesne deposundan okur."""
     if kayit.nesne_anahtari is None:
         raise RuntimeError("İhraç kaydının nesne anahtarı yok")
-    depo = nesne_depo_al()
-    return await asyncio.to_thread(depo.indir, kayit.nesne_anahtari)
+    return await nesne_oku(kayit.nesne_anahtari, "İhraç")

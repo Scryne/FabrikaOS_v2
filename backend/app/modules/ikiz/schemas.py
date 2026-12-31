@@ -6,6 +6,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field
 
+from app.core.alanlar import Sayi
 from app.modules.ikiz.models import KOORDINAT_MAX, KOORDINAT_MIN
 
 
@@ -13,8 +14,8 @@ class IkizDugumGirisDTO(BaseModel):
     """Yerleşimde bir makine düğümü (yüzde koordinat)."""
 
     makine_id: int
-    x: float = Field(ge=KOORDINAT_MIN, le=KOORDINAT_MAX)
-    y: float = Field(ge=KOORDINAT_MIN, le=KOORDINAT_MAX)
+    x: Sayi = Field(ge=KOORDINAT_MIN, le=KOORDINAT_MAX)
+    y: Sayi = Field(ge=KOORDINAT_MIN, le=KOORDINAT_MAX)
     bolge: str = Field(default="", max_length=100)
 
 
@@ -70,8 +71,8 @@ class YerlesmemisMakineDTO(BaseModel):
     makine_kod: str
     makine_ad: str
     durum: str
-    enlem: float | None = None
-    boylam: float | None = None
+    enlem: Sayi | None = None
+    boylam: Sayi | None = None
 
 
 class IkizDurumCevapDTO(BaseModel):

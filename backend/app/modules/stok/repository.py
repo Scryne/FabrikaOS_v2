@@ -14,7 +14,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.core.sorgu import siralama_uygula
+from app.core.sorgu import icerir, siralama_uygula
 from app.modules.stok.models import Malzeme, SatinalmaTalebi, StokHareketi
 
 _MALZEME_SIRALAMA = {
@@ -44,7 +44,13 @@ async def malzeme_getir(db: AsyncSession, malzeme_id: int) -> Malzeme | None:
 async def malzeme_getir_kilitli(db: AsyncSession, malzeme_id: int) -> Malzeme | None:
     """Malzemeyi satır kilidiyle (``FOR UPDATE``) getirir — eşzamanlı stok hareketlerini
     seri hâle getirir, böylece bakiye çift güncellenmez."""
-    sonuc = await db.execute(select(Malzeme).where(Malzeme.id == malzeme_id).with_for_update())
+    sonuc = await db.execute(
+        select(Malzeme)
+        .where(Malzeme.id == malzeme_id)
+        .with_for_update()
+        # Nesne oturumda önceden yüklüyse kilit beklenirken bayatlamış bakiye tazelenir.
+        .execution_options(populate_existing=True)
+    )
     return sonuc.scalar_one_or_none()
 
 
@@ -65,8 +71,7 @@ async def malzeme_listele(
     if aktif is not None:
         filtreler.append(Malzeme.aktif == aktif)
     if arama:
-        kalip = f"%{arama}%"
-        filtreler.append(or_(Malzeme.kod.ilike(kalip), Malzeme.ad.ilike(kalip)))
+        filtreler.append(or_(icerir(Malzeme.kod, arama), icerir(Malzeme.ad, arama)))
 
     kosul = select(Malzeme)
     sayim = select(func.count()).select_from(Malzeme)
@@ -214,8 +219,9 @@ async def talep_listele(
     if durum is not None:
         filtreler.append(SatinalmaTalebi.durum == durum)
     if arama:
-        kalip = f"%{arama}%"
-        filtreler.append(or_(SatinalmaTalebi.kod.ilike(kalip), SatinalmaTalebi.baslik.ilike(kalip)))
+        filtreler.append(
+            or_(icerir(SatinalmaTalebi.kod, arama), icerir(SatinalmaTalebi.baslik, arama))
+        )
 
     kosul = select(SatinalmaTalebi)
     sayim = select(func.count()).select_from(SatinalmaTalebi)
