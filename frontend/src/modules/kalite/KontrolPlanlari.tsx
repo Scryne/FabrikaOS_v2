@@ -10,6 +10,7 @@ import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { App, Button, Card, Form, Input, InputNumber, Modal, Select, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
+import { satirAc } from '@/components/satirAc';
 import { OkunduysaBos } from '@/components/OkunduysaBos';
 import { BosDurum } from '@/components/BosDurum';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
@@ -66,10 +67,7 @@ export function KontrolPlanlari() {
           loading={planlar.isPending}
           pagination={{ pageSize: 25, hideOnSinglePage: true }}
           scroll={{ x: 'max-content' }}
-          onRow={(p) => ({
-            onClick: () => navigate(`/kontrol-planlari/${p.id}`),
-            style: { cursor: 'pointer' },
-          })}
+          onRow={(p) => satirAc(() => navigate(`/kontrol-planlari/${p.id}`))}
           locale={{
             emptyText: (
               <OkunduysaBos veri={planlar.data}>

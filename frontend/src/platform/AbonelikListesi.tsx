@@ -9,6 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import { Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
+import { satirAc } from '@/components/satirAc';
 import { usePlatformAbonelikler } from './hooks';
 import type { AbonelikSatir } from './hooks';
 
@@ -53,10 +54,7 @@ export function AbonelikListesi() {
         loading={isLoading}
         columns={kolonlar}
         dataSource={data?.veri ?? []}
-        onRow={(k) => ({
-          onClick: () => navigate(`/platform/tenantlar/${k.tenant_id}`),
-          style: { cursor: 'pointer' },
-        })}
+        onRow={(k) => satirAc(() => navigate(`/platform/tenantlar/${k.tenant_id}`))}
         pagination={{
           current: data?.meta.sayfa ?? sayfa,
           pageSize: data?.meta.adet ?? 20,

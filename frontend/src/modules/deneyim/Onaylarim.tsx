@@ -166,6 +166,7 @@ export function Onaylarim() {
       )}
       <Card style={{ marginTop: 16 }}>
         <Segmented
+          aria-label={t('ortak.suzgec')}
           value={tur}
           onChange={(v) => setTur(String(v))}
           style={{ marginBottom: 12, maxWidth: '100%', overflowX: 'auto' }}

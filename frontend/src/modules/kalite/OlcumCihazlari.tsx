@@ -10,6 +10,7 @@ import { PlusOutlined } from '@ant-design/icons';
 import { App, Button, Card, Form, Input, InputNumber, Modal, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
+import { satirAc } from '@/components/satirAc';
 import { OkunduysaBos } from '@/components/OkunduysaBos';
 import { BosDurum } from '@/components/BosDurum';
 import { OzetSerit } from '@/components/OzetSerit';
@@ -134,10 +135,7 @@ export function OlcumCihazlari() {
           loading={cihazlar.isPending}
           pagination={{ pageSize: 25, hideOnSinglePage: true }}
           scroll={{ x: 'max-content' }}
-          onRow={(c) => ({
-            onClick: () => navigate(`/olcum-cihazlari/${c.id}`),
-            style: { cursor: 'pointer' },
-          })}
+          onRow={(c) => satirAc(() => navigate(`/olcum-cihazlari/${c.id}`))}
           locale={{
             emptyText: (
               <OkunduysaBos veri={cihazlar.data}>

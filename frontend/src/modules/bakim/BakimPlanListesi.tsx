@@ -177,6 +177,7 @@ export function BakimPlanListesi() {
         sag={
           <Space>
             <Segmented<'liste' | 'takvim'>
+              aria-label={t('ortak.gorunum')}
               value={gorunum}
               onChange={setGorunum}
               options={[
@@ -227,6 +228,7 @@ export function BakimPlanListesi() {
             araclar={
               <>
                 <Select
+                  aria-label={t('bakim.makine')}
                   allowClear
                   showSearch
                   optionFilterProp="label"
@@ -237,6 +239,7 @@ export function BakimPlanListesi() {
                   options={(makineler ?? []).map((m) => ({ value: m.id, label: m.kod }))}
                 />
                 <Select
+                  aria-label={t('bakim.durum')}
                   allowClear
                   placeholder={t('bakim.durum')}
                   style={{ width: 140 }}

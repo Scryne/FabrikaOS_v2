@@ -109,6 +109,7 @@ export function Odemeler() {
           bosMetin={isError ? t('ortak.hata_baslik') : t('finans.odeme_bos')}
           araclar={
             <Segmented
+              aria-label={t('ortak.suzgec')}
               value={(param.filtreler?.tur as string | undefined) ?? 'tum'}
               onChange={(v) =>
                 paramDegistir({ filtreler: { tur: v === 'tum' ? undefined : String(v) } })

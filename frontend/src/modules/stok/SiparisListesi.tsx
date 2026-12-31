@@ -16,6 +16,7 @@ import {
 import { Card, Progress, Segmented, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
+import { satirAc } from '@/components/satirAc';
 import { OkunduysaBos } from '@/components/OkunduysaBos';
 import { BosDurum } from '@/components/BosDurum';
 import { OzetSerit } from '@/components/OzetSerit';
@@ -194,6 +195,7 @@ export function SiparisListesi() {
       <Card styles={{ body: { padding: 18 } }}>
         <div className="siparis-suzgec">
           <Segmented<Suzgec>
+            aria-label={t('ortak.suzgec')}
             value={suzgec}
             onChange={setSuzgec}
             options={SUZGECLER.map((s) => ({
@@ -208,10 +210,7 @@ export function SiparisListesi() {
           dataSource={liste}
           loading={tumu.isPending}
           pagination={{ pageSize: 20, hideOnSinglePage: true }}
-          onRow={(s) => ({
-            onClick: () => navigate(`/satinalma-siparisleri/${s.id}`),
-            style: { cursor: 'pointer' },
-          })}
+          onRow={(s) => satirAc(() => navigate(`/satinalma-siparisleri/${s.id}`))}
           locale={{
             emptyText: (
               <OkunduysaBos veri={tumu.data}>

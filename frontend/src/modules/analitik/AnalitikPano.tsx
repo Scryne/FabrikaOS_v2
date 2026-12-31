@@ -73,6 +73,7 @@ export function AnalitikPano() {
         alt={t('analitik.alt')}
         sag={
           <Segmented
+            aria-label={t('ortak.aralik')}
             value={gun}
             onChange={(v) => setGun(Number(v))}
             options={DONEMLER.map((g) => ({ label: t('analitik.gun_n', { n: g }), value: g }))}

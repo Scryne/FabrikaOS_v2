@@ -104,6 +104,7 @@ export function DurumGecis({
         destroyOnHidden
       >
         <Select
+          aria-label={t('isemri.atayan_sec')}
           style={{ width: '100%' }}
           showSearch
           optionFilterProp="label"

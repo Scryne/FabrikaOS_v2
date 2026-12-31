@@ -17,6 +17,7 @@ import {
 import { Avatar, Button, Card, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
+import { satirAc } from '@/components/satirAc';
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { DurumPim } from '@/components/DurumPim';
 import { OzetSerit, type OzetMetrik } from '@/components/OzetSerit';
@@ -179,13 +180,11 @@ export function KullaniciListesi() {
           rowKey="id"
           onRow={
             yazabilir
-              ? (kayit) => ({
-                  onClick: () => {
+              ? (kayit) =>
+                  satirAc(() => {
                     setSecili(kayit);
                     setFormAcik(true);
-                  },
-                  style: { cursor: 'pointer' },
-                })
+                  })
               : undefined
           }
           bosMetin={isError ? t('ortak.hata_baslik') : t('kullanici.bos')}

@@ -1,5 +1,8 @@
 {
   "ortak": {
+    "gorunum": "View",
+    "aralik": "Range",
+    "suzgec": "Filter",
     "uygulama_adi": "FabrikaOS",
     "cikis": "Sign out",
     "yukleniyor": "Loading…",

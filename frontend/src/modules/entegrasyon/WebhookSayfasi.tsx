@@ -98,6 +98,7 @@ function WebhookAbonelikleri() {
       key: 'aktif',
       render: (aktif: boolean, kayit: Webhook) => (
         <Switch
+          aria-label={`${kayit.ad}: ${t('entegrasyon.aktif')}`}
           size="small"
           checked={aktif}
           disabled={!yazabilir}

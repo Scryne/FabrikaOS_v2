@@ -17,6 +17,7 @@ import {
 import { Avatar, Button, Card, Space } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
+import { satirAc } from '@/components/satirAc';
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { DurumPim } from '@/components/DurumPim';
 import { OzetSerit, type OzetMetrik } from '@/components/OzetSerit';
@@ -165,10 +166,7 @@ export function PersonelListesi() {
           rowKey="id"
           aramaYer={t('ik.personel_ara')}
           bosMetin={isError ? t('ortak.hata_baslik') : t('ik.personel_bos')}
-          onRow={(kayit) => ({
-            onClick: () => navigate(`/personeller/${kayit.id}`),
-            style: { cursor: 'pointer' },
-          })}
+          onRow={(kayit) => satirAc(() => navigate(`/personeller/${kayit.id}`))}
         />
       </Card>
       <PersonelFormu acik={formAcik} kapat={() => setFormAcik(false)} />

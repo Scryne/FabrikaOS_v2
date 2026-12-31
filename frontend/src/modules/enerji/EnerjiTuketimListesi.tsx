@@ -140,6 +140,7 @@ export function EnerjiTuketimListesi() {
           bosMetin={isError ? t('ortak.hata_baslik') : t('enerji.bos')}
           araclar={
             <Select
+              aria-label={t('enerji.enerji_turu')}
               allowClear
               placeholder={t('enerji.enerji_turu')}
               style={{ width: 170 }}

@@ -131,6 +131,7 @@ export function IkizSayfasi() {
           ) : (
             <Space>
               <Segmented<'sema' | 'harita'>
+                aria-label={t('ortak.gorunum')}
                 value={gorunum}
                 onChange={setGorunum}
                 options={[
@@ -297,6 +298,15 @@ export function IkizSayfasi() {
                       )}
                       {duzenleme && (
                         <g
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`${t('ortak.sil')}: ${makineler.get(d.makine_id)?.kod ?? d.makine_id}`}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              dugumKaldir(d.makine_id);
+                            }
+                          }}
                           onClick={(e) => {
                             e.stopPropagation();
                             dugumKaldir(d.makine_id);
@@ -335,7 +345,15 @@ export function IkizSayfasi() {
                       <Tag
                         key={id}
                         style={{ cursor: 'pointer', userSelect: 'none' }}
+                        role="button"
+                        tabIndex={0}
                         onClick={() => dugumEkle(id)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            dugumEkle(id);
+                          }
+                        }}
                       >
                         + {bilgi.kod}
                       </Tag>

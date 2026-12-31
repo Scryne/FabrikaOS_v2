@@ -17,6 +17,7 @@ import { Button, Card, Empty, Select, Skeleton, Space } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 
+import { satirAc } from '@/components/satirAc';
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { pimUret } from '@/components/DurumPim';
 import { GorunumGecis, type Gorunum } from '@/components/GorunumGecis';
@@ -199,10 +200,7 @@ export function UygunsuzlukListesi() {
                 />
               </Space>
             }
-            onRow={(kayit) => ({
-              onClick: () => setDetayId(kayit.id),
-              style: { cursor: 'pointer' },
-            })}
+            onRow={(kayit) => satirAc(() => setDetayId(kayit.id))}
           />
         </Card>
       ) : pano.isPending ? (

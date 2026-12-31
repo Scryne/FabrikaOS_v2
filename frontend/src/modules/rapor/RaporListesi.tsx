@@ -123,6 +123,7 @@ export function RaporListesi() {
 
   const filtre = (anahtar: 'tur' | 'durum', secenekler: readonly string[], onek: string) => (
     <Select
+      aria-label={t(`rapor.${anahtar}`)}
       allowClear
       placeholder={t(`rapor.${anahtar}`)}
       style={{ minWidth: 150 }}

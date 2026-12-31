@@ -19,6 +19,7 @@ import { Alert, Card, Col, Empty, Row, Segmented, Skeleton, Table, Tag } from 'a
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 
+import { satirAc } from '@/components/satirAc';
 import { OkunduysaBos } from '@/components/OkunduysaBos';
 import { EGrafik } from '@/components/grafik/EGrafik';
 import { yiginCubukSecenek } from '@/components/grafik/grafikSecenek';
@@ -313,10 +314,7 @@ export function FinansPano() {
               pagination={false}
               className="finans-tablo"
               scroll={{ x: 560 }}
-              onRow={(f) => ({
-                onClick: () => navigate(`/faturalar?firma=${f.firma_id}`),
-                style: { cursor: 'pointer' },
-              })}
+              onRow={(f) => satirAc(() => navigate(`/faturalar?firma=${f.firma_id}`))}
               locale={{ emptyText: t('finans.alacak_yok') }}
             />
           </Card>
@@ -326,6 +324,7 @@ export function FinansPano() {
             title={t('finans.uretim_maliyeti')}
             extra={
               <Segmented
+                aria-label={t('ortak.suzgec')}
                 value={gun}
                 onChange={(v) => setGun(Number(v))}
                 options={[

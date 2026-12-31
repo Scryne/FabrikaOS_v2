@@ -175,6 +175,7 @@ export function ReceteCekmecesi({ urun, kapat }: { urun: Urun | null; kapat: () 
       {yazabilir && (
         <Space.Compact style={{ width: '100%', marginBottom: 16 }}>
           <Select
+            aria-label={t('urun.malzeme_sec')}
             showSearch
             optionFilterProp="label"
             placeholder={t('urun.malzeme_sec')}

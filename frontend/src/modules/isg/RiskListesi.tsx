@@ -177,6 +177,7 @@ export function RiskListesi() {
               araclar={
                 <Space>
                   <Select
+                    aria-label={t('isg.risk_seviyesi')}
                     allowClear
                     placeholder={t('isg.risk_seviyesi')}
                     style={{ width: 180 }}

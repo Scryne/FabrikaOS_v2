@@ -111,6 +111,7 @@ export function TeslimatGunlugu() {
         bosMetin={isError ? t('ortak.hata_baslik') : t('entegrasyon.teslimat_bos')}
         araclar={
           <Select
+            aria-label={t('entegrasyon.durum')}
             allowClear
             placeholder={t('entegrasyon.durum')}
             style={{ minWidth: 180 }}

@@ -16,6 +16,7 @@ import { Button, Card } from 'antd';
 import type { CSSProperties } from 'react';
 import type { ColumnsType } from 'antd/es/table';
 
+import { satirAc } from '@/components/satirAc';
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { OzetSerit, type OzetMetrik } from '@/components/OzetSerit';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
@@ -137,10 +138,7 @@ export function FirmaListesi() {
           rowKey="id"
           aramaYer={t('crm.ara')}
           bosMetin={isError ? t('ortak.hata_baslik') : t('crm.bos')}
-          onRow={(kayit) => ({
-            onClick: () => setDetayId(kayit.id),
-            style: { cursor: 'pointer' },
-          })}
+          onRow={(kayit) => satirAc(() => setDetayId(kayit.id))}
         />
       </Card>
       <FirmaDetay id={detayId} kapat={detayKapat} />

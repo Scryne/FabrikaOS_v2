@@ -116,6 +116,7 @@ export function TenantDetay() {
           <Card size="small" title={t('platform.plan')}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <Select
+                aria-label={t('platform.plan')}
                 style={{ minWidth: 180 }}
                 value={data.plan_kodu}
                 loading={guncelle.isPending}
@@ -191,6 +192,7 @@ export function TenantDetay() {
                   )}
                 </div>
                 <Switch
+                  aria-label={m.kod}
                   size="small"
                   checked={m.acik}
                   loading={modulAyarla.isPending}
@@ -238,6 +240,7 @@ export function TenantDetay() {
                   )}
                 </div>
                 <Switch
+                  aria-label={o.kod}
                   size="small"
                   checked={o.acik}
                   loading={bayrakAyarla.isPending}

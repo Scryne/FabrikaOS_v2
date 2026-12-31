@@ -29,6 +29,7 @@ export function GorunumGecis({
   const { t } = useTranslation();
   return (
     <Segmented<Gorunum>
+      aria-label={t('ortak.gorunum')}
       value={deger}
       onChange={degisti}
       options={secenekler.map((g) => ({ value: g, icon: IKON[g], label: t(`gorunum.${g}`) }))}

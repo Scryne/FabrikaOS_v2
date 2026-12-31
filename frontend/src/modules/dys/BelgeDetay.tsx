@@ -95,6 +95,7 @@ export function BelgeDetay({ id, kapat }: { id: number | null; kapat: () => void
                 <Button icon={<UploadOutlined />}>{t('dys.dosya_sec')}</Button>
               </Upload>
               <Input
+                aria-label={t('dys.surum_aciklama')}
                 placeholder={t('dys.surum_aciklama')}
                 value={aciklama}
                 onChange={(e) => setAciklama(e.target.value)}

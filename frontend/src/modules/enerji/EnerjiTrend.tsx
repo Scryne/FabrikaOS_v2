@@ -50,12 +50,14 @@ export function EnerjiTrend() {
             />
           )}
           <Select
+            aria-label={t('enerji.enerji_turu')}
             value={tur}
             onChange={setTur}
             options={TURLER.map((x) => ({ value: x, label: t(`enerji.tur_${x}`) }))}
             style={{ width: 150 }}
           />
           <Segmented
+            aria-label={t('ortak.aralik')}
             value={aralik}
             onChange={(v) => setAralik(String(v))}
             options={[

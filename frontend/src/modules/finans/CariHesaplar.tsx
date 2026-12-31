@@ -9,6 +9,7 @@ import { Card, Checkbox, Drawer, Empty, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 
+import { satirAc } from '@/components/satirAc';
 import { DetayIstatSira } from '@/components/DetayOgeleri';
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
@@ -168,7 +169,7 @@ export function CariHesaplar() {
               {t('finans.yalniz_bakiyeli')}
             </Checkbox>
           }
-          onRow={(c) => ({ onClick: () => setFirmaId(c.firma_id), style: { cursor: 'pointer' } })}
+          onRow={(c) => satirAc(() => setFirmaId(c.firma_id))}
         />
       </Card>
 

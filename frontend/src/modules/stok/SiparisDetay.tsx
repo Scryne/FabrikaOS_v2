@@ -503,6 +503,7 @@ export function SiparisDetay() {
                             aria-label={t('siparis.miktar')}
                           >
                             <InputNumber
+                              aria-label={t('siparis.miktar')}
                               min={0}
                               inputMode="decimal"
                               style={{ width: '100%' }}
@@ -525,7 +526,11 @@ export function SiparisDetay() {
                                 }),
                               ]}
                             >
-                              <Input placeholder={t('depo.lot')} maxLength={60} />
+                              <Input
+                                aria-label={t('depo.lot')}
+                                placeholder={t('depo.lot')}
+                                maxLength={60}
+                              />
                             </Form.Item>
                           )}
                         </div>
@@ -617,6 +622,7 @@ export function SiparisDetay() {
                             </Form.Item>
                             <Form.Item name={[alan.name, 'miktar']} style={{ marginBottom: 0 }}>
                               <InputNumber
+                                aria-label={t('siparis.miktar')}
                                 min={0}
                                 max={enFazla}
                                 disabled={enFazla <= 0}

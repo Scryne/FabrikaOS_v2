@@ -354,6 +354,7 @@ export function DurusEkrani({ baslangicGorunum = 'kayitlar' }: { baslangicGorunu
         sag={
           <Space>
             <Segmented<Gorunum>
+              aria-label={t('ortak.gorunum')}
               value={gorunum}
               onChange={setGorunum}
               options={[
@@ -397,6 +398,7 @@ export function DurusEkrani({ baslangicGorunum = 'kayitlar' }: { baslangicGorunu
             araclar={
               <>
                 <Select
+                  aria-label={t('durus.makine')}
                   allowClear
                   showSearch
                   optionFilterProp="label"
@@ -407,6 +409,7 @@ export function DurusEkrani({ baslangicGorunum = 'kayitlar' }: { baslangicGorunu
                   options={(makineler ?? []).map((m) => ({ value: m.id, label: m.kod }))}
                 />
                 <Select
+                  aria-label={t('durus.neden')}
                   allowClear
                   showSearch
                   optionFilterProp="label"
@@ -427,6 +430,7 @@ export function DurusEkrani({ baslangicGorunum = 'kayitlar' }: { baslangicGorunu
           title={t('durus.pareto_baslik')}
           extra={
             <Segmented<number>
+              aria-label={t('ortak.suzgec')}
               value={paretoGun}
               onChange={setParetoGun}
               options={[

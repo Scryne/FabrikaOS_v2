@@ -159,6 +159,7 @@ export function KaliteKontrolListesi() {
           bosMetin={isError ? t('ortak.hata_baslik') : t('kalite.bos')}
           araclar={
             <Select
+              aria-label={t('kalite.sonuc')}
               allowClear
               placeholder={t('kalite.sonuc')}
               style={{ width: 160 }}

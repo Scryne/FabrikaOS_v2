@@ -297,6 +297,7 @@ function OeePaneli({ egitAksiyon }: { egitAksiyon: React.ReactNode }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
               <span style={{ color: 'var(--metin-soluk)', fontSize: 12 }}>{t('ai.makine')}</span>
               <Select
+                aria-label={t('ai.makine')}
                 size="small"
                 style={{ minWidth: 160 }}
                 value={aktifId}

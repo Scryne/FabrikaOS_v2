@@ -303,6 +303,7 @@ export function IceAktarma() {
                 )}
                 <div className="aktarim-arac">
                   <Segmented<Suzgec>
+                    aria-label={t('ortak.suzgec')}
                     value={suzgec}
                     onChange={setSuzgec}
                     options={[

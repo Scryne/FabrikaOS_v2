@@ -20,6 +20,7 @@ import type { CSSProperties } from 'react';
 import type { ColumnsType } from 'antd/es/table';
 import type { MenuProps } from 'antd';
 
+import { satirAc } from '@/components/satirAc';
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { DurumRozet } from '@/components/DurumRozet';
 import { MAKINE_DURUMLARI } from '@/components/makineDurum';
@@ -216,6 +217,7 @@ export function MakineListesi() {
   const araclar = (
     <Space wrap>
       <Select
+        aria-label={t('uretim.durum')}
         value={durumFiltre}
         onChange={(d) => paramDegistir({ filtreler: { durum: d || undefined } })}
         style={{ width: 160 }}
@@ -275,10 +277,7 @@ export function MakineListesi() {
             aramaYer={t('uretim.makine_ara')}
             araclar={araclar}
             bosMetin={isError ? t('ortak.hata_baslik') : t('tablo.bos')}
-            onRow={(kayit) => ({
-              onClick: () => navigate(`/makineler/${kayit.id}`),
-              style: { cursor: 'pointer' },
-            })}
+            onRow={(kayit) => satirAc(() => navigate(`/makineler/${kayit.id}`))}
           />
         </Card>
       ) : (

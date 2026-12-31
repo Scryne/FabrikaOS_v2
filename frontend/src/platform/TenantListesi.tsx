@@ -10,6 +10,7 @@ import { SearchOutlined } from '@ant-design/icons';
 import { Input, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
+import { satirAc } from '@/components/satirAc';
 import { useTenantlar } from './hooks';
 import type { TenantOzet } from './hooks';
 
@@ -71,6 +72,7 @@ export function TenantListesi() {
       >
         <h2 style={{ margin: 0, fontSize: 17 }}>{t('platform.tenantlar')}</h2>
         <Input
+          aria-label={t('platform.ara')}
           allowClear
           prefix={<SearchOutlined style={{ color: 'var(--metin-soluk)' }} />}
           placeholder={t('platform.ara')}
@@ -89,10 +91,7 @@ export function TenantListesi() {
         loading={isLoading}
         columns={kolonlar}
         dataSource={data?.veri ?? []}
-        onRow={(k) => ({
-          onClick: () => navigate(`/platform/tenantlar/${k.id}`),
-          style: { cursor: 'pointer' },
-        })}
+        onRow={(k) => satirAc(() => navigate(`/platform/tenantlar/${k.id}`))}
         pagination={{
           current: data?.meta.sayfa ?? sayfa,
           pageSize: data?.meta.adet ?? 20,

@@ -17,6 +17,7 @@ import { Button, Card, Checkbox, Select, Space } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 
+import { satirAc } from '@/components/satirAc';
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { OzetSerit } from '@/components/OzetSerit';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
@@ -187,7 +188,7 @@ export function SatisSiparisListesi() {
               </Checkbox>
             </Space>
           }
-          onRow={(s) => ({ onClick: () => setDetayId(s.id), style: { cursor: 'pointer' } })}
+          onRow={(s) => satirAc(() => setDetayId(s.id))}
         />
       </Card>
       <SiparisDetay id={detayId} kapat={detayKapat} />

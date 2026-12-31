@@ -81,6 +81,7 @@ export function SatinalmaTalepFormu({ acik, kapat }: { acik: boolean; kapat: () 
                 <Space key={alan.key} align="baseline" style={{ display: 'flex', marginBottom: 8 }}>
                   <Form.Item name={[alan.name, 'malzeme_id']} rules={[{ required: true }]}>
                     <Select
+                      aria-label={t('satinalma.malzeme')}
                       style={{ width: 240 }}
                       options={secenekler}
                       placeholder={t('satinalma.malzeme')}
@@ -89,16 +90,25 @@ export function SatinalmaTalepFormu({ acik, kapat }: { acik: boolean; kapat: () 
                     />
                   </Form.Item>
                   <Form.Item name={[alan.name, 'miktar']} rules={[{ required: true }]}>
-                    <InputNumber min={0.001} placeholder={t('satinalma.miktar')} />
+                    <InputNumber
+                      aria-label={t('satinalma.miktar')}
+                      min={0.001}
+                      placeholder={t('satinalma.miktar')}
+                    />
                   </Form.Item>
                   <Form.Item name={[alan.name, 'birim']} rules={[{ required: true }]}>
                     <Select
+                      aria-label={t('stok.birim')}
                       style={{ width: 110 }}
                       options={BIRIMLER.map((b) => ({ value: b, label: b }))}
                     />
                   </Form.Item>
                   <Form.Item name={[alan.name, 'tahmini_birim_fiyat']}>
-                    <InputNumber min={0} placeholder={t('satinalma.birim_fiyat')} />
+                    <InputNumber
+                      aria-label={t('satinalma.birim_fiyat')}
+                      min={0}
+                      placeholder={t('satinalma.birim_fiyat')}
+                    />
                   </Form.Item>
                   {alanlar.length > 1 && <MinusCircleOutlined onClick={() => remove(alan.name)} />}
                 </Space>

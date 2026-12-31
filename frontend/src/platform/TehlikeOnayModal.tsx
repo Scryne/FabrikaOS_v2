@@ -47,6 +47,7 @@ export function TehlikeOnayModal({
         {t('platform.onay_yaz', { slug })}
       </p>
       <Input
+        aria-label={slug}
         value={metin}
         onChange={(e) => setMetin(e.target.value)}
         placeholder={slug}

@@ -165,6 +165,7 @@ export function KazaListesi() {
           bosMetin={isError ? t('ortak.hata_baslik') : t('isg.kaza_bos')}
           araclar={
             <Select
+              aria-label={t('isg.tur')}
               allowClear
               placeholder={t('isg.tur')}
               style={{ width: 180 }}

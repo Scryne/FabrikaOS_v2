@@ -136,6 +136,7 @@ export function TalepDetay({ id, kapat }: { id: number | null; kapat: () => void
                 />
               ) : (
                 <InputNumber
+                  aria-label={t('talep.atanan_id')}
                   min={1}
                   value={atanan ?? undefined}
                   onChange={(v) => setAtanan(v)}

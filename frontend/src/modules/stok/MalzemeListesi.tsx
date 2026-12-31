@@ -20,6 +20,7 @@ import type { CSSProperties } from 'react';
 import type { ColumnsType } from 'antd/es/table';
 import type { MenuProps } from 'antd';
 
+import { satirAc } from '@/components/satirAc';
 import { sayiMetni } from '@/i18n/sayi';
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { DurumPim } from '@/components/DurumPim';
@@ -244,10 +245,7 @@ export function MalzemeListesi() {
             rowKey="id"
             aramaYer={t('stok.ara')}
             bosMetin={isError ? t('ortak.hata_baslik') : t('stok.bos')}
-            onRow={(kayit) => ({
-              onClick: () => navigate(`/malzemeler/${kayit.id}`),
-              style: { cursor: 'pointer' },
-            })}
+            onRow={(kayit) => satirAc(() => navigate(`/malzemeler/${kayit.id}`))}
           />
         </Card>
       ) : (

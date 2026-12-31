@@ -81,6 +81,7 @@ export function ApiAnahtarSekmesi() {
       key: 'aktif',
       render: (aktif: boolean, kayit: ApiAnahtari) => (
         <Switch
+          aria-label={`${kayit.ad}: ${t('entegrasyon.aktif')}`}
           size="small"
           checked={aktif}
           disabled={!yazabilir}

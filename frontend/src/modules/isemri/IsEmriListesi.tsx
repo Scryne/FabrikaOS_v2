@@ -6,6 +6,7 @@ import { Select } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 
+import { satirAc } from '@/components/satirAc';
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { SunucuTablo } from '@/components/SunucuTablo';
 import { useSayfaParam } from '@/modules/ortak/useSayfaParam';
@@ -92,7 +93,7 @@ export function IsEmriListesi({ ac }: { ac: (id: number) => void }) {
       aramaYer={t('isemri.ara')}
       araclar={araclar}
       bosMetin={isError ? t('ortak.hata_baslik') : t('tablo.bos')}
-      onRow={(kayit) => ({ onClick: () => ac(kayit.id), style: { cursor: 'pointer' } })}
+      onRow={(kayit) => satirAc(() => ac(kayit.id))}
     />
   );
 }

@@ -10,6 +10,7 @@ import { PlusOutlined } from '@ant-design/icons';
 import { App, Button, Card, Form, Input, Modal, Select, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
+import { satirAc } from '@/components/satirAc';
 import { OkunduysaBos } from '@/components/OkunduysaBos';
 import { BosDurum } from '@/components/BosDurum';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
@@ -86,10 +87,7 @@ export function SayimListesi() {
           loading={sayimlar.isPending}
           pagination={{ pageSize: 20, hideOnSinglePage: true }}
           scroll={{ x: 640 }}
-          onRow={(s) => ({
-            onClick: () => navigate(`/sayimlar/${s.id}`),
-            style: { cursor: 'pointer' },
-          })}
+          onRow={(s) => satirAc(() => navigate(`/sayimlar/${s.id}`))}
           locale={{
             emptyText: (
               <OkunduysaBos veri={sayimlar.data}>

@@ -17,6 +17,7 @@ import { Button, Card, Empty, Select, Skeleton, Space } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 
+import { satirAc } from '@/components/satirAc';
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { useDerinKayit } from '@/modules/ortak/useDerinKayit';
 import { pimUret } from '@/components/DurumPim';
@@ -191,6 +192,7 @@ export function IzinListesi() {
             bosMetin={isError ? t('ortak.hata_baslik') : t('ik.izin_bos')}
             araclar={
               <Select
+                aria-label={t('ik.durum')}
                 allowClear
                 placeholder={t('ik.durum')}
                 style={{ width: 180 }}
@@ -199,10 +201,7 @@ export function IzinListesi() {
                 options={DURUMLAR.map((x) => ({ value: x, label: t(`ik.durum_${x}`) }))}
               />
             }
-            onRow={(kayit) => ({
-              onClick: () => setDetayId(kayit.id),
-              style: { cursor: 'pointer' },
-            })}
+            onRow={(kayit) => satirAc(() => setDetayId(kayit.id))}
           />
         </Card>
       ) : pano.isPending ? (

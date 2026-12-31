@@ -15,6 +15,7 @@ import { Button, Card, Drawer, Form, Grid, Input, Select, Steps, Tag, Tabs } fro
 import type { ColumnsType } from 'antd/es/table';
 import { useNavigate } from 'react-router-dom';
 
+import { satirAc } from '@/components/satirAc';
 import { useSekmeBasligi } from '@/components/sekmeBasligi';
 import { cikisYap } from '@/api/kimlik';
 import { LogoIsareti } from '@/components/Marka';
@@ -155,7 +156,7 @@ function Taleplerim() {
         param={param}
         paramDegistir={paramDegistir}
         rowKey="id"
-        onRow={(kayit) => ({ onClick: () => setSecili(kayit), style: { cursor: 'pointer' } })}
+        onRow={(kayit) => satirAc(() => setSecili(kayit))}
         bosMetin={isError ? t('ortak.hata_baslik') : t('dis.talep_bos')}
       />
       <TalepDetayCekmece talep={secili} kapat={() => setSecili(null)} />

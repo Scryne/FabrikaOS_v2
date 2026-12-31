@@ -17,6 +17,7 @@ import { Button, Card, Checkbox, Segmented, Select, Space, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 
+import { satirAc } from '@/components/satirAc';
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { OzetSerit } from '@/components/OzetSerit';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
@@ -208,6 +209,7 @@ export function FaturaListesi() {
                 </Tag>
               )}
               <Segmented
+                aria-label={t('ortak.suzgec')}
                 value={(filtre.tur as string | undefined) ?? 'tum'}
                 onChange={(v) => filtreYaz({ tur: v === 'tum' ? undefined : String(v) })}
                 options={[
@@ -233,7 +235,7 @@ export function FaturaListesi() {
               </Checkbox>
             </Space>
           }
-          onRow={(f) => ({ onClick: () => setDetayId(f.id), style: { cursor: 'pointer' } })}
+          onRow={(f) => satirAc(() => setDetayId(f.id))}
         />
       </Card>
       <FaturaDetay id={detayId} kapat={detayKapat} />

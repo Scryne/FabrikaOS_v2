@@ -257,6 +257,7 @@ export function MakineDetay() {
           <Space wrap>
             {yazabilir ? (
               <Select
+                aria-label={t('uretim.durum')}
                 value={m.durum}
                 style={{ width: 160 }}
                 loading={durumGuncelle.isPending}
@@ -435,6 +436,7 @@ export function MakineDetay() {
               renk={HAT}
               sag={
                 <Segmented<number>
+                  aria-label={t('ortak.aralik')}
                   size="small"
                   value={metrikGun}
                   onChange={setMetrikGun}

@@ -124,6 +124,7 @@ export function KomutPaleti({ acik, kapat }: { acik: boolean; kapat: () => void 
     >
       <div style={{ padding: '10px 12px', borderBottom: '1px solid var(--kenarlik)' }}>
         <Input
+          aria-label={t('komut.yer')}
           ref={girisRef}
           variant="borderless"
           size="large"

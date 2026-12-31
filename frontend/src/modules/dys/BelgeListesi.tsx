@@ -16,6 +16,7 @@ import { Button, Card, Tag } from 'antd';
 import type { CSSProperties } from 'react';
 import type { ColumnsType } from 'antd/es/table';
 
+import { satirAc } from '@/components/satirAc';
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { useDerinKayit } from '@/modules/ortak/useDerinKayit';
 import { OzetSerit, type OzetMetrik } from '@/components/OzetSerit';
@@ -145,10 +146,7 @@ export function BelgeListesi() {
           rowKey="id"
           aramaYer={t('dys.ara')}
           bosMetin={isError ? t('ortak.hata_baslik') : t('dys.bos')}
-          onRow={(kayit) => ({
-            onClick: () => setDetayId(kayit.id),
-            style: { cursor: 'pointer' },
-          })}
+          onRow={(kayit) => satirAc(() => setDetayId(kayit.id))}
         />
       </Card>
       <BelgeDetay id={detayId} kapat={detayKapat} />

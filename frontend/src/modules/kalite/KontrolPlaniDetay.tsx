@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Card, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
+import { satirAc } from '@/components/satirAc';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
 import { SayfaKapsayici } from '@/components/SayfaKapsayici';
 
@@ -84,10 +85,7 @@ export function KontrolPlaniDetay() {
           dataSource={p?.karakteristikler ?? []}
           pagination={false}
           scroll={{ x: 'max-content' }}
-          onRow={(k) => ({
-            onClick: () => navigate(`/karakteristikler/${k.id}/spc`),
-            style: { cursor: 'pointer' },
-          })}
+          onRow={(k) => satirAc(() => navigate(`/karakteristikler/${k.id}/spc`))}
         />
       </Card>
     </SayfaKapsayici>

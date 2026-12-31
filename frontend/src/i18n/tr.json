@@ -1,5 +1,8 @@
 {
   "ortak": {
+    "gorunum": "Görünüm",
+    "aralik": "Aralık",
+    "suzgec": "Süzgeç",
     "uygulama_adi": "FabrikaOS",
     "cikis": "Çıkış",
     "yukleniyor": "Yükleniyor…",

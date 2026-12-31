@@ -28,6 +28,7 @@ import {
   Tag,
   Tooltip,
 } from 'antd';
+import { satirAc } from '@/components/satirAc';
 import { OkunduysaBos } from '@/components/OkunduysaBos';
 import { SadeListe } from '@/components/SadeListe';
 import type { ColumnsType } from 'antd/es/table';
@@ -299,7 +300,7 @@ function EgitimlerSekmesi() {
         dataSource={data ?? []}
         scroll={{ x: 'max-content' }}
         pagination={{ pageSize: 20, hideOnSinglePage: true }}
-        onRow={(e) => ({ onClick: () => setDetay(e.id), style: { cursor: 'pointer' } })}
+        onRow={(e) => satirAc(() => setDetay(e.id))}
         locale={{
           emptyText: (
             <OkunduysaBos veri={data}>

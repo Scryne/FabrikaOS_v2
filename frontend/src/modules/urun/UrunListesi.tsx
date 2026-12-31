@@ -162,6 +162,7 @@ export function UrunListesi() {
           bosMetin={isError ? t('ortak.hata_baslik') : t('urun.bos')}
           araclar={
             <Select
+              aria-label={t('urun.aktif')}
               allowClear
               placeholder={t('urun.aktif')}
               style={{ width: 140 }}

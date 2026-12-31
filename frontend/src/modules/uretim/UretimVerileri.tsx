@@ -155,6 +155,7 @@ export function UretimVerileri() {
   const araclar = (
     <Space wrap>
       <Select
+        aria-label={t('uretim.makine_filtre')}
         value={makineFiltre}
         onChange={(id) => paramDegistir({ filtreler: { makine_id: id ?? undefined } })}
         style={{ width: 220 }}
@@ -195,6 +196,7 @@ export function UretimVerileri() {
             sag={
               (vardiyalar ?? []).length > 0 && (
                 <Select
+                  aria-label={t('uretim.vardiya')}
                   allowClear
                   size="small"
                   placeholder={t('uretim.vardiya')}

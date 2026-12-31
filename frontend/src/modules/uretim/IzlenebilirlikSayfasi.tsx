@@ -67,6 +67,7 @@ export function IzlenebilirlikSayfasi() {
       <SayfaBaslik baslik={t('menu.izlenebilirlik')} alt={t('uretim.iz_alt')} />
       <Card styles={{ body: { padding: 18 } }} style={{ marginBottom: 20 }}>
         <Input.Search
+          aria-label={t('uretim.iz_lot_ipucu')}
           size="large"
           allowClear
           placeholder={t('uretim.iz_lot_ipucu')}

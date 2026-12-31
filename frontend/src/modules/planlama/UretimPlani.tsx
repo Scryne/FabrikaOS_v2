@@ -37,6 +37,7 @@ import {
 import type { ColumnsType } from 'antd/es/table';
 import dayjs, { type Dayjs } from 'dayjs';
 
+import { satirAc } from '@/components/satirAc';
 import { OkunduysaBos } from '@/components/OkunduysaBos';
 import { OzetSerit } from '@/components/OzetSerit';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
@@ -471,10 +472,7 @@ export function UretimPlani() {
               dataSource={satirlar}
               pagination={satirlar.length > 20 ? { pageSize: 20 } : false}
               scroll={{ x: 'max-content' }}
-              onRow={(s) => ({
-                onClick: () => setSecili(s),
-                style: { cursor: 'pointer' },
-              })}
+              onRow={(s) => satirAc(() => setSecili(s))}
             />
           </Card>
         </>

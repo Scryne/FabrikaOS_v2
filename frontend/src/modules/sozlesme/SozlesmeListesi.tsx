@@ -19,6 +19,7 @@ import type { ColumnsType } from 'antd/es/table';
 import type { TFunction } from 'i18next';
 import dayjs from 'dayjs';
 
+import { satirAc } from '@/components/satirAc';
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { DurumPim, pimUret } from '@/components/DurumPim';
 import { GorunumGecis, type Gorunum } from '@/components/GorunumGecis';
@@ -205,10 +206,7 @@ export function SozlesmeListesi() {
             rowKey="id"
             aramaYer={t('sozlesme.ara')}
             bosMetin={isError ? t('ortak.hata_baslik') : t('sozlesme.bos')}
-            onRow={(kayit) => ({
-              onClick: () => setDetayId(kayit.id),
-              style: { cursor: 'pointer' },
-            })}
+            onRow={(kayit) => satirAc(() => setDetayId(kayit.id))}
           />
         </Card>
       ) : pano.isPending ? (

@@ -125,6 +125,7 @@ export function DenetimKayitlari() {
         araclar={
           <Space wrap>
             <Select
+              aria-label={t('uyum.kaynak')}
               allowClear
               placeholder={t('uyum.kaynak')}
               style={{ minWidth: 170 }}
@@ -132,6 +133,7 @@ export function DenetimKayitlari() {
               onChange={(deger?: string) => paramDegistir({ filtreler: { kaynak: deger } })}
             />
             <DatePicker.RangePicker
+              aria-label={`${t('uyum.baslangic')} – ${t('uyum.bitis')}`}
               onChange={(aralik) => tarihAraligi(aralik as [Dayjs | null, Dayjs | null] | null)}
               placeholder={[t('uyum.baslangic'), t('uyum.bitis')]}
             />
