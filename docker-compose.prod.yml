@@ -2,11 +2,19 @@
 #   docker compose -f docker-compose.yml -f docker-compose.prod.yml [--profile gozlem] up -d
 # Gerekli ortam (.env): FABRIKAOS_ALAN_ADI (ör. fabrikaos.com.tr), ACME_EPOSTA, ACME_DNS_SAGLAYICI
 # (Traefik/lego sağlayıcı adı, ör. cloudflare) + sağlayıcının kendi anahtar değişkenleri
-# (ör. CF_DNS_API_TOKEN), APP_ENV (prod | staging), SECRET_KEY, POSTGRES_PAROLA.
+# (ör. CF_DNS_API_TOKEN), APP_ENV (prod | staging), SECRET_KEY, POSTGRES_PAROLA,
+# MINIO_SECRET_KEY, MQTT_PAROLA. Broker parolaları: infra/mosquitto/gizli/parolalar (pilot.md).
 # Joker sertifika (*.alan-adi) yalnız DNS-01 doğrulamasıyla alınır; HTTP-01 joker vermez.
+
+x-uretim-imaji: &uretim-imaji
+  context: .
+  dockerfile: backend/Dockerfile
+  args:
+    EKSTRA: ""
 
 services:
   api:
+    build: *uretim-imaji
     # Traefik arkasında gerçek istemci IP'si (denetim izi, rate limit) X-Forwarded-For'dan gelir.
     # S22 ölçümü: tek süreç ~125 istek/sn'de doyuyor, 4 işçi 50 eşzamanlı kullanıcıda p95 154 ms.
     # Çok işçide Prometheus sayaçları paylaşılan dizinden toplanır; dizin her açılışta boşaltılır.
@@ -60,14 +68,19 @@ services:
     restart: unless-stopped
 
   ingestion:
+    build: *uretim-imaji
     environment:
+      MQTT_KULLANICI: fabrikaos-ingestion
+      MQTT_PAROLA: ${MQTT_PAROLA:?MQTT_PAROLA gerekli}
       DATABASE_URL: postgresql+asyncpg://fabrikaos:${POSTGRES_PAROLA}@db:5432/fabrikaos
     restart: unless-stopped
   bildirim:
+    build: *uretim-imaji
     environment:
       DATABASE_URL: postgresql+asyncpg://fabrikaos:${POSTGRES_PAROLA}@db:5432/fabrikaos
     restart: unless-stopped
   webhook-relay:
+    build: *uretim-imaji
     environment:
       DATABASE_URL: postgresql+asyncpg://fabrikaos:${POSTGRES_PAROLA}@db:5432/fabrikaos
     restart: unless-stopped
@@ -97,9 +110,27 @@ services:
   redis:
     restart: unless-stopped
   minio:
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-fabrikaos}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:?MINIO_SECRET_KEY gerekli}
     ports: !reset []
     restart: unless-stopped
   mqtt:
+    # Dışarıya yalnız TLS (8883, Traefik sonlandırır); 1883 iç ağda kalır.
+    volumes: !override
+      - ./infra/mosquitto/mosquitto.prod.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./infra/mosquitto/acl.prod:/mosquitto/config/acl.prod:ro
+      - ./infra/mosquitto/gizli:/mosquitto/gizli:ro
+      - mqtt-data:/mosquitto/data
+    ports: !reset []
+    labels:
+      - "traefik.enable=true"
+      - "traefik.tcp.routers.fabrikaos-mqtt.rule=HostSNI(`mqtt.${FABRIKAOS_ALAN_ADI}`)"
+      - "traefik.tcp.routers.fabrikaos-mqtt.entrypoints=mqtts"
+      - "traefik.tcp.routers.fabrikaos-mqtt.tls.certresolver=le"
+      - "traefik.tcp.routers.fabrikaos-mqtt.tls.domains[0].main=${FABRIKAOS_ALAN_ADI}"
+      - "traefik.tcp.routers.fabrikaos-mqtt.tls.domains[0].sans=*.${FABRIKAOS_ALAN_ADI}"
+      - "traefik.tcp.services.fabrikaos-mqtt.loadbalancer.server.port=1883"
     restart: unless-stopped
 
   traefik:
@@ -110,6 +141,7 @@ services:
       - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
       - "--entrypoints.web.http.redirections.entrypoint.scheme=https"
       - "--entrypoints.websecure.address=:443"
+      - "--entrypoints.mqtts.address=:8883"
       - "--certificatesresolvers.le.acme.email=${ACME_EPOSTA}"
       - "--certificatesresolvers.le.acme.storage=/letsencrypt/acme.json"
       - "--certificatesresolvers.le.acme.dnschallenge.provider=${ACME_DNS_SAGLAYICI}"
@@ -121,6 +153,7 @@ services:
     ports: !override
       - "80:80"
       - "443:443"
+      - "8883:8883"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - letsencrypt:/letsencrypt
@@ -128,9 +161,8 @@ services:
 
   # Günlük tenant-farkında mantıksal yedek (tek tenant geri yükleme), 14 gün saklanır.
   yedek:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile
+    build: *uretim-imaji
+    user: "0"   # yedek birimi root'a ait; başka ağ yüzeyi yok
     env_file: .env
     environment:
       DATABASE_URL: postgresql+asyncpg://fabrikaos:${POSTGRES_PAROLA}@db:5432/fabrikaos
@@ -172,6 +204,7 @@ services:
     restart: unless-stopped
 
 volumes:
+  mqtt-data:
   wal-arsiv:
   yedek:
   letsencrypt:

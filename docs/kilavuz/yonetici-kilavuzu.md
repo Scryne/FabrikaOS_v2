@@ -110,8 +110,9 @@ Komutlar repo kökünden, uygulamayla aynı ortamda (`DATABASE_URL`, `SECRET_KEY
 | `SECRET_KEY` | ≥ 32 karakter rastgele; JWT imzası. Döndürmeden önce [dr.md](../operasyon/dr.md#anahtarlar-yedeğin-parçasıdır-s28) uyarısını oku |
 | `VERI_SIFRELEME_ANAHTARLARI` | TOTP sırrı ve webhook imza anahtarının şifrelemesi; üretimde ayrı Fernet anahtarı ver, ayrı kasada yedekle |
 | `DATABASE_URL`, `REDIS_URL` | PostgreSQL 16 + TimescaleDB; Redis 7 |
-| `MINIO_*` | Belge deposu (S3 uyumlu); `MINIO_SECURE=true` |
-| `MQTT_HOST`, `MQTT_PORT` | Saha ağ geçitleri için broker |
+| `MINIO_*` | Belge deposu (S3 uyumlu); `MINIO_SECURE=true`. Prod'da depodaki varsayılan `MINIO_SECRET_KEY` ile uygulama açılmaz |
+| `MQTT_HOST`, `MQTT_PORT`, `MQTT_KULLANICI`, `MQTT_PAROLA`, `MQTT_TLS` | Saha ağ geçitleri için broker; üretim broker'ı anonim bağlantı kabul etmez ([pilot.md](../operasyon/pilot.md)) |
+| `WEBHOOK_OZEL_AG` | `true`: webhook özel ağdaki (10/8, 172.16/12, 192.168/16) adreslere de gider; varsayılan kapalı |
 | `CORS_ORIGINS` | JSON listesi, ön yüz adresleri |
 | `SENTRY_DSN`, `OTEL_ENDPOINT`, `METRIK_TOKEN` | Gözlemlenebilirlik ([gozlemlenebilirlik.md](../operasyon/gozlemlenebilirlik.md)) |
 

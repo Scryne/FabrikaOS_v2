@@ -6,7 +6,7 @@ her mesaj için tenant doğrular, ``search_path``'i ayarlar, idempotent yazar, g
 ``request_id_ctx`` set eder. Hata izole edilir — döngü tek bozuk mesajla çökmez.
 
 Dayanıklılık (S28, ADR-0047):
-- **Veritabanı geçici yoksa mesaj düşürülmez:** bağlantı hataları geri çekilmeli yeniden denenir
+- **Veritabanı geçici yoksa mesaj düşürülmez:** veritabanı dönene dek geri çekilmeli yeniden denenir
   (``YENIDEN_DENEME_SN``); yazım ``olcum_id`` ile idempotent olduğundan tekrar güvenlidir. Kalıcı
   hatalar (bozuk veri, bilinmeyen tenant) eskisi gibi düşürülür.
 - **Broker koparsa süreç ölmez:** bağlantı üstel geri çekilmeyle (en çok 30 sn) yeniden kurulur.
@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import itertools
 import logging
 import sys
 from uuid import uuid4
@@ -65,7 +66,10 @@ async def mesaj_ele(sm: async_sessionmaker[AsyncSession], topic: str, payload: b
     t_req = request_id_ctx.set(str(uuid4()))
     try:
         etkilenen: tuple[int, ...] = ()
-        for deneme, bekle in enumerate((*YENIDEN_DENEME_SN, None)):
+        # Veritabanı dönene dek denenir (ara en çok son değer kadar). Eskiden ~30 sn sonra mesaj
+        # düşürülüyordu; kenar ajanı PUBACK aldığı için o ölçüm bir daha gelmiyordu.
+        for deneme in itertools.count():
+            bekle = YENIDEN_DENEME_SN[min(deneme, len(YENIDEN_DENEME_SN) - 1)]
             try:
                 async with sm() as session, session.begin():
                     tenant = await tenant_bul(session, slug)
@@ -76,10 +80,13 @@ async def mesaj_ele(sm: async_sessionmaker[AsyncSession], topic: str, payload: b
                     await search_path_ayarla(session, slug)
                     sonuc = await olcum_yaz_toplu(session, cihaz_kod=cihaz_kod, paketler=[paket])
                     etkilenen = sonuc.etkilenen_makineler
+                if sonuc.hatali:
+                    # Tanımsız cihaz/makine kodu: kayıt yazılmadı, sessiz kalmasın.
+                    logger.warning("ölçüm yazılmadı: topic=%s %s", topic, "; ".join(sonuc.hatalar))
+                    isci_sonuc(ISCI, "dusuruldu")
+                    return
                 break
             except GECICI_HATALAR:
-                if bekle is None:
-                    raise
                 logger.warning(
                     "veritabanı geçici yok, yeniden denenecek (%d. deneme, %.1f sn): topic=%s",
                     deneme + 1,
@@ -109,11 +116,18 @@ async def dinle(
     istemci_fabrikasi: type[aiomqtt.Client] = aiomqtt.Client,
 ) -> None:
     """Broker'a bağlanır; koparsa üstel geri çekilmeyle yeniden bağlanır (``dur`` verilene dek)."""
+    s = get_settings()
     bekle = 1.0
     while dur is None or not dur.is_set():
         try:
             async with istemci_fabrikasi(
-                broker_host, port=broker_port, identifier=ISTEMCI_KIMLIGI, clean_session=False
+                broker_host,
+                port=broker_port,
+                identifier=ISTEMCI_KIMLIGI,
+                clean_session=False,
+                username=s.mqtt_kullanici or None,
+                password=s.mqtt_parola or None,
+                tls_params=aiomqtt.TLSParameters() if s.mqtt_tls else None,
             ) as client:
                 await client.subscribe(TOPIC, qos=1)
                 logger.info("broker'a bağlanıldı: %s:%s", broker_host, broker_port)

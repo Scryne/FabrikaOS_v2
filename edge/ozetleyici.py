@@ -1,7 +1,8 @@
 """Aralık özetleme: iki ham sayaç görüntüsü arasındaki farktan UretimVerisi-şekilli paket.
 
-Saf fonksiyon (yan etkisiz, ``olcum_id`` hariç deterministik). Negatif delta'lar 0'a
-kırpılır (sayaç sıfırlama/taşma koruması).
+Saf fonksiyon (yan etkisiz, ``olcum_id`` hariç deterministik). Sayaç geriye düşerse cihaz
+yeniden başlamıştır: o aralığın üretimi yeni sayacın kendisidir (sıfırdan bu yana sayılan);
+eskiden fark 0'a kırpılıp üretim kayboluyordu.
 """
 
 from __future__ import annotations
@@ -13,11 +14,15 @@ def _poz(x: float) -> float:
     return x if x > 0 else 0.0
 
 
+def _artis(onceki: float, simdiki: float) -> float:
+    return _poz(simdiki - onceki if simdiki >= onceki else simdiki)
+
+
 def ozetle(onceki: HamOkuma, simdiki: HamOkuma, *, vardiya: str | None = None) -> OlcumPaketi:
     aralik_dk = _poz((simdiki.zaman - onceki.zaman).total_seconds() / 60.0)
-    toplam = int(_poz(simdiki.toplam_sayac - onceki.toplam_sayac))
-    saglam = int(_poz(simdiki.saglam_sayac - onceki.saglam_sayac))
-    durus = _poz(simdiki.durus_dk_sayac - onceki.durus_dk_sayac)
+    toplam = int(_artis(onceki.toplam_sayac, simdiki.toplam_sayac))
+    saglam = int(_artis(onceki.saglam_sayac, simdiki.saglam_sayac))
+    durus = _artis(onceki.durus_dk_sayac, simdiki.durus_dk_sayac)
     return OlcumPaketi(
         olcum_id=yeni_olcum_id(),
         makine_kod=simdiki.makine_kod,

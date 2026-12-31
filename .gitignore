@@ -55,6 +55,7 @@ skills-lock.json
 
 # --- S19: gözlem gizlileri (Alertmanager webhook URL) ---
 infra/alertmanager/gizli/
+infra/mosquitto/gizli/
 .env.traefik
 
 # S28: schemathesis/hypothesis yerel önbelleği

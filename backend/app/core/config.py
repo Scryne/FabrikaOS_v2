@@ -12,6 +12,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Üretimde MUTLAKA override edilmesi gereken güvensiz varsayılan secret.
 VARSAYILAN_SECRET = "degistir-bu-degeri-uretimde"
+VARSAYILAN_MINIO_PAROLA = "fabrikaos-minio-parola"
 
 
 class Settings(BaseSettings):
@@ -46,11 +47,14 @@ class Settings(BaseSettings):
     # --- Saha / MQTT (S8) ---
     mqtt_host: str = "mqtt"
     mqtt_port: int = 1883
+    mqtt_kullanici: str = ""  # boş = anonim (yalnız dev broker'ı kabul eder)
+    mqtt_parola: str = ""
+    mqtt_tls: bool = False
 
     # --- Nesne depolama / MinIO (S12 DYS) ---
     minio_endpoint: str = "minio:9000"
     minio_access_key: str = "fabrikaos"
-    minio_secret_key: str = "fabrikaos-minio-parola"
+    minio_secret_key: str = VARSAYILAN_MINIO_PAROLA
     minio_secure: bool = False
     minio_bucket: str = "fabrikaos"
 
@@ -97,12 +101,19 @@ class Settings(BaseSettings):
         """Üretimde güvensiz secret ile başlamayı engeller (fail-fast).
 
         ``app_env=prod`` iken ``secret_key`` varsayılan/zayıf (≥32 karakter değil) ise
-        açılış reddedilir — aksi hâlde JWT'ler taklit edilebilirdi.
+        açılış reddedilir — aksi hâlde JWT'ler taklit edilebilirdi. Nesne deposunun depoda
+        yazılı varsayılan parolası da aynı nedenle reddedilir (bütün belgeler açılırdı).
         """
-        if self.is_prod and (self.secret_key == VARSAYILAN_SECRET or len(self.secret_key) < 32):
+        if self.is_prod and (
+            self.secret_key.startswith(VARSAYILAN_SECRET) or len(self.secret_key) < 32
+        ):
             raise ValueError(
                 "Üretim ortamında SECRET_KEY override edilmeli: varsayılan/zayıf değer "
                 "reddedildi (en az 32 karakterlik güçlü bir secret verin)."
+            )
+        if self.is_prod and self.minio_secret_key == VARSAYILAN_MINIO_PAROLA:
+            raise ValueError(
+                "Üretim ortamında MINIO_SECRET_KEY override edilmeli: varsayılan parola reddedildi."
             )
         return self
 

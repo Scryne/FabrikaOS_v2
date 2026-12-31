@@ -10,6 +10,10 @@ class EdgeAyar(BaseSettings):
 
     broker_host: str = "localhost"
     broker_port: int = 1883
+    # Üretim broker'ı anonim bağlantı kabul etmez (infra/mosquitto/mosquitto.prod.conf).
+    kullanici: str = ""
+    parola: str = ""
+    tls: bool = False
     tenant_slug: str = "alfa"
     cihaz_kod: str = "GW-1"
     surucu: str = "simulasyon"

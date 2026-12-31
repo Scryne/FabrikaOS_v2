@@ -1,6 +1,5 @@
 # FabrikaOS API imajı
-# NOT (S1): tek aşamalı, dev bağımlılıkları dahil (container içi test için).
-# Faz 5'te çok aşamalı/sertleştirilmiş prod imajına ayrılacak.
+# Dev imajı test araçlarını da taşır (container içi test); üretim katmanı EKSTRA="" ile kurar.
 FROM python:3.15-slim AS base
 
 ENV PYTHONUNBUFFERED=1 \
@@ -14,7 +13,12 @@ WORKDIR /code
 COPY pyproject.toml README.md ./
 COPY backend/ ./backend/
 
-RUN pip install --upgrade pip && pip install ".[dev]"
+ARG EKSTRA=[dev]
+RUN pip install --upgrade pip && pip install ".${EKSTRA}"
+
+# Uygulama root değildir; yalnız yazması gereken birim (yedek) compose'da ayrıca yetkilenir.
+RUN useradd --system --uid 10001 --home-dir /code uygulama
+USER uygulama
 
 EXPOSE 8000
 

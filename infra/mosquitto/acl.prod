@@ -1,0 +1,7 @@
+# Bulut alım işçisi bütün kiracıların ölçümünü okur, hiçbir şey yayınlamaz.
+user fabrikaos-ingestion
+topic read fabrikaos/+/+/olcum
+
+# Kenar ajanı: kullanıcı adı = kiracı kısa adı. Yalnız kendi kiracısının konusuna yazar;
+# bir fabrikanın cihazı başka fabrikanın verisine yazamaz, kimse okuyamaz.
+pattern write fabrikaos/%u/+/olcum

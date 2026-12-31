@@ -42,11 +42,17 @@ def dongu_adimi(
     surucu: SahaSurucu, tampon: Tampon, onceki: dict[str, HamOkuma]
 ) -> dict[str, HamOkuma]:
     """Bir okuma döngüsü: yeni okumaları al, önceki varsa özetle ve tampona ekle."""
-    for okuma in surucu.oku():
+    try:
+        okumalar = list(surucu.oku())
+    except Exception:  # noqa: BLE001 — geçici PLC/ağ hatası ajanı düşürmez, sonraki turda denenir
+        logger.exception("saha sürücüsü okunamadı; önceki okuma korunuyor")
+        return onceki
+    for okuma in okumalar:
         gecmis = onceki.get(okuma.makine_kod)
         if gecmis is not None:
             paket = ozetle(gecmis, okuma)
-            if paket.toplam_adet > 0 or paket.durus_sure_dk > 0:
+            # Boşta geçen aralık da gider: planlı süre eksik kalırsa OEE olduğundan yüksek çıkar.
+            if paket.planlanan_sure_dk > 0 or paket.toplam_adet > 0:
                 tampon.ekle(str(paket.olcum_id), paket.model_dump_json())
         onceki[okuma.makine_kod] = okuma
     return onceki
@@ -60,7 +66,13 @@ async def calistir(ayar: EdgeAyar, *, dur: asyncio.Event) -> None:
     while not dur.is_set():
         onceki = dongu_adimi(surucu, tampon, onceki)
         with contextlib.suppress(aiomqtt.MqttError):
-            async with aiomqtt.Client(ayar.broker_host, port=ayar.broker_port) as client:
+            async with aiomqtt.Client(
+                ayar.broker_host,
+                port=ayar.broker_port,
+                username=ayar.kullanici or None,
+                password=ayar.parola or None,
+                tls_params=aiomqtt.TLSParameters() if ayar.tls else None,
+            ) as client:
                 gonderilen = await yayinla_bekleyenler(
                     client, tampon, slug=ayar.tenant_slug, cihaz_kod=ayar.cihaz_kod
                 )

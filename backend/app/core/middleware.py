@@ -83,6 +83,8 @@ class RequestContextMiddleware:
             if message["type"] == "http.response.start":
                 yeni = list(message.get("headers", []))
                 yeni.append((b"x-request-id", request_id.encode("latin1")))
+                # İndirilen belge tarayıcıda başka türe (HTML/JS) yorumlanmasın.
+                yeni.append((b"x-content-type-options", b"nosniff"))
                 message["headers"] = yeni
             await send(message)
 

@@ -28,6 +28,12 @@ Sırayla, her biri önce önizlenir:
 Kontrol: Malzemeler listesindeki stok toplamı müşterinin son sayım tablosuyla tutuyor mu?
 
 ## 3. Saha verisi (gün 2–5)
+- [ ] Broker parolaları üretildi (depoya girmez). Kullanıcı adı = kiracı kısa adı; `fabrikaos-ingestion`
+      parolası `.env` içindeki `MQTT_PAROLA` ile aynı olmalı:
+      `docker run --rm -it -v ./infra/mosquitto/gizli:/g eclipse-mosquitto:2 mosquitto_passwd -c /g/parolalar fabrikaos-ingestion`,
+      sonra her kiracı için `-c` olmadan aynı komut (`… /g/parolalar <kiracı>`).
+- [ ] Kenar ajanı ayarı: `EDGE_BROKER_HOST=mqtt.<alan adı>`, `EDGE_BROKER_PORT=8883`, `EDGE_TLS=true`,
+      `EDGE_KULLANICI=<kiracı>`, `EDGE_PAROLA=…`.
 - [ ] Saha cihazı (edge) her hat için tanımlı, MQTT ile ölçüm geliyor (Saha cihazları sayfası, son
       görülme < 5 dk). Edge yoksa: CSV ölçüm yükleme (`/saha/olcumler/csv`) geçiş yolu.
 - [ ] Vardiya tanımları ve duruş nedenleri.

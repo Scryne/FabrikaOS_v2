@@ -12,5 +12,6 @@ RUN npm run build
 
 FROM nginx:1.27-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY guvenlik-basliklari.conf /etc/nginx/guvenlik-basliklari.conf
 COPY --from=derle /src/dist /usr/share/nginx/html
 EXPOSE 80

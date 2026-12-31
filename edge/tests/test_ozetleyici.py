@@ -37,3 +37,9 @@ def test_her_paket_benzersiz_id() -> None:
     a = ozetle(_okuma(t0, 0, 0, 0.0), _okuma(t1, 10, 10, 0.0))
     b = ozetle(_okuma(t0, 0, 0, 0.0), _okuma(t1, 10, 10, 0.0))
     assert a.olcum_id != b.olcum_id
+
+
+def test_sayac_sifirlaninca_yeni_sayac_uretimdir() -> None:
+    t0 = datetime(2026, 6, 30, 8, 0, tzinfo=UTC)
+    p = ozetle(_okuma(t0, 1000, 990, 40.0), _okuma(t0 + timedelta(minutes=5), 12, 11, 1.0))
+    assert (p.toplam_adet, p.saglam_adet, p.durus_sure_dk) == (12, 11, 1.0)
