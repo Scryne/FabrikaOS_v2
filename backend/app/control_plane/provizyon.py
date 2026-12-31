@@ -15,7 +15,7 @@ from __future__ import annotations
 import asyncio
 from datetime import UTC, datetime
 
-from sqlalchemy import select, text
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -71,6 +71,15 @@ async def _public_kayit(sm: _SM, slug: str, ad: str, plan_kodu: str) -> int:
                 )
             )
         return tenant.id
+
+
+async def provizyon_tamam_mi(db: AsyncSession, slug: str) -> bool:
+    """Tohumlama son adımdır: yönetici kullanıcı yoksa provizyon yarıda kalmıştır."""
+    tablo = f'"{sema_adi(slug)}".kullanicilar'
+    if await db.scalar(select(func.to_regclass(tablo))) is None:
+        return False
+    # Şema adı sema_adi() ile doğrulanmış slug'dan gelir.
+    return bool(await db.scalar(text(f"SELECT EXISTS (SELECT 1 FROM {tablo})")))
 
 
 async def _sema_olustur(engine: AsyncEngine, slug: str) -> None:

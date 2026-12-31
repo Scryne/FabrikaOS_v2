@@ -17,7 +17,7 @@ from app import __version__
 from app.control_plane import entitlement_service
 from app.control_plane.models import Abonelik, Plan, PlatformYonetici, Tenant
 from app.control_plane.moduller import MODUL_KATALOGU, OZELLIK_KATALOGU, PLAN_KATALOGU
-from app.control_plane.provizyon import tenant_provizyonla
+from app.control_plane.provizyon import provizyon_tamam_mi, tenant_provizyonla
 from app.core.config import get_settings
 from app.core.db.tenancy import sema_adi, slug_gecerli_mi, tenant_bul
 from app.core.exceptions import CakismaHatasi, DogrulamaHatasi, KaynakBulunamadi
@@ -191,7 +191,13 @@ async def tenant_provizyon(
             "Katalogda olmayan plan",
             detaylar=[{"alan": "plan_kodu", "mesaj": f"şunlardan biri: {sorted(PLAN_KATALOGU)}"}],
         )
-    if await tenant_bul(db, govde.slug) is not None:
+    # Aynı slug için eşzamanlı ikinci istek ilkinin bitmesini bekler, sonra 409 alır.
+    await db.execute(
+        select(func.pg_advisory_xact_lock(func.hashtextextended(f"provizyon:{govde.slug}", 0)))
+    )
+    mevcut = await tenant_bul(db, govde.slug)
+    # Önceki deneme şema/göç adımında düştüyse public kayıt kalır; 409 dönmek o slug'ı kilitlerdi.
+    if mevcut is not None and await provizyon_tamam_mi(db, govde.slug):
         raise CakismaHatasi("Bu slug ile tenant zaten var")
 
     tenant_id = await tenant_provizyonla(
@@ -208,9 +214,14 @@ async def tenant_provizyon(
         kaynak="tenant",
         kaynak_id=str(tenant_id),
         yonetici=yonetici,
-        detay={"slug": govde.slug, "plan_kodu": govde.plan_kodu},
+        detay={"slug": govde.slug, "plan_kodu": govde.plan_kodu, "devam": mevcut is not None},
     )
-    return await tenant_getir(db, tenant_id)
+    tenant = await tenant_getir(db, tenant_id)
+    if mevcut is not None:  # yarım kalan kayıt ilk denemenin ad/planını taşır
+        tenant.ad = govde.ad
+        if (abonelik := _son_abonelik(tenant)) is not None:
+            abonelik.plan_kodu = govde.plan_kodu
+    return tenant
 
 
 async def tenant_guncelle(

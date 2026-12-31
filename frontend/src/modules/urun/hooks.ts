@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { App } from 'antd';
 
-import { ApiHata, istek, PREFIX } from '@/api/client';
+import { ApiHata, istek, PREFIX, istekHepsi } from '@/api/client';
 import type { SayfaParam } from '@/api/sayfalama';
 import type { components } from '@/api/types.gen';
 import { useSayfaliSorgu } from '@/modules/ortak/useSayfaliSorgu';
@@ -42,7 +42,7 @@ export function useUrunler(param: SayfaParam) {
 export function useUrunSecenekleri(etkin = true) {
   return useQuery({
     queryKey: [...URUN_ANAHTAR.urunler, 'secenek'],
-    queryFn: () => istek<Urun[]>('GET', `${PREFIX}/urunler?sayfa=1&adet=100&aktif=true`),
+    queryFn: () => istekHepsi<Urun>(`${PREFIX}/urunler?aktif=true`),
     enabled: etkin,
   });
 }
@@ -51,7 +51,7 @@ export function useUrunSecenekleri(etkin = true) {
 export function useMalzemeSecenekleri(etkin = true) {
   return useQuery({
     queryKey: ['malzemeler', 'secenek'],
-    queryFn: () => istek<Malzeme[]>('GET', `${PREFIX}/malzemeler?sayfa=1&adet=100`),
+    queryFn: () => istekHepsi<Malzeme>(`${PREFIX}/malzemeler`),
     enabled: etkin,
   });
 }

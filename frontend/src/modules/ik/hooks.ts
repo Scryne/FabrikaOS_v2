@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { App } from 'antd';
 
-import { ApiHata, istek, PREFIX } from '@/api/client';
+import { ApiHata, istek, PREFIX, istekHepsi } from '@/api/client';
 import type { SayfaParam } from '@/api/sayfalama';
 import type { components } from '@/api/types.gen';
 import { useSayfaliSorgu } from '@/modules/ortak/useSayfaliSorgu';
@@ -44,12 +44,11 @@ export function useIkOzet() {
   });
 }
 
-/** İzin board'u için tek çekim (istemcide gruplama + KPI): en güncel 100 izin talebi. */
+/** İzin board'u için tek çekim (istemcide gruplama + KPI): bütün kayıtlar (sayfa sayfa). */
 export function useIzinPano() {
   return useQuery({
     queryKey: [...IK_ANAHTAR.izinler, 'pano'],
-    queryFn: () =>
-      istek<IzinTalebi[]>('GET', `${PREFIX}/izin-talepleri?sayfa=1&adet=100&siralama=id&yon=desc`),
+    queryFn: () => istekHepsi<IzinTalebi>(`${PREFIX}/izin-talepleri?siralama=id&yon=desc`),
   });
 }
 

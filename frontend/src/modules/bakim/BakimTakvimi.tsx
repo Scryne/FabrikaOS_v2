@@ -10,7 +10,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Badge, Calendar } from 'antd';
 import type { Dayjs } from 'dayjs';
 
-import { istek, PREFIX } from '@/api/client';
+import { istekHepsi, PREFIX } from '@/api/client';
 import type { IzinTalebi } from '@/modules/ik/hooks';
 import { useAuthStore } from '@/store/authStore';
 
@@ -64,8 +64,7 @@ export function BakimTakvimi({ planlar }: { planlar: BakimPlani[] }) {
   // Onaylı izinler (yalnız ik:oku olan kullanıcıda; yoksa takvim salt bakım gösterir).
   const { data: izinler } = useQuery({
     queryKey: ['izin-talepleri', 'takvim'],
-    queryFn: () =>
-      istek<IzinTalebi[]>('GET', `${PREFIX}/izin-talepleri?sayfa=1&adet=100&durum=onaylandi`),
+    queryFn: () => istekHepsi<IzinTalebi>(`${PREFIX}/izin-talepleri?durum=onaylandi`),
     enabled: ikOku,
   });
 

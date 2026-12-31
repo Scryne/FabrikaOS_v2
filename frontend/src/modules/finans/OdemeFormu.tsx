@@ -10,7 +10,7 @@ import { DatePicker, Form, Input, InputNumber, Modal, Segmented, Select } from '
 import dayjs, { type Dayjs } from 'dayjs';
 
 import { yeniAnahtar } from '@/api/client';
-import { useFirmalar } from '@/modules/crm/hooks';
+import { useFirmaSecenekleri } from '@/modules/kimlik/hooks';
 import { useAuthStore } from '@/store/authStore';
 
 import { type Fatura, paraBicim, useFaturalar, useOdemeOlustur } from './hooks';
@@ -47,7 +47,7 @@ export function OdemeFormu({
   // Pencere başına tek anahtar: aynı formun tekrar gönderimi aynı ödemeyi döndürür.
   const anahtar = useMemo(() => (acik ? yeniAnahtar() : ''), [acik]);
 
-  const firmalar = useFirmalar({ sayfa: 1, adet: 100, siralama: 'ad', yon: 'asc' });
+  const firmalar = useFirmaSecenekleri(acik);
   const aciklar = useFaturalar({
     sayfa: 1,
     adet: 100,
@@ -128,7 +128,7 @@ export function OdemeFormu({
             disabled={!!fatura}
             optionFilterProp="label"
             loading={firmalar.isPending}
-            options={(firmalar.data?.veri ?? []).map((f) => ({ value: f.id, label: f.ad }))}
+            options={(firmalar.data ?? []).map((f) => ({ value: f.id, label: f.ad }))}
             onChange={() => form.setFieldValue('fatura_id', undefined)}
             aria-label={t('finans.firma')}
           />

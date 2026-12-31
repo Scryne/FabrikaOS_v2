@@ -10,7 +10,7 @@ import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, DatePicker, Form, Input, InputNumber, Modal, Select } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 
-import { useFirmalar } from '@/modules/crm/hooks';
+import { useFirmaSecenekleri } from '@/modules/kimlik/hooks';
 import { useMakineSecenekleri } from '@/modules/uretim/hooks';
 import { useUrunSecenekleri } from '@/modules/urun/hooks';
 
@@ -36,7 +36,7 @@ export function SiparisFormu({
 }) {
   const { t } = useTranslation();
   const [form] = Form.useForm<FormDeger>();
-  const firmalar = useFirmalar({ sayfa: 1, adet: 100, siralama: 'ad', yon: 'asc' });
+  const firmalar = useFirmaSecenekleri(acik);
   const urunler = useUrunSecenekleri(acik);
   const makineler = useMakineSecenekleri();
   const olustur = useSiparisOlustur();
@@ -61,7 +61,7 @@ export function SiparisFormu({
     }
   }, [acik, duzenlenen, form]);
 
-  const musteriler = (firmalar.data?.veri ?? [])
+  const musteriler = (firmalar.data ?? [])
     .filter((f) => f.tip === 'musteri' || f.tip === 'her_ikisi')
     .map((f) => ({ value: f.id, label: f.ad }));
 

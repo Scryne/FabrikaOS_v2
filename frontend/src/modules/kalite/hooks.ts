@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { App } from 'antd';
 
-import { ApiHata, istek, PREFIX } from '@/api/client';
+import { ApiHata, istek, PREFIX, istekHepsi } from '@/api/client';
 import type { SayfaParam } from '@/api/sayfalama';
 import type { components } from '@/api/types.gen';
 import { useSayfaliSorgu } from '@/modules/ortak/useSayfaliSorgu';
@@ -44,12 +44,11 @@ export function useKaliteOzet() {
   });
 }
 
-/** CAPA board için tek çekim (istemcide gruplama): en güncel 100 uygunsuzluk. */
+/** CAPA board için tek çekim (istemcide gruplama): bütün kayıtlar (sayfa sayfa). */
 export function useUygunsuzlukPano() {
   return useQuery({
     queryKey: KALITE_ANAHTAR.uygunsuzlukPano,
-    queryFn: () =>
-      istek<Uygunsuzluk[]>('GET', `${PREFIX}/uygunsuzluklar?sayfa=1&adet=100&siralama=id&yon=desc`),
+    queryFn: () => istekHepsi<Uygunsuzluk>(`${PREFIX}/uygunsuzluklar?siralama=id&yon=desc`),
   });
 }
 

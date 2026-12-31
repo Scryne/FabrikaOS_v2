@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator
 
+import pytest
 import pytest_asyncio
 from httpx import AsyncClient
 from sqlalchemy import select
@@ -214,3 +215,33 @@ async def test_yasam_dongusu_denetim_izine_yazilir(
         .all()
     )
     assert "provizyon" in eylemler
+
+
+async def test_yarida_kalan_provizyon_yeniden_denenebilir(
+    platform_db: None,  # noqa: F811
+    kurulu_istemci: AsyncClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    h = await platform_giris(kurulu_istemci)
+
+    def dus(*_a: object, **_k: object) -> None:
+        raise RuntimeError("göç adımı düştü")
+
+    with monkeypatch.context() as m:
+        m.setattr("app.core.db.fanout.tenant_yukselt_tek", dus)
+        govde = {
+            "slug": "yarim17",
+            "ad": "Yarım",
+            "plan_kodu": "temel",
+            "admin_eposta": "admin@yarim17.test",
+            "admin_parola": "Parola12345!",
+        }
+        with pytest.raises(RuntimeError):
+            await kurulu_istemci.post(TENANTLAR, json=govde, headers=h)
+
+    veri = await _tenant_ac(kurulu_istemci, h, "yarim17", plan="kurumsal")
+    assert (veri["ad"], veri["plan_kodu"]) == ("Yarim17 Fabrika", "kurumsal")
+    assert await _tenant_giris(kurulu_istemci, "yarim17") == 200
+    # Tamamlandıktan sonra aynı slug yine 409: ikinci provizyon var olan tenant'ı ele geçiremez.
+    r = await kurulu_istemci.post(TENANTLAR, json={**govde, "admin_eposta": "x@y.test"}, headers=h)
+    assert r.status_code == 409

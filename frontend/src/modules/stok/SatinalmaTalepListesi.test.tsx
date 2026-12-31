@@ -7,6 +7,10 @@ import '@/i18n';
 import { SatinalmaTalepListesi } from './SatinalmaTalepListesi';
 
 // S25-B: talep çekmecesi sipariş hook'larını kullanır (ağsız test için sahte).
+vi.mock('./depoHooks', () => ({
+  useMalzemeSecenekleri: () => ({ data: [], isPending: false }),
+}));
+
 vi.mock('./siparisHooks', () => ({
   SiparisPim: () => null,
   useSiparisler: () => ({ data: [], isPending: false }),

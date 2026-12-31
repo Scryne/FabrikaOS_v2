@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { App } from 'antd';
 
-import { ApiHata, istek, istekTekil, istekSayfali, PREFIX } from '@/api/client';
+import { ApiHata, istek, istekTekil, PREFIX, istekHepsi } from '@/api/client';
 
 import { STOK_ANAHTAR, type Malzeme } from './hooks';
 
@@ -114,12 +114,11 @@ export function useBakiyeler(lokasyonId?: number) {
   });
 }
 
-/** Sayım satırı eklerken malzeme seçimi (ilk 200 aktif kart). */
+/** Sayım satırı eklerken malzeme seçimi (bütün aktif kartlar). */
 export function useMalzemeSecenekleri() {
   return useQuery({
     queryKey: DEPO_ANAHTAR.malzemeSecenek,
-    queryFn: async () =>
-      (await istekSayfali<Malzeme>(`${PREFIX}/malzemeler?sayfa=1&adet=200`)).veri,
+    queryFn: () => istekHepsi<Malzeme>(`${PREFIX}/malzemeler`),
     staleTime: 60_000,
   });
 }

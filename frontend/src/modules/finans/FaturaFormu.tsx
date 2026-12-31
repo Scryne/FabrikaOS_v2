@@ -20,7 +20,7 @@ import {
 } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 
-import { useFirmalar } from '@/modules/crm/hooks';
+import { useFirmaSecenekleri } from '@/modules/kimlik/hooks';
 
 import { faturaToplami } from './durum';
 import { type Fatura, paraBicim, useFaturaGuncelle, useFaturaOlustur } from './hooks';
@@ -61,8 +61,8 @@ export function FaturaFormu({
   const tur = Form.useWatch('tur', form) ?? 'satis';
   const kalemler = Form.useWatch('kalemler', form) ?? [];
   const toplam = faturaToplami(kalemler);
-  const firmalar = useFirmalar({ sayfa: 1, adet: 100, siralama: 'ad', yon: 'asc' });
-  const secenekler = (firmalar.data?.veri ?? [])
+  const firmalar = useFirmaSecenekleri(acik);
+  const secenekler = (firmalar.data ?? [])
     .filter((f) => (tur === 'satis' ? f.tip !== 'tedarikci' : f.tip !== 'musteri'))
     .map((f) => ({ value: f.id, label: f.ad }));
 

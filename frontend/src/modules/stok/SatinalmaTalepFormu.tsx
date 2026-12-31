@@ -1,13 +1,14 @@
 /**
  * Satınalma talebi oluşturma formu (modal) — dinamik çok-kalemli ``Form.List``.
- * Her kalem: malzeme (Select, en güncel 100), miktar, birim, tahmini birim fiyat.
+ * Her kalem: malzeme (Select), miktar, birim, tahmini birim fiyat.
  */
 
 import { useTranslation } from 'react-i18next';
 import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, Form, Input, InputNumber, Modal, Select, Space } from 'antd';
 
-import { useMalzemeler, useTalepOlustur } from './hooks';
+import { useMalzemeSecenekleri } from './depoHooks';
+import { useTalepOlustur } from './hooks';
 
 const BIRIMLER = [
   'adet',
@@ -28,8 +29,8 @@ export function SatinalmaTalepFormu({ acik, kapat }: { acik: boolean; kapat: () 
   const { t } = useTranslation();
   const [form] = Form.useForm();
   const olustur = useTalepOlustur();
-  const { data: malzemeler } = useMalzemeler({ sayfa: 1, adet: 100 });
-  const secenekler = (malzemeler?.veri ?? []).map((m) => ({
+  const { data: malzemeler } = useMalzemeSecenekleri();
+  const secenekler = (malzemeler ?? []).map((m) => ({
     value: m.id,
     label: `${m.kod} — ${m.ad}`,
   }));

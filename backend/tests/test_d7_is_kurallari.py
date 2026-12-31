@@ -339,6 +339,8 @@ async def test_bakim_taramasi_iki_acik_emirde_dusmez_ve_kapanis_plani_gunceller(
     durum = await _sorgu("SELECT durum FROM is_emirleri WHERE id = $1", emirler[0])
     assert durum == "kapandi"
     assert await _sorgu("SELECT son_bakim_tarihi FROM bakim_planlari WHERE id = $1", pid)
+    # Vadesi geçmiş plan bırakılmaz: sonraki dosyaların vade taraması onu da sayardı.
+    await _sorgu("UPDATE bakim_planlari SET sonraki_bakim_tarihi = NULL WHERE id = $1", pid)
 
 
 # ── Çıktılar ve ayarlar ──────────────────────────────────────────────────────

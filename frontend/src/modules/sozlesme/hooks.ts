@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { App } from 'antd';
 
-import { ApiHata, istek, PREFIX } from '@/api/client';
+import { ApiHata, istek, PREFIX, istekHepsi } from '@/api/client';
 import type { SayfaParam } from '@/api/sayfalama';
 import type { components } from '@/api/types.gen';
 import { useSayfaliSorgu } from '@/modules/ortak/useSayfaliSorgu';
@@ -32,12 +32,11 @@ export function useSozlesmeOzet() {
   });
 }
 
-/** Board için tek çekim (istemcide gruplama): en güncel 100 sözleşme. */
+/** Board için tek çekim (istemcide gruplama): bütün kayıtlar (sayfa sayfa). */
 export function useSozlesmePano() {
   return useQuery({
     queryKey: SOZLESME_ANAHTAR.pano,
-    queryFn: () =>
-      istek<Sozlesme[]>('GET', `${PREFIX}/sozlesmeler?sayfa=1&adet=100&siralama=id&yon=desc`),
+    queryFn: () => istekHepsi<Sozlesme>(`${PREFIX}/sozlesmeler?siralama=id&yon=desc`),
   });
 }
 

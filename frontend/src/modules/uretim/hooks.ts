@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { App } from 'antd';
 
-import { ApiHata, istek, istekTekil, PREFIX } from '@/api/client';
+import { ApiHata, istek, istekTekil, PREFIX, istekHepsi } from '@/api/client';
 import type { SayfaParam } from '@/api/sayfalama';
 import type { components } from '@/api/types.gen';
 import { useSayfaliSorgu } from '@/modules/ortak/useSayfaliSorgu';
@@ -47,8 +47,7 @@ export function useUretimOzet() {
 export function useMakineSecenekleri(etkin = true) {
   return useQuery({
     queryKey: [...URETIM_ANAHTAR.makineler, 'secenek'],
-    queryFn: () =>
-      istek<Makine[]>('GET', `${PREFIX}/makineler?sayfa=1&adet=100&siralama=kod&yon=asc`),
+    queryFn: () => istekHepsi<Makine>(`${PREFIX}/makineler?siralama=kod&yon=asc`),
     enabled: etkin,
   });
 }

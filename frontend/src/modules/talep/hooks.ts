@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { App } from 'antd';
 
-import { ApiHata, istek, PREFIX } from '@/api/client';
+import { ApiHata, istek, PREFIX, istekHepsi } from '@/api/client';
 import type { SayfaParam } from '@/api/sayfalama';
 import type { components } from '@/api/types.gen';
 import { useSayfaliSorgu } from '@/modules/ortak/useSayfaliSorgu';
@@ -31,12 +31,11 @@ export function useTalepOzet() {
   });
 }
 
-/** Board için tek çekim (istemcide gruplama): en güncel 100 talep. */
+/** Board için tek çekim (istemcide gruplama): bütün kayıtlar (sayfa sayfa). */
 export function useTalepPano() {
   return useQuery({
     queryKey: TALEP_ANAHTAR.pano,
-    queryFn: () =>
-      istek<Talep[]>('GET', `${PREFIX}/talepler?sayfa=1&adet=100&siralama=id&yon=desc`),
+    queryFn: () => istekHepsi<Talep>(`${PREFIX}/talepler?siralama=id&yon=desc`),
   });
 }
 

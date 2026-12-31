@@ -160,6 +160,27 @@ export function yeniAnahtar(): string {
       ).join('');
 }
 
+const TUM_SAYFA_ADET = 100;
+
+/**
+ * Listenin bütün sayfalarını okur (seçim listeleri, panolar, istemcide hesaplanan özetler).
+ * Tek sayfa okumak 100'den sonraki kaydı sessizce düşürüyordu: 101. makine seçilemiyor, KPI
+ * toplamı 100'de kalıyordu. ``yol`` sayfa parametresi içermez.
+ */
+export async function istekHepsi<T>(yol: string): Promise<T[]> {
+  const sayfa = (n: number) =>
+    istekSayfali<T>(`${yol}${yol.includes('?') ? '&' : '?'}sayfa=${n}&adet=${TUM_SAYFA_ADET}`);
+  const ilk = await sayfa(1);
+  const sonuc = [...ilk.veri];
+  const sayfaSayisi = Math.ceil((ilk.meta?.toplam ?? 0) / TUM_SAYFA_ADET);
+  const ESZAMANLI = 4;
+  for (let n = 2; n <= sayfaSayisi; n += ESZAMANLI) {
+    const grup = Array.from({ length: Math.min(ESZAMANLI, sayfaSayisi - n + 1) }, (_, i) => n + i);
+    for (const s of await Promise.all(grup.map(sayfa))) sonuc.push(...s.veri);
+  }
+  return sonuc;
+}
+
 const bekleyenAnahtar = new Map<string, string>();
 
 /**

@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { App } from 'antd';
 
-import { ApiHata, istek, PREFIX } from '@/api/client';
+import { ApiHata, istek, PREFIX, istekHepsi } from '@/api/client';
 import type { components } from '@/api/types.gen';
 
 import { IK_ANAHTAR, type Personel } from './hooks';
@@ -35,8 +35,7 @@ function useHata() {
 export function usePersonelSecenekleri(etkin = true) {
   return useQuery({
     queryKey: IK26_ANAHTAR.secenekler,
-    queryFn: () =>
-      istek<Personel[]>('GET', `${PREFIX}/personeller?sayfa=1&adet=100&siralama=ad&yon=asc`),
+    queryFn: () => istekHepsi<Personel>(`${PREFIX}/personeller?siralama=ad&yon=asc`),
     enabled: etkin,
   });
 }

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Kullanici } from '@/store/authStore';
 import { useAuthStore } from '@/store/authStore';
 
-import { ApiHata, istek, istekSayfali, istekTekil } from './client';
+import { ApiHata, istek, istekHepsi, istekSayfali, istekTekil } from './client';
 import { refreshOku, refreshSakla } from './jeton';
 import { tenantSakla } from './tenant';
 
@@ -166,6 +166,23 @@ describe('istekTekil', () => {
     expect(a).toBeTruthy();
     expect(b).toBe(a);
     expect(c).not.toBe(a);
+    vi.unstubAllGlobals();
+  });
+});
+
+describe('istekHepsi', () => {
+  it('100 kaydı aşan listenin bütün sayfalarını sırayla birleştirir', async () => {
+    const fetchMock = vi.fn((url: string) => {
+      const sayfa = Number(new URL(url).searchParams.get('sayfa'));
+      const veri = Array.from({ length: sayfa === 6 ? 7 : 100 }, (_, i) => (sayfa - 1) * 100 + i);
+      return Promise.resolve(
+        jsonCevap(200, { success: true, data: veri, meta: { sayfa, adet: 100, toplam: 507 } }),
+      );
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const hepsi = await istekHepsi<number>('/api/v1/makineler?siralama=kod');
+    expect(hepsi).toEqual(Array.from({ length: 507 }, (_, i) => i));
+    expect(fetchMock).toHaveBeenCalledTimes(6);
     vi.unstubAllGlobals();
   });
 });

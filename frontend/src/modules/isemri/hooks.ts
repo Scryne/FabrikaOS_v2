@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { App } from 'antd';
 
-import { ApiHata, istek, PREFIX } from '@/api/client';
+import { ApiHata, istek, PREFIX, istekHepsi } from '@/api/client';
 import type { SayfaParam } from '@/api/sayfalama';
 import type { components } from '@/api/types.gen';
 import { useSayfaliSorgu } from '@/modules/ortak/useSayfaliSorgu';
@@ -33,12 +33,11 @@ export function useIsEmirleri(param: SayfaParam) {
   return useSayfaliSorgu<IsEmri>(ISEMRI_ANAHTAR.liste, '/is-emirleri', param);
 }
 
-/** Kanban için (gruplama istemci tarafında): en güncel 100 iş emri tek çekimde. */
+/** Kanban için (gruplama istemci tarafında): bütün kayıtlar (sayfa sayfa). */
 export function useIsEmriPano() {
   return useQuery({
     queryKey: ISEMRI_ANAHTAR.pano,
-    queryFn: () =>
-      istek<IsEmri[]>('GET', `${PREFIX}/is-emirleri?sayfa=1&adet=100&siralama=id&yon=desc`),
+    queryFn: () => istekHepsi<IsEmri>(`${PREFIX}/is-emirleri?siralama=id&yon=desc`),
   });
 }
 
@@ -54,7 +53,7 @@ export function useIsEmri(id: number) {
 export function useKullaniciSecenekleri(etkin: boolean) {
   return useQuery({
     queryKey: ISEMRI_ANAHTAR.kullanicilar,
-    queryFn: () => istek<Kullanici[]>('GET', `${PREFIX}/kullanicilar?sayfa=1&adet=100`),
+    queryFn: () => istekHepsi<Kullanici>(`${PREFIX}/kullanicilar`),
     enabled: etkin,
   });
 }

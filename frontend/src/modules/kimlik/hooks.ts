@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { App } from 'antd';
 
-import { ApiHata, istek, PREFIX } from '@/api/client';
+import { ApiHata, istek, PREFIX, istekHepsi } from '@/api/client';
 import type { SayfaParam } from '@/api/sayfalama';
 import type { components } from '@/api/types.gen';
 import { useSayfaliSorgu } from '@/modules/ortak/useSayfaliSorgu';
@@ -55,7 +55,7 @@ type Firma = components['schemas']['FirmaCevapDTO'];
 export function useFirmaSecenekleri(etkin: boolean) {
   return useQuery({
     queryKey: ['firmalar', 'secenekler'],
-    queryFn: () => istek<Firma[]>('GET', `${PREFIX}/firmalar?adet=100`),
+    queryFn: () => istekHepsi<Firma>(`${PREFIX}/firmalar?siralama=ad&yon=asc`),
     enabled: etkin,
   });
 }

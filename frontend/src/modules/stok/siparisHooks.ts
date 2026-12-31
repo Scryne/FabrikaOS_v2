@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { App } from 'antd';
 
-import { ApiHata, istek, istekIndir, istekSayfali, PREFIX } from '@/api/client';
+import { ApiHata, istek, istekIndir, PREFIX, istekHepsi } from '@/api/client';
 import { pimUret } from '@/components/DurumPim';
 import { RENKLER } from '@/tema/tema';
 
@@ -167,9 +167,7 @@ export function useEslesmemisKabuller(etkin = true) {
 export function useTedarikciler(etkin = true) {
   return useQuery({
     queryKey: SIPARIS_ANAHTAR.tedarikciler,
-    queryFn: async () =>
-      (await istekSayfali<TedarikciSecenek>(`${PREFIX}/firmalar?tip=tedarikci&sayfa=1&adet=100`))
-        .veri,
+    queryFn: () => istekHepsi<TedarikciSecenek>(`${PREFIX}/firmalar?tip=tedarikci`),
     enabled: etkin,
     staleTime: 60_000,
   });

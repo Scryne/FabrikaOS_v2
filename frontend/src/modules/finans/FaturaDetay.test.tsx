@@ -51,8 +51,8 @@ const fatura: Fatura = {
   ],
 };
 
-vi.mock('@/modules/crm/hooks', () => ({
-  useFirmalar: () => ({ data: { veri: [] }, isPending: false }),
+vi.mock('@/modules/kimlik/hooks', () => ({
+  useFirmaSecenekleri: () => ({ data: [], isPending: false }),
 }));
 
 vi.mock('./hooks', async (asil) => {
