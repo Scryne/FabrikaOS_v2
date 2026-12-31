@@ -449,7 +449,7 @@ async def karakteristik_ekle(
         kullanici=kullanici,
     )
     db.expire(p)
-    return basari(await _plan_detay(db, await servis.plan_getir(db, p.id)))
+    return basari(await _plan_detay(db, await servis.plan_getir(db, plan_id)))
 
 
 # ── SPC ──────────────────────────────────────────────────────────────────────

@@ -202,6 +202,16 @@ async def test_olcum_dogrulamalari(kurulu_istemci: AsyncClient) -> None:
     assert r.status_code == 422
 
 
+async def test_plana_sonradan_karakteristik_eklenir(kurulu_istemci: AsyncClient) -> None:
+    h = await _giris(kurulu_istemci, ALFA)
+    pid, _kid = await _plan(kurulu_istemci, h, None)
+    r = await kurulu_istemci.post(
+        f"{API}/kontrol-planlari/{pid}/karakteristikler", json={"ad": "Boy"}, headers=h
+    )
+    assert r.status_code == 201, r.text
+    assert [k["ad"] for k in r.json()["data"]["karakteristikler"]] == ["Mil çapı", "Boy"]
+
+
 async def test_esanli_olcumler_sira_benzersiz(kurulu_istemci: AsyncClient) -> None:
     h = await _giris(kurulu_istemci, ALFA)
     _pid, kid = await _plan(kurulu_istemci, h, None)
