@@ -1612,6 +1612,13 @@
     "miktar_birim": "Miktar / birim"
   },
   "guvenlik": {
+    "parola_baslik": "Parola",
+    "parola_eski": "Mevcut parola",
+    "parola_yeni": "Yeni parola",
+    "parola_tekrar": "Yeni parola (tekrar)",
+    "parola_uyusmuyor": "Parolalar aynı değil",
+    "parola_degistir": "Parolayı değiştir",
+    "parola_degisti": "Parola değiştirildi. Diğer cihazlardaki oturumlar kapatıldı.",
     "baslik": "Güvenlik",
     "aciklama": "İki aşamalı doğrulama ve oturum açtığınız cihazlar.",
     "iki_asama_baslik": "İki aşamalı doğrulama (2FA)",

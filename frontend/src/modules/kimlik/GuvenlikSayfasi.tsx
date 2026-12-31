@@ -1,7 +1,7 @@
 /**
  * Güvenlik ekranı (S23 / ADR-0022) — kişisel yüzey: izin gerekmez, oturum yeterli.
  *
- * İki panel:
+ * Üç panel (ortada parola değiştirme):
  * 1. **İki aşamalı doğrulama** — kurulum sihirbazı (QR + kurtarma kodları) / kapatma
  *    (parola + kod ister; geri alınamaz olduğu için onay modalı).
  * 2. **Oturumlar & cihazlar** — aktif refresh oturumları; uzaktan sonlandırma. Mevcut
@@ -24,6 +24,7 @@ import { SayfaKapsayici } from '@/components/SayfaKapsayici';
 import { useAuthStore } from '@/store/authStore';
 
 import { IkiAsamaKurulum } from './IkiAsamaKurulum';
+import { ParolaDegistirme } from './ParolaDegistirme';
 
 const OTURUM_ANAHTAR = ['kimlik-oturumlar'] as const;
 
@@ -159,6 +160,10 @@ export function GuvenlikSayfasi() {
               )}
             </Space>
           )}
+        </PanelKart>
+
+        <PanelKart baslik={t('guvenlik.parola_baslik')}>
+          <ParolaDegistirme oturumAnahtari={OTURUM_ANAHTAR} />
         </PanelKart>
 
         <PanelKart baslik={t('guvenlik.oturumlar_baslik')} govdeDolgu={0}>

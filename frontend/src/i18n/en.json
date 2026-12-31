@@ -1612,6 +1612,13 @@
     "miktar_birim": "Qty / unit"
   },
   "guvenlik": {
+    "parola_baslik": "Password",
+    "parola_eski": "Current password",
+    "parola_yeni": "New password",
+    "parola_tekrar": "New password (again)",
+    "parola_uyusmuyor": "The passwords do not match",
+    "parola_degistir": "Change password",
+    "parola_degisti": "Password changed. Sessions on your other devices were closed.",
     "baslik": "Security",
     "aciklama": "Two-factor authentication and the devices you are signed in on.",
     "iki_asama_baslik": "Two-factor authentication (2FA)",
