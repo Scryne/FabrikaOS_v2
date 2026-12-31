@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { App } from 'antd';
 
-import { ApiHata, istek, PREFIX } from '@/api/client';
+import { ApiHata, istek, istekTekil, PREFIX } from '@/api/client';
 import type { SayfaParam } from '@/api/sayfalama';
 import type { components } from '@/api/types.gen';
 import { useSayfaliSorgu } from '@/modules/ortak/useSayfaliSorgu';
@@ -159,7 +159,7 @@ export function useUretimGiris() {
   const hataGoster = useHataGoster();
   return useMutation({
     mutationFn: (govde: UretimGiris) =>
-      istek<UretimVerisi>('POST', `${PREFIX}/uretim-verileri`, govde),
+      istekTekil<UretimVerisi>(`${PREFIX}/uretim-verileri`, govde),
     onSuccess: (_veri, govde) => {
       void qc.invalidateQueries({ queryKey: URETIM_ANAHTAR.uretim });
       void qc.invalidateQueries({ queryKey: URETIM_ANAHTAR.oeeOzet });

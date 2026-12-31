@@ -20,14 +20,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.audit import denetim_yaz
 from app.core.db.session import get_session
 from app.core.deps import izin_gerekli, modul_veya_ozellik_gerekli, tenant_cozumle
-from app.core.exceptions import KaynakBulunamadi
+from app.core.exceptions import DogrulamaHatasi, KaynakBulunamadi
 from app.core.guncelle import alanlari_uygula
 from app.core.responses import Zarf, basari, sayfali
 from app.kimlik.models import Kullanici
 from app.modules.entegrasyon import repository, service
 from app.modules.entegrasyon.birimler import OLAY_TURU_KATALOGU
 from app.modules.entegrasyon.imza import gizli_anahtar_uret
-from app.modules.entegrasyon.models import WebhookAboneligi, WebhookTeslimati
+from app.modules.entegrasyon.models import TESLIMAT_DURUMLARI, WebhookAboneligi, WebhookTeslimati
 from app.modules.entegrasyon.schemas import (
     OlayTuruCevapDTO,
     TeslimatCevapDTO,
@@ -99,6 +99,13 @@ async def teslimat_listele(
 ) -> dict[str, Any]:
     sayfa = max(sayfa, 1)
     adet = min(max(adet, 1), 100)
+    if durum is not None and durum not in TESLIMAT_DURUMLARI:
+        raise DogrulamaHatasi(
+            "Geçersiz teslimat durumu",
+            detaylar=[
+                {"alan": "durum", "mesaj": f"Geçerli: {', '.join(sorted(TESLIMAT_DURUMLARI))}"}
+            ],
+        )
     kayitlar, toplam = await repository.teslimat_listele(
         db, sayfa=sayfa, adet=adet, abonelik_id=abonelik_id, durum=durum
     )

@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { DatePicker, Form, Input, InputNumber, Modal, Segmented, Select } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 
+import { yeniAnahtar } from '@/api/client';
 import { useFirmalar } from '@/modules/crm/hooks';
 import { useAuthStore } from '@/store/authStore';
 
@@ -44,7 +45,7 @@ export function OdemeFormu({
   const tur = Form.useWatch('tur', form) ?? varsayilanTur;
   const firmaId = Form.useWatch('firma_id', form);
   // Pencere başına tek anahtar: aynı formun tekrar gönderimi aynı ödemeyi döndürür.
-  const anahtar = useMemo(() => (acik ? crypto.randomUUID() : ''), [acik]);
+  const anahtar = useMemo(() => (acik ? yeniAnahtar() : ''), [acik]);
 
   const firmalar = useFirmalar({ sayfa: 1, adet: 100, siralama: 'ad', yon: 'asc' });
   const aciklar = useFaturalar({

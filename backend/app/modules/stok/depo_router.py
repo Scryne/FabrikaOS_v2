@@ -7,6 +7,7 @@ düşer; transfer ve sayım gerçek zamanlı ``stok.hareket`` yayını yapar.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Header, Query, Response
@@ -121,24 +122,40 @@ def _satir(s: SayimSatiri, malzeme: Malzeme | None) -> dict[str, Any]:
 
 
 async def _sayim_detay(db: AsyncSession, oturum: SayimOturumu) -> dict[str, Any]:
-    satirlar = list(
-        (
-            await db.execute(
-                select(SayimSatiri)
-                .where(SayimSatiri.oturum_id == oturum.id)
-                .order_by(SayimSatiri.id)
-            )
-        ).scalars()
-    )
+    return (await _sayim_detaylari(db, [oturum]))[0]
+
+
+async def _sayim_detaylari(
+    db: AsyncSession, oturumlar: Sequence[SayimOturumu]
+) -> list[dict[str, Any]]:
+    """Satır, malzeme ve lokasyonlar bütün liste için birer sorguda (oturum başına sorgu yok)."""
+    gruplar: dict[int, list[SayimSatiri]] = {o.id: [] for o in oturumlar}
+    for s in await db.scalars(
+        select(SayimSatiri).where(SayimSatiri.oturum_id.in_(gruplar)).order_by(SayimSatiri.id)
+    ):
+        gruplar[s.oturum_id].append(s)
+    malzeme_idler = {s.malzeme_id for satirlar in gruplar.values() for s in satirlar}
     malzemeler = {
-        m.id: m
-        for m in (
-            await db.execute(
-                select(Malzeme).where(Malzeme.id.in_([s.malzeme_id for s in satirlar] or [0]))
-            )
-        ).scalars()
+        m.id: m for m in await db.scalars(select(Malzeme).where(Malzeme.id.in_(malzeme_idler)))
     }
-    lok = await db.get(Lokasyon, oturum.lokasyon_id)
+    lokasyonlar = {
+        x.id: x
+        for x in await db.scalars(
+            select(Lokasyon).where(Lokasyon.id.in_({o.lokasyon_id for o in oturumlar}))
+        )
+    }
+    return [
+        _sayim_cevap(o, gruplar[o.id], malzemeler, lokasyonlar.get(o.lokasyon_id))
+        for o in oturumlar
+    ]
+
+
+def _sayim_cevap(
+    oturum: SayimOturumu,
+    satirlar: list[SayimSatiri],
+    malzemeler: dict[int, Malzeme],
+    lok: Lokasyon | None,
+) -> dict[str, Any]:
     return {
         "id": oturum.id,
         "kod": oturum.kod,
@@ -352,7 +369,7 @@ async def sayimlar(_k: Oku, db: Oturum, durum: str | None = None) -> dict[str, A
     if durum:
         q = q.where(SayimOturumu.durum == durum)
     rows = list((await db.execute(q)).scalars())
-    return basari([await _sayim_detay(db, o) for o in rows])
+    return basari(await _sayim_detaylari(db, rows))
 
 
 @router.post("/sayimlar", status_code=201, summary="Sayım aç (lokasyon)")

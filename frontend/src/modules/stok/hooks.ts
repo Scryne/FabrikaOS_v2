@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { App } from 'antd';
 
-import { ApiHata, istek, PREFIX } from '@/api/client';
+import { ApiHata, istek, istekTekil, PREFIX } from '@/api/client';
 import type { SayfaParam } from '@/api/sayfalama';
 import type { components } from '@/api/types.gen';
 import { useSayfaliSorgu } from '@/modules/ortak/useSayfaliSorgu';
@@ -146,7 +146,7 @@ export function useStokHareketEkle() {
   const hataGoster = useHataGoster();
   return useMutation({
     mutationFn: (govde: StokHareketiOlustur) =>
-      istek<StokHareketi>('POST', `${PREFIX}/stok-hareketleri`, govde),
+      istekTekil<StokHareketi>(`${PREFIX}/stok-hareketleri`, govde),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: STOK_ANAHTAR.hareketler });
       void qc.invalidateQueries({ queryKey: STOK_ANAHTAR.malzemeler });

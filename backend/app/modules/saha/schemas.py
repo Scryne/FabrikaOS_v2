@@ -17,6 +17,9 @@ from app.core.alanlar import Sayi, Zaman
 # Desteklenen saha protokolleri (MVP'de yalnız simülasyon yazar; opcua/modbus iskelet).
 PROTOKOLLER = frozenset({"simulasyon", "opcua", "modbus"})
 
+# Tek istekte işlenecek en çok ölçüm (tek işlem; daha büyüğü parçalanarak gönderilir).
+EN_COK_OLCUM = 5000
+
 
 class OlcumPaketi(BaseModel):
     """Bir makinenin tek aralık üretim özeti (UretimVerisi şekli + idempotency kimliği)."""
@@ -63,7 +66,7 @@ class OlcumKabulDTO(BaseModel):
     """REST toplu ingestion gövdesi: bir gateway'in bir veya çok ölçümü."""
 
     cihaz_kod: str = Field(min_length=1, max_length=50)
-    olcumler: list[OlcumPaketi] = Field(min_length=1)
+    olcumler: list[OlcumPaketi] = Field(min_length=1, max_length=EN_COK_OLCUM)
 
 
 class SahaSayiDTO(BaseModel):

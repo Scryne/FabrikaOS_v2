@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { App } from 'antd';
 
-import { ApiHata, istek, istekSayfali, PREFIX } from '@/api/client';
+import { ApiHata, istek, istekTekil, istekSayfali, PREFIX } from '@/api/client';
 
 import { STOK_ANAHTAR, type Malzeme } from './hooks';
 
@@ -157,7 +157,7 @@ export function useTransfer() {
       miktar: number;
       lot_no: string;
       aciklama?: string;
-    }) => istek<unknown>('POST', `${PREFIX}/stok-transferleri`, govde),
+    }) => istekTekil<unknown>(`${PREFIX}/stok-transferleri`, govde),
     onSuccess: gecersizle,
     onError: hata,
   });

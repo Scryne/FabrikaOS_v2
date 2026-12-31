@@ -58,11 +58,25 @@ class JsonFormatter(logging.Formatter):
         return json.dumps(payload, ensure_ascii=False)
 
 
+class TokenGizle(logging.Filter):
+    """Uvicorn, istek adresini sorgu dizesiyle yazar; WS kimliği (``?token=``) günlüğe düşmesin."""
+
+    _DESEN = re.compile(r"([?&]token=)[^&\s\"]+")
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        if isinstance(record.args, tuple):
+            record.args = tuple(
+                self._DESEN.sub(r"\1***", a) if isinstance(a, str) else a for a in record.args
+            )
+        return True
+
+
 def yapilandir_loglama(level: str = "INFO") -> None:
     """Kök logger'ı JSON formatı + bağlam filtresiyle kurar."""
     handler = logging.StreamHandler(sys.stdout)
     handler.setFormatter(JsonFormatter())
     handler.addFilter(ContextFilter())
+    handler.addFilter(TokenGizle())
 
     root = logging.getLogger()
     root.handlers.clear()

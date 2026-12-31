@@ -7,7 +7,7 @@ Tüm uçlar tenant-kapsamlı + RBAC (``isg:oku``/``isg:yaz``); yazma işlemleri 
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends
@@ -103,6 +103,13 @@ async def kaza_olustur(
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
 ) -> dict[str, Any]:
     _kaza_dogrula(govde.tur, govde.agirlik)
+    if govde.olay_tarihi is not None and govde.olay_tarihi > datetime.now(UTC) + timedelta(
+        minutes=5
+    ):
+        raise DogrulamaHatasi(
+            "Olay tarihi gelecekte olamaz",
+            detaylar=[{"alan": "olay_tarihi", "mesaj": "bugünden ileri"}],
+        )
     kaza = IsKazasi(
         kod=service.kaza_gecici_kod(),
         tur=govde.tur,
@@ -185,7 +192,8 @@ async def kaza_detay(
     kaza = await repository.kaza_getir(db, kaza_id)
     if kaza is None:
         raise KaynakBulunamadi("İş kazası bulunamadı")
-    return basari(_kaza_cevap(kaza), mesaj="İş kazası detayı")
+    capa = (await _capa_haritasi(db, [kaza.id])).get(kaza.id)
+    return basari(_kaza_cevap(kaza, capa), mesaj="İş kazası detayı")
 
 
 @router.patch(
@@ -227,7 +235,8 @@ async def kaza_guncelle(
     await denetim_yaz(
         db, eylem="guncelle", kaynak="is_kazasi", kaynak_id=str(kaza.id), kullanici=kullanici
     )
-    return basari(_kaza_cevap(kaza), mesaj="İş kazası güncellendi")
+    capa = (await _capa_haritasi(db, [kaza.id])).get(kaza.id)
+    return basari(_kaza_cevap(kaza, capa), mesaj="İş kazası güncellendi")
 
 
 # --- Risk değerlendirme ---

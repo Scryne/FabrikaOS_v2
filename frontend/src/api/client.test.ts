@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Kullanici } from '@/store/authStore';
 import { useAuthStore } from '@/store/authStore';
 
-import { ApiHata, istek, istekSayfali } from './client';
+import { ApiHata, istek, istekSayfali, istekTekil } from './client';
 import { refreshOku, refreshSakla } from './jeton';
 import { tenantSakla } from './tenant';
 
@@ -146,5 +146,26 @@ describe('api client interceptor', () => {
     expect(hata).toBeInstanceOf(ApiHata);
     expect((hata as ApiHata).durum).toBe(0);
     expect((hata as ApiHata).message).not.toContain('Failed to fetch');
+  });
+});
+
+describe('istekTekil', () => {
+  it('yanıtı kaybolan kayıt aynı anahtarla, başarıdan sonraki yeni anahtarla gider', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockImplementation(() => Promise.resolve(jsonCevap(201, basariliZarf({ id: 1 }))));
+    vi.stubGlobal('fetch', fetchMock);
+    const gonder = () => istekTekil('/api/v1/stok-hareketleri', { miktar: 5 });
+    await gonder().catch(() => {});
+    await gonder();
+    await gonder();
+    const [a, b, c] = fetchMock.mock.calls.map(
+      ([, s]) => ((s as RequestInit).headers as Record<string, string>)['Idempotency-Key'],
+    );
+    expect(a).toBeTruthy();
+    expect(b).toBe(a);
+    expect(c).not.toBe(a);
+    vi.unstubAllGlobals();
   });
 });

@@ -64,11 +64,11 @@ jobs:
       # Ruff sürümden bağımsız (hedef pyproject'te py312); iki kez koşturmak dakika harcar.
       - name: Ruff (lint)
         if: matrix.python-version == '3.15'
-        run: ruff check backend
+        run: ruff check backend edge conftest.py
 
       - name: Ruff (format kontrolü)
         if: matrix.python-version == '3.15'
-        run: ruff format --check backend
+        run: ruff format --check backend edge conftest.py
 
       - name: mypy (tip kontrolü)
         run: mypy --python-version ${{ matrix.python-version }}

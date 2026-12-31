@@ -35,6 +35,8 @@ class EnerjiTrendNoktaDTO(BaseModel):
     zaman: datetime
     toplam: float
     adet: int
+    enerji_turu: str
+    birim: str
 
 
 class EnerjiOzetDTO(BaseModel):

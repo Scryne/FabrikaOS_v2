@@ -5160,38 +5160,57 @@ export interface components {
         };
         /** Body_olcum_csv_api_v1_saha_olcumler_csv_post */
         Body_olcum_csv_api_v1_saha_olcumler_csv_post: {
-            /** Dosya */
+            /**
+             * Dosya
+             * Format: binary
+             */
             dosya: string;
         };
         /** Body_onizle_api_v1_ice_aktarma_acilis_stogu_onizle_post */
         Body_onizle_api_v1_ice_aktarma_acilis_stogu_onizle_post: {
-            /** Dosya */
+            /**
+             * Dosya
+             * Format: binary
+             */
             dosya: string;
         };
         /** Body_onizle_api_v1_ice_aktarma_firma_onizle_post */
         Body_onizle_api_v1_ice_aktarma_firma_onizle_post: {
-            /** Dosya */
+            /**
+             * Dosya
+             * Format: binary
+             */
             dosya: string;
         };
         /** Body_onizle_api_v1_ice_aktarma_makine_onizle_post */
         Body_onizle_api_v1_ice_aktarma_makine_onizle_post: {
-            /** Dosya */
+            /**
+             * Dosya
+             * Format: binary
+             */
             dosya: string;
         };
         /** Body_onizle_api_v1_ice_aktarma_malzeme_onizle_post */
         Body_onizle_api_v1_ice_aktarma_malzeme_onizle_post: {
-            /** Dosya */
+            /**
+             * Dosya
+             * Format: binary
+             */
             dosya: string;
         };
         /** Body_onizle_api_v1_ice_aktarma_personel_onizle_post */
         Body_onizle_api_v1_ice_aktarma_personel_onizle_post: {
-            /** Dosya */
+            /**
+             * Dosya
+             * Format: binary
+             */
             dosya: string;
         };
         /** Body_surum_yukle_api_v1_belgeler__belge_id__surumler_post */
         Body_surum_yukle_api_v1_belgeler__belge_id__surumler_post: {
             /**
              * Dosya
+             * Format: binary
              * @description Yüklenecek dosya
              */
             dosya: string;
@@ -5251,27 +5270,42 @@ export interface components {
         };
         /** Body_uygula_api_v1_ice_aktarma_acilis_stogu_uygula_post */
         Body_uygula_api_v1_ice_aktarma_acilis_stogu_uygula_post: {
-            /** Dosya */
+            /**
+             * Dosya
+             * Format: binary
+             */
             dosya: string;
         };
         /** Body_uygula_api_v1_ice_aktarma_firma_uygula_post */
         Body_uygula_api_v1_ice_aktarma_firma_uygula_post: {
-            /** Dosya */
+            /**
+             * Dosya
+             * Format: binary
+             */
             dosya: string;
         };
         /** Body_uygula_api_v1_ice_aktarma_makine_uygula_post */
         Body_uygula_api_v1_ice_aktarma_makine_uygula_post: {
-            /** Dosya */
+            /**
+             * Dosya
+             * Format: binary
+             */
             dosya: string;
         };
         /** Body_uygula_api_v1_ice_aktarma_malzeme_uygula_post */
         Body_uygula_api_v1_ice_aktarma_malzeme_uygula_post: {
-            /** Dosya */
+            /**
+             * Dosya
+             * Format: binary
+             */
             dosya: string;
         };
         /** Body_uygula_api_v1_ice_aktarma_personel_uygula_post */
         Body_uygula_api_v1_ice_aktarma_personel_uygula_post: {
-            /** Dosya */
+            /**
+             * Dosya
+             * Format: binary
+             */
             dosya: string;
         };
         /** CapaAcDTO */
@@ -5960,6 +5994,10 @@ export interface components {
             toplam: number;
             /** Adet */
             adet: number;
+            /** Enerji Turu */
+            enerji_turu: string;
+            /** Birim */
+            birim: string;
         };
         /** EsgDonemDTO */
         EsgDonemDTO: {
@@ -8479,6 +8517,8 @@ export interface components {
             eski_parola: string;
             /** Yeni Parola */
             yeni_parola: string;
+            /** Refresh Token */
+            refresh_token?: string | null;
         };
         /** PersonelCevapDTO */
         PersonelCevapDTO: {
@@ -15236,7 +15276,9 @@ export interface operations {
     uretim_girisi_api_v1_uretim_verileri_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };

@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.sorgu import icerir, siralama_uygula
 from app.modules.uretim.models import Makine, UretimVerisi
+from app.modules.uretim.schemas import UretimGirisDTO
 
 # Sıralanabilir kolon beyaz-listeleri (istemci adı -> kolon).
 _MAKINE_SIRALAMA = {
@@ -195,3 +196,16 @@ async def oee_ozet(
         sorgu = sorgu.where(UretimVerisi.vardiya == vardiya)
     satirlar = (await db.execute(sorgu)).all()
     return [(r[0], r[1], _topla(r[2:])) for r in satirlar]
+
+
+async def ayni_uretim(db: AsyncSession, govde: UretimGirisDTO) -> UretimVerisi | None:
+    """Gövdesi birebir aynı son kayıt (tekrar gönderilen isteğin ilk sonucu)."""
+    kosullar = [
+        getattr(UretimVerisi, alan) == deger
+        for alan, deger in govde.model_dump(exclude_none=True).items()
+    ]
+    return (
+        await db.scalars(
+            select(UretimVerisi).where(*kosullar).order_by(UretimVerisi.id.desc()).limit(1)
+        )
+    ).first()

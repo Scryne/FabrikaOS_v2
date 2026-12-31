@@ -151,6 +151,31 @@ export async function istek<T>(
   return zarf.data as T;
 }
 
+/** Tekil istek anahtarı; ``randomUUID`` düz HTTP'de (yerel ağ adresi) tanımsızdır. */
+export function yeniAnahtar(): string {
+  return crypto.randomUUID
+    ? crypto.randomUUID()
+    : Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
+        b.toString(16).padStart(2, '0'),
+      ).join('');
+}
+
+const bekleyenAnahtar = new Map<string, string>();
+
+/**
+ * Tekrarı zararlı kayıt (stok hareketi, transfer, üretim girişi). Aynı gövde başarıya kadar aynı
+ * ``Idempotency-Key`` ile gider: çift tık ya da yanıtı kaybolan istek ikinci kaydı açmaz. Başarıdan
+ * sonra bilerek girilen aynı kayıt yeni anahtar alır.
+ */
+export async function istekTekil<T>(yol: string, govde: unknown): Promise<T> {
+  const iz = `${yol} ${JSON.stringify(govde)}`;
+  const anahtar = bekleyenAnahtar.get(iz) ?? yeniAnahtar();
+  bekleyenAnahtar.set(iz, anahtar);
+  const sonuc = await istek<T>('POST', yol, govde, true, { 'Idempotency-Key': anahtar });
+  bekleyenAnahtar.delete(iz);
+  return sonuc;
+}
+
 /**
  * Açık jetonla tek seferlik istek (S23): zorunlu-2FA kurulumunda kullanıcının henüz tam
  * oturumu yoktur; ``kurulum`` işaretli geçici token'la kurulum uçlarına gidilir. Geçici

@@ -16,7 +16,12 @@ export function EnerjiTrend() {
   const { t } = useTranslation();
   const [tur, setTur] = useState('elektrik');
   const [aralik, setAralik] = useState('saat');
-  const { data } = useEnerjiTrend({ enerji_turu: tur, aralik });
+  const { data: noktalar } = useEnerjiTrend({ enerji_turu: tur, aralik });
+  // Farklı birimler (kWh, m³) aynı çizgide toplanmaz; seçili birimin serisi çizilir.
+  const birimler = useMemo(() => [...new Set((noktalar ?? []).map((n) => n.birim))], [noktalar]);
+  const [seciliBirim, setSeciliBirim] = useState<string>();
+  const birim = birimler.find((b) => b === seciliBirim) ?? birimler[0];
+  const data = useMemo(() => noktalar?.filter((n) => n.birim === birim), [noktalar, birim]);
 
   const secenek = useMemo(
     () =>
@@ -33,9 +38,17 @@ export function EnerjiTrend() {
 
   return (
     <Card
-      title={t('menu.enerji_trend')}
+      title={birim ? `${t('menu.enerji_trend')} (${birim})` : t('menu.enerji_trend')}
       extra={
         <Space>
+          {birimler.length > 1 && (
+            <Segmented
+              value={birim}
+              onChange={(v) => setSeciliBirim(String(v))}
+              options={birimler}
+              aria-label={t('enerji.birim')}
+            />
+          )}
           <Select
             value={tur}
             onChange={setTur}

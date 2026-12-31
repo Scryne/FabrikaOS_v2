@@ -2256,6 +2256,25 @@
             "OAuth2PasswordBearer": []
           }
         ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -5013,7 +5032,8 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 64
                 },
                 {
                   "type": "null"
@@ -5943,7 +5963,8 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 64
                 },
                 {
                   "type": "null"
@@ -6873,7 +6894,8 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 64
                 },
                 {
                   "type": "null"
@@ -20130,6 +20152,7 @@
         "properties": {
           "dosya": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Dosya"
           }
@@ -20144,6 +20167,7 @@
         "properties": {
           "dosya": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Dosya"
           }
@@ -20158,6 +20182,7 @@
         "properties": {
           "dosya": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Dosya"
           }
@@ -20172,6 +20197,7 @@
         "properties": {
           "dosya": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Dosya"
           }
@@ -20186,6 +20212,7 @@
         "properties": {
           "dosya": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Dosya"
           }
@@ -20200,6 +20227,7 @@
         "properties": {
           "dosya": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Dosya"
           }
@@ -20214,12 +20242,14 @@
         "properties": {
           "dosya": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Dosya",
             "description": "Yüklenecek dosya"
           },
           "aciklama": {
             "type": "string",
+            "maxLength": 1000,
             "title": "Aciklama",
             "default": ""
           }
@@ -20352,6 +20382,7 @@
         "properties": {
           "dosya": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Dosya"
           }
@@ -20366,6 +20397,7 @@
         "properties": {
           "dosya": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Dosya"
           }
@@ -20380,6 +20412,7 @@
         "properties": {
           "dosya": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Dosya"
           }
@@ -20394,6 +20427,7 @@
         "properties": {
           "dosya": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Dosya"
           }
@@ -20408,6 +20442,7 @@
         "properties": {
           "dosya": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Dosya"
           }
@@ -22187,13 +22222,23 @@
           "adet": {
             "type": "integer",
             "title": "Adet"
+          },
+          "enerji_turu": {
+            "type": "string",
+            "title": "Enerji Turu"
+          },
+          "birim": {
+            "type": "string",
+            "title": "Birim"
           }
         },
         "type": "object",
         "required": [
           "zaman",
           "toplam",
-          "adet"
+          "adet",
+          "enerji_turu",
+          "birim"
         ],
         "title": "EnerjiTrendNoktaDTO"
       },
@@ -23060,6 +23105,7 @@
             "anyOf": [
               {
                 "type": "number",
+                "maximum": 24.0,
                 "exclusiveMinimum": 0.0
               },
               {
@@ -28674,6 +28720,7 @@
               "$ref": "#/components/schemas/OlcumPaketi"
             },
             "type": "array",
+            "maxItems": 5000,
             "minItems": 1,
             "title": "Olcumler"
           }
@@ -29365,6 +29412,18 @@
             "maxLength": 128,
             "minLength": 8,
             "title": "Yeni Parola"
+          },
+          "refresh_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4096
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refresh Token"
           }
         },
         "type": "object",

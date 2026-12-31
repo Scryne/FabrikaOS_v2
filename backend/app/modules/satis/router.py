@@ -6,6 +6,7 @@ iptal ``satis:onay``. Siparişi açan onaylayamaz (görev ayrımı).
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Any, cast
@@ -14,6 +15,7 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 from sqlalchemy import Select, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.control_plane.models import Tenant
 from app.core.alanlar import Sayi
@@ -165,18 +167,45 @@ def _gecikti(s: SatisSiparisi) -> bool:
     return s.durum in ("taslak", "onaylandi") and s.teslim_tarihi < is_gunu()
 
 
-async def _cevap(db: AsyncSession, s: SatisSiparisi, *, tetikli: bool = True) -> dict[str, Any]:
+async def _adlar(db: AsyncSession, model: Any, kimlikler: set[int]) -> dict[int, Any]:
+    if not kimlikler:
+        return {}
+    return {x.id: x for x in (await db.scalars(select(model).where(model.id.in_(kimlikler))))}
+
+
+async def _cevaplar(
+    db: AsyncSession, siparisler: Sequence[SatisSiparisi], *, tetikli: bool
+) -> list[dict[str, Any]]:
+    """Firma, makine ve ürün adları bütün liste için tek sorguda (satır başına sorgu yok).
+
+    ``kalemler`` yüklenmiş gelmelidir."""
+    firmalar = await _adlar(db, Firma, {s.firma_id for s in siparisler})
+    makineler = await _adlar(db, Makine, {s.makine_id for s in siparisler if s.makine_id})
+    urunler = await _adlar(db, Urun, {k.urun_id for s in siparisler for k in s.kalemler})
+    return [
+        _siparis_cevap(
+            s,
+            firmalar.get(s.firma_id),
+            makineler.get(s.makine_id) if s.makine_id else None,
+            urunler,
+            await service.tetikler(db, s.id) if tetikli else [],
+        )
+        for s in siparisler
+    ]
+
+
+async def _cevap(db: AsyncSession, s: SatisSiparisi) -> dict[str, Any]:
     await db.refresh(s, ["kalemler"])
-    urunler = {
-        u.id: u
-        for u in (
-            await db.execute(
-                select(Urun).where(Urun.id.in_({k.urun_id for k in s.kalemler} or {0}))
-            )
-        ).scalars()
-    }
-    firma = await db.get(Firma, s.firma_id)
-    makine = await db.get(Makine, s.makine_id) if s.makine_id else None
+    return (await _cevaplar(db, [s], tetikli=True))[0]
+
+
+def _siparis_cevap(
+    s: SatisSiparisi,
+    firma: Firma | None,
+    makine: Makine | None,
+    urunler: dict[int, Urun],
+    tetikler: list[dict[str, Any]],
+) -> dict[str, Any]:
     fiyatli = [k for k in s.kalemler if k.birim_fiyat is not None]
     tutar = (
         float(sum((k.miktar * k.birim_fiyat for k in fiyatli), Decimal(0)))  # type: ignore[operator]
@@ -213,7 +242,7 @@ async def _cevap(db: AsyncSession, s: SatisSiparisi, *, tetikli: bool = True) ->
             )
             for k in s.kalemler
         ],
-        tetikler=[MrpTetikDTO(**t) for t in await service.tetikler(db, s.id)] if tetikli else [],
+        tetikler=[MrpTetikDTO(**t) for t in tetikler],
     ).model_dump()
 
 
@@ -269,9 +298,10 @@ async def siparis_listele(
         varsayilan=SatisSiparisi.id,
         varsayilan_yon="desc",
     )
+    sorgu = sorgu.options(selectinload(SatisSiparisi.kalemler))
     kayitlar = (await db.execute(sorgu.offset((sayfa - 1) * adet).limit(adet))).scalars().all()
     return sayfali(
-        [await _cevap(db, s, tetikli=False) for s in kayitlar],
+        await _cevaplar(db, kayitlar, tetikli=False),
         sayfa=sayfa,
         adet=adet,
         toplam=int(toplam or 0),

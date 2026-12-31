@@ -8,8 +8,9 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from typing import Annotated, Any
+from uuid import NAMESPACE_URL, uuid5
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Header, Query
 from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -23,6 +24,7 @@ from app.core.exceptions import CakismaHatasi, DogrulamaHatasi, KaynakBulunamadi
 from app.core.gercekzaman import yayinla
 from app.core.responses import Zarf, basari, sayfali
 from app.kimlik.models import Kullanici
+from app.modules.saha.repository import olcum_isaretle
 from app.modules.uretim import repository, service
 from app.modules.uretim.models import MAKINE_DURUMLARI, ArizaKaydi, Makine, UretimVerisi
 from app.modules.uretim.schemas import (
@@ -235,6 +237,7 @@ async def uretim_girisi(
     kullanici: Annotated[Kullanici, Depends(izin_gerekli("uretim:yaz"))],
     db: Annotated[AsyncSession, Depends(get_session, scope="function")],
     tenant: Annotated[Tenant, Depends(tenant_cozumle)],
+    idempotency_key: Annotated[str | None, Header(max_length=64)] = None,
 ) -> dict[str, Any]:
     if govde.saglam_adet > govde.toplam_adet:
         raise DogrulamaHatasi(
@@ -244,11 +247,20 @@ async def uretim_girisi(
     if await repository.makine_getir(db, govde.makine_id) is None:
         raise KaynakBulunamadi("Makine bulunamadı")
 
+    zaman = govde.zaman or datetime.now(UTC)
+    # Saha ölçümüyle aynı defter: ağ koptuğunda yinelenen giriş ikinci üretim yazmaz.
+    if idempotency_key and not await olcum_isaretle(
+        db, uuid5(NAMESPACE_URL, f"uretim-girisi:{idempotency_key}"), govde.makine_id
+    ):
+        onceki = await repository.ayni_uretim(db, govde)
+        if onceki is None:
+            raise CakismaHatasi("Bu istek anahtarı başka bir üretim kaydında kullanılmış")
+        return basari(_uretim_cevap(onceki), mesaj="Üretim verisi zaten kayıtlı")
     kayit = await repository.uretim_ekle(
         db,
         UretimVerisi(
             makine_id=govde.makine_id,
-            zaman=govde.zaman or datetime.now(UTC),
+            zaman=zaman,
             vardiya=govde.vardiya,
             planlanan_sure_dk=govde.planlanan_sure_dk,
             durus_sure_dk=govde.durus_sure_dk,

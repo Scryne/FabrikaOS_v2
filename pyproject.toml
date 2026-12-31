@@ -11,12 +11,12 @@ requires-python = ">=3.12"
 license = { text = "Proprietary" }
 authors = [{ name = "Scryne" }]
 dependencies = [
-    "fastapi>=0.115",
+    "fastapi>=0.121",
     "uvicorn[standard]>=0.32",
     "pydantic>=2.14",  # docs/api şeması sürüme bağlı (Decimal deseni), bkz. api_portali.py
     "pydantic-settings>=2.6",
     # --- S2: cok kiracililik + kimlik/RBAC ---
-    "sqlalchemy[asyncio]>=2.0",
+    "sqlalchemy[asyncio]>=2.1",
     "asyncpg>=0.30",
     "alembic>=1.13",
     "argon2-cffi>=23.1",     # argon2id parola ozetleme
