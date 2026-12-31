@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 
 import '@/i18n';
 import { ssoTamamla } from '@/api/kimlik';
@@ -49,5 +49,21 @@ describe('SsoDonusSayfasi', () => {
     vi.mocked(ssoTamamla).mockRejectedValue(new Error('x'));
     ekranaBas('/sso/donus?code=abc&state=xyz');
     await waitFor(() => expect(screen.getByText('SSO girişi tamamlanamadı')).toBeInTheDocument());
+  });
+
+  it('SSO sonrası 2FA gerekiyorsa geçici token ikinci adıma taşınır', async () => {
+    vi.mocked(ssoTamamla).mockResolvedValue({ durum: '2fa', geciciToken: 'gecici-1' });
+    function Giris() {
+      return <pre>{JSON.stringify(useLocation().state)}</pre>;
+    }
+    render(
+      <MemoryRouter initialEntries={['/sso/donus?code=a&state=b']}>
+        <Routes>
+          <Route path="/sso/donus" element={<SsoDonusSayfasi />} />
+          <Route path="/giris" element={<Giris />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText(/gecici-1/)).toBeInTheDocument();
   });
 });

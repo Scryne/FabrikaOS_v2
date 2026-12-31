@@ -78,7 +78,10 @@ export function useKatilimcilar(id: number) {
   return useMutation({
     mutationFn: (personel_idler: number[]) =>
       istek<EgitimDetay>('PUT', `${PREFIX}/isg/egitimler/${id}/katilimcilar`, { personel_idler }),
-    onSuccess: () => tazele(qc),
+    onSuccess: (detay) => {
+      qc.setQueryData(ISG26_ANAHTAR.egitim(id), detay);
+      return tazele(qc);
+    },
     onError: hata,
   });
 }

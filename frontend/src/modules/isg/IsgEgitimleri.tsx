@@ -28,6 +28,7 @@ import {
   Tag,
   Tooltip,
 } from 'antd';
+import { OkunduysaBos } from '@/components/OkunduysaBos';
 import { SadeListe } from '@/components/SadeListe';
 import type { ColumnsType } from 'antd/es/table';
 import type { Dayjs } from 'dayjs';
@@ -207,6 +208,8 @@ function EgitimCekmecesi({ id, kapat }: { id: number | null; kapat: () => void }
               showSearch
               optionFilterProp="label"
               loading={degistir.isPending}
+              // Liste bütün olarak yazılır: önceki yazım bitmeden seçilen, öncekini silerdi.
+              disabled={degistir.isPending}
               value={e.katilimcilar.map((k) => k.personel_id)}
               onChange={(v: number[]) => degistir.mutate(v)}
               options={(personeller.data ?? []).map((p) => ({
@@ -297,7 +300,13 @@ function EgitimlerSekmesi() {
         scroll={{ x: 'max-content' }}
         pagination={{ pageSize: 20, hideOnSinglePage: true }}
         onRow={(e) => ({ onClick: () => setDetay(e.id), style: { cursor: 'pointer' } })}
-        locale={{ emptyText: <Empty description={t('isg26.egitim_bos')} /> }}
+        locale={{
+          emptyText: (
+            <OkunduysaBos veri={data}>
+              <Empty description={t('isg26.egitim_bos')} />
+            </OkunduysaBos>
+          ),
+        }}
       />
       <EgitimFormu acik={formAcik} kapat={() => setFormAcik(false)} />
       <EgitimCekmecesi id={detay} kapat={() => setDetay(null)} />
@@ -356,6 +365,7 @@ function MatrisSekmesi({ departman }: { departman?: string }) {
     <>
       <OzetSerit
         yukleniyor={isPending}
+        veriYok={!data}
         metrikler={[
           {
             anahtar: 'g',
@@ -381,7 +391,13 @@ function MatrisSekmesi({ departman }: { departman?: string }) {
         dataSource={data?.personeller ?? []}
         scroll={{ x: 'max-content' }}
         pagination={{ pageSize: 25, hideOnSinglePage: true }}
-        locale={{ emptyText: <Empty description={t('isg26.matris_bos')} /> }}
+        locale={{
+          emptyText: (
+            <OkunduysaBos veri={data}>
+              <Empty description={t('isg26.matris_bos')} />
+            </OkunduysaBos>
+          ),
+        }}
       />
     </>
   );
@@ -399,6 +415,7 @@ function KkdSekmesi({ departman }: { departman?: string }) {
     <>
       <OzetSerit
         yukleniyor={isPending}
+        veriYok={!data}
         metrikler={[
           { anahtar: 'k', baslik: t('isg26.kkd_kapsam'), deger: String(liste.length) },
           {
@@ -417,7 +434,13 @@ function KkdSekmesi({ departman }: { departman?: string }) {
         dataSource={liste}
         scroll={{ x: 'max-content' }}
         pagination={{ pageSize: 25, hideOnSinglePage: true }}
-        locale={{ emptyText: <Empty description={t('isg26.kkd_bos')} /> }}
+        locale={{
+          emptyText: (
+            <OkunduysaBos veri={data}>
+              <Empty description={t('isg26.kkd_bos')} />
+            </OkunduysaBos>
+          ),
+        }}
         columns={[
           {
             title: t('isg26.personel'),

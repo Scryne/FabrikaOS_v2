@@ -23,6 +23,8 @@ import {
   Space,
   Table,
 } from 'antd';
+
+import { DetayBekliyor } from '@/components/DetayBekliyor';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs, { type Dayjs } from 'dayjs';
 
@@ -56,7 +58,8 @@ const HEDEF_AKSIYON: Record<string, Aksiyon> = {
 
 export function SatinalmaTalepDetay({ id, kapat }: { id: number | null; kapat: () => void }) {
   const { t } = useTranslation();
-  const { data: talep } = useTalep(id ?? 0);
+  const kayitSorgu = useTalep(id ?? 0);
+  const talep = kayitSorgu.data;
   const aksiyonMut = useTalepDurumAksiyon();
   const izinVar = useAuthStore((s) => s.izinVar);
   const [redAcik, setRedAcik] = useState(false);
@@ -137,6 +140,7 @@ export function SatinalmaTalepDetay({ id, kapat }: { id: number | null; kapat: (
       title={talep?.kod}
       extra={talep && <TalepDurumEtiketi durum={talep.durum} />}
     >
+      <DetayBekliyor sorgu={kayitSorgu} />
       {talep && (
         <>
           <Descriptions column={1} size="small" bordered>

@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DownloadOutlined, UploadOutlined } from '@ant-design/icons';
 import { App, Button, Descriptions, Drawer, Input, Space, Tag, Upload } from 'antd';
+import { DetayBekliyor } from '@/components/DetayBekliyor';
 import { SadeListe } from '@/components/SadeListe';
 import type { UploadFile } from 'antd';
 
@@ -22,7 +23,8 @@ const HAT = BOLUM_RENGI['menu.bolum_dokuman'];
 export function BelgeDetay({ id, kapat }: { id: number | null; kapat: () => void }) {
   const { t } = useTranslation();
   const { message } = App.useApp();
-  const { data: belge } = useBelge(id ?? 0);
+  const kayitSorgu = useBelge(id ?? 0);
+  const belge = kayitSorgu.data;
   const { data: surumler } = useSurumler(id ?? 0);
   const yukle = useSurumYukle();
   const yazabilir = useAuthStore((s) => s.izinVar('dys:yaz'));
@@ -49,6 +51,7 @@ export function BelgeDetay({ id, kapat }: { id: number | null; kapat: () => void
 
   return (
     <Drawer open={id != null} onClose={kapat} size={620} destroyOnHidden title={belge?.ad}>
+      <DetayBekliyor sorgu={kayitSorgu} />
       {belge && (
         <>
           <DetayIstatSira

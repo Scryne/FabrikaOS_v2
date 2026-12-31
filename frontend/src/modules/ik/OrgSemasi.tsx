@@ -11,6 +11,7 @@ import { ApartmentOutlined, TeamOutlined, UserOutlined } from '@ant-design/icons
 import { Card, Empty, Select, Skeleton, Tag, Tree } from 'antd';
 import type { DataNode } from 'antd/es/tree';
 
+import { OkunduysaBos } from '@/components/OkunduysaBos';
 import { OzetSerit } from '@/components/OzetSerit';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
 import { SayfaKapsayici } from '@/components/SayfaKapsayici';
@@ -87,6 +88,7 @@ export function OrgSemasi() {
       />
       <OzetSerit
         yukleniyor={yukleniyor}
+        veriYok={(departman ? secili : tum).data === undefined}
         metrikler={[
           { anahtar: 'kisi', baslik: t('ik26.kisi'), deger: String(veri.length) },
           { anahtar: 'yonetici', baslik: t('ik26.yonetici_sayisi'), deger: String(yoneticiSayisi) },
@@ -102,7 +104,9 @@ export function OrgSemasi() {
         {yukleniyor ? (
           <Skeleton active paragraph={{ rows: 6 }} />
         ) : agac.length === 0 ? (
-          <Empty description={t('ik26.org_bos')} />
+          <OkunduysaBos veri={(departman ? secili : tum).data}>
+            <Empty description={t('ik26.org_bos')} />
+          </OkunduysaBos>
         ) : (
           <Tree
             className="org-agac"

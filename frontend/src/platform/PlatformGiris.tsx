@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Alert, Button, Form, Input } from 'antd';
 
+import { ApiHata } from '@/api/hata';
 import { Marka } from '@/components/Marka';
 
 import { platformGirisYap } from './kimlik';
@@ -19,16 +20,16 @@ export function PlatformGiris() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [yukleniyor, setYukleniyor] = useState(false);
-  const [hata, setHata] = useState(false);
+  const [hata, setHata] = useState<string | null>(null);
 
   async function gonder(degerler: Alanlar) {
-    setHata(false);
+    setHata(null);
     setYukleniyor(true);
     try {
       await platformGirisYap(degerler.eposta, degerler.parola);
       navigate('/platform', { replace: true });
-    } catch {
-      setHata(true);
+    } catch (e) {
+      setHata(e instanceof ApiHata && e.durum !== 401 ? e.message : t('kimlik.hatali_giris'));
     } finally {
       setYukleniyor(false);
     }
@@ -54,14 +55,7 @@ export function PlatformGiris() {
           {t('platform.giris_aciklama')}
         </p>
 
-        {hata && (
-          <Alert
-            type="error"
-            showIcon
-            title={t('kimlik.hatali_giris')}
-            style={{ marginBottom: 16 }}
-          />
-        )}
+        {hata && <Alert type="error" showIcon title={hata} style={{ marginBottom: 16 }} />}
 
         <Form<Alanlar>
           layout="vertical"

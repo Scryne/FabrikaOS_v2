@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 import '@/i18n';
+import { ApiHata } from '@/api/hata';
 import { girisYap, ikiAsamaDogrula, ssoAcikMi, ssoBaslat } from '@/api/kimlik';
 
 import { GirisSayfasi } from './GirisSayfasi';
@@ -117,5 +118,37 @@ describe('GirisSayfasi', () => {
     await u.type(alan, 'a');
 
     expect(screen.queryByRole('button', { name: /kurumsal hesapla giriş/i })).toBeNull();
+  });
+
+  it('401 dışındaki hata "hatalı giriş" gibi gösterilmez', async () => {
+    vi.mocked(girisYap).mockRejectedValue(new ApiHata(429, 'Çok fazla deneme'));
+    const u = userEvent.setup();
+    ekranaBas();
+    await parolaDoldur(u);
+    expect(await screen.findByText('Çok fazla deneme')).toBeInTheDocument();
+  });
+
+  it('SSO sorusu yazım bitince tek kez sorulur', async () => {
+    const u = userEvent.setup();
+    ekranaBas();
+    await u.type(screen.getByLabelText(/firma kodu/i), 'alfabeta');
+    await waitFor(() => expect(ssoAcikMi).toHaveBeenCalled());
+    expect(vi.mocked(ssoAcikMi).mock.calls).toEqual([['alfabeta']]);
+  });
+
+  it('girişten sonra istenen adrese döner', async () => {
+    const u = userEvent.setup();
+    render(
+      <MemoryRouter
+        initialEntries={[{ pathname: '/giris', state: { hedef: '/talepler?kayit=5' } }]}
+      >
+        <Routes>
+          <Route path="/giris" element={<GirisSayfasi />} />
+          <Route path="/talepler" element={<div>TALEPLER</div>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    await parolaDoldur(u);
+    expect(await screen.findByText('TALEPLER')).toBeInTheDocument();
   });
 });

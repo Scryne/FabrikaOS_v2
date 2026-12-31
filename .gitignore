@@ -62,3 +62,4 @@ infra/mosquitto/gizli/
 .schemathesis/
 .hypothesis/
 sertlestirme-junit.xml
+*.tsbuildinfo

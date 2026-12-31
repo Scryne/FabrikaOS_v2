@@ -10,6 +10,7 @@ import { PlusOutlined } from '@ant-design/icons';
 import { App, Button, Card, Form, Input, Modal, Select, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
+import { OkunduysaBos } from '@/components/OkunduysaBos';
 import { BosDurum } from '@/components/BosDurum';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
 import { SayfaKapsayici } from '@/components/SayfaKapsayici';
@@ -91,7 +92,9 @@ export function SayimListesi() {
           })}
           locale={{
             emptyText: (
-              <BosDurum baslik={t('sayim.bos_baslik')} aciklama={t('sayim.bos_aciklama')} />
+              <OkunduysaBos veri={sayimlar.data}>
+                <BosDurum baslik={t('sayim.bos_baslik')} aciklama={t('sayim.bos_aciklama')} />
+              </OkunduysaBos>
             ),
           }}
         />

@@ -50,6 +50,7 @@ export function BildirimTercihleri() {
         <Switch
           size="small"
           checked={kayit.uygulama_ici}
+          disabled={guncelle.isPending}
           aria-label={`${kayit.olay_turu} ${t('bildirim.uygulama_ici')}`}
           onChange={(deger) => degistir(kayit, 'uygulama_ici', deger)}
         />
@@ -64,6 +65,7 @@ export function BildirimTercihleri() {
         <Switch
           size="small"
           checked={kayit.eposta}
+          disabled={guncelle.isPending}
           aria-label={`${kayit.olay_turu} ${t('bildirim.eposta')}`}
           onChange={(deger) => degistir(kayit, 'eposta', deger)}
         />

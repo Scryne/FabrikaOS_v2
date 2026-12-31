@@ -24,6 +24,8 @@ import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 
 import { sayiMetni } from '@/i18n/sayi';
+import { okunamadiMi } from '@/api/sorguDurumu';
+import { DetayBekliyor } from '@/components/DetayBekliyor';
 import { DurumPim } from '@/components/DurumPim';
 import { EGrafik } from '@/components/grafik/EGrafik';
 import { alanSecenek, donutSecenek } from '@/components/grafik/grafikSecenek';
@@ -281,7 +283,15 @@ export function MalzemeDetay() {
     );
   }
 
-  if (malzeme.isError || !malzeme.data) {
+  if (!malzeme.data && okunamadiMi(malzeme.error)) {
+    return (
+      <SayfaKapsayici enGenis={1160}>
+        <DetayBekliyor sorgu={malzeme} />
+      </SayfaKapsayici>
+    );
+  }
+
+  if (!malzeme.data) {
     return (
       <Result
         status="404"

@@ -12,6 +12,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Descriptions, Drawer, InputNumber, Select, Space } from 'antd';
 
+import { DetayBekliyor } from '@/components/DetayBekliyor';
 import { DetayIstatSira, DurumZamanCizelgesi } from '@/components/DetayOgeleri';
 import { useFirma } from '@/modules/crm/hooks';
 import { useKullaniciSecenekleri } from '@/modules/isemri/hooks';
@@ -31,7 +32,8 @@ const ONCELIK_RENK: Record<string, string> = {
 
 export function TalepDetay({ id, kapat }: { id: number | null; kapat: () => void }) {
   const { t } = useTranslation();
-  const { data: talep } = useTalep(id ?? 0);
+  const kayitSorgu = useTalep(id ?? 0);
+  const talep = kayitSorgu.data;
   const durumMut = useTalepDurum();
   const guncelle = useTalepGuncelle();
   const yazabilir = useAuthStore((s) => s.izinVar('talep:yaz'));
@@ -70,6 +72,7 @@ export function TalepDetay({ id, kapat }: { id: number | null; kapat: () => void
       title={<span className="sayisal">{talep?.kod}</span>}
       extra={talep && <TalepDurumEtiketi durum={talep.durum} />}
     >
+      <DetayBekliyor sorgu={kayitSorgu} />
       {talep && (
         <>
           <h3 style={{ margin: '0 0 16px', fontWeight: 600 }}>{talep.baslik}</h3>

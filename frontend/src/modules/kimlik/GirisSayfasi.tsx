@@ -5,16 +5,18 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Alert, Button, Divider, Form, Input, Space, Typography } from 'antd';
 
 import { useSekmeBasligi } from '@/components/sekmeBasligi';
 import { ApiHata } from '@/api/client';
 import { girisYap, ikiAsamaDogrula, ssoAcikMi, ssoBaslat } from '@/api/kimlik';
+import type { GirisSonucu } from '@/api/kimlik';
 import { subdomainSlug } from '@/api/tenant';
 import { Marka } from '@/components/Marka';
 
 import { IkiAsamaKurulum } from './IkiAsamaKurulum';
+import { ssoHedefiSakla } from './ssoHedefi';
 
 import './giris.css';
 
@@ -107,8 +109,18 @@ export function GirisSayfasi() {
   useSekmeBasligi(t('kimlik.giris_basligi'));
   const navigate = useNavigate();
   const [yukleniyor, setYukleniyor] = useState(false);
-  const [hata, setHata] = useState(false);
-  const [asama, setAsama] = useState<Asama>({ tur: 'parola' });
+  const gelis = useLocation().state as {
+    hedef?: string | null;
+    /** SSO dönüşünde kalan ikinci adım (2FA kodu ya da zorunlu kurulum). */
+    adim?: Exclude<GirisSonucu, { durum: 'tamam' }>;
+  } | null;
+  const hedef = gelis?.hedef ?? '/pano';
+  const [hata, setHata] = useState<string | null>(null);
+  const [asama, setAsama] = useState<Asama>(
+    gelis?.adim
+      ? { tur: gelis.adim.durum, geciciToken: gelis.adim.geciciToken }
+      : { tur: 'parola' },
+  );
   const [kod, setKod] = useState('');
   const [kodHatasi, setKodHatasi] = useState<string | null>(null);
   const [firmaKodu, setFirmaKodu] = useState('');
@@ -128,16 +140,23 @@ export function GirisSayfasi() {
   useEffect(() => {
     if (!ssoSorulabilir) return;
     let iptal = false;
-    void ssoAcikMi(subdomainVar ? null : ssoAnahtari).then((acik) => {
-      if (!iptal) setSsoCevabi({ anahtar: ssoAnahtari, acik });
-    });
+    // Yazım bitmeden sorulmaz: her tuş ayrı bir firma koduna istek atıp hız sınırını yiyordu.
+    const zaman = setTimeout(
+      () => {
+        void ssoAcikMi(subdomainVar ? null : ssoAnahtari).then((acik) => {
+          if (!iptal) setSsoCevabi({ anahtar: ssoAnahtari, acik });
+        });
+      },
+      subdomainVar ? 0 : 400,
+    );
     return () => {
       iptal = true;
+      clearTimeout(zaman);
     };
   }, [ssoSorulabilir, subdomainVar, ssoAnahtari]);
 
   async function gonder(degerler: Alanlar) {
-    setHata(false);
+    setHata(null);
     setYukleniyor(true);
     try {
       const sonuc = await girisYap(
@@ -146,14 +165,15 @@ export function GirisSayfasi() {
         degerler.parola,
       );
       if (sonuc.durum === 'tamam') {
-        navigate('/pano', { replace: true });
+        navigate(hedef, { replace: true });
       } else if (sonuc.durum === '2fa') {
         setAsama({ tur: '2fa', geciciToken: sonuc.geciciToken });
       } else {
         setAsama({ tur: '2fa-kurulum', geciciToken: sonuc.geciciToken });
       }
-    } catch {
-      setHata(true);
+    } catch (e) {
+      // 401 bilinçli olarak genel (hangi alan yanlış söylenmez); gerisi gerçek nedeni söyler.
+      setHata(e instanceof ApiHata && e.durum !== 401 ? e.message : t('kimlik.hatali_giris'));
     } finally {
       setYukleniyor(false);
     }
@@ -165,7 +185,7 @@ export function GirisSayfasi() {
     setYukleniyor(true);
     try {
       const sonuc = await ikiAsamaDogrula(asama.geciciToken, kod.trim());
-      if (sonuc.durum === 'tamam') navigate('/pano', { replace: true });
+      if (sonuc.durum === 'tamam') navigate(hedef, { replace: true });
     } catch (e) {
       setKodHatasi(e instanceof ApiHata ? e.message : t('kimlik.kod_hatali'));
     } finally {
@@ -178,6 +198,7 @@ export function GirisSayfasi() {
     setYukleniyor(true);
     try {
       const url = await ssoBaslat(subdomainVar ? null : firmaKodu);
+      ssoHedefiSakla(gelis?.hedef);
       window.location.assign(url);
     } catch (e) {
       setSsoHatasi(e instanceof ApiHata ? e.message : t('kimlik.sso_hatasi'));
@@ -228,14 +249,7 @@ export function GirisSayfasi() {
 
           {asama.tur === 'parola' && (
             <>
-              {hata && (
-                <Alert
-                  type="error"
-                  showIcon
-                  title={t('kimlik.hatali_giris')}
-                  style={{ marginBottom: 16 }}
-                />
-              )}
+              {hata && <Alert type="error" showIcon title={hata} style={{ marginBottom: 16 }} />}
               {ssoHatasi && (
                 <Alert type="error" showIcon title={ssoHatasi} style={{ marginBottom: 16 }} />
               )}

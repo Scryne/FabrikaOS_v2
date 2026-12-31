@@ -25,6 +25,7 @@ import type { ColumnsType } from 'antd/es/table';
 import type { Dayjs } from 'dayjs';
 import dayjs from 'dayjs';
 
+import { OkunduysaBos } from '@/components/OkunduysaBos';
 import { OzetSerit } from '@/components/OzetSerit';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
 import { SayfaKapsayici } from '@/components/SayfaKapsayici';
@@ -209,6 +210,7 @@ export function Tatbikatlar() {
       />
       <OzetSerit
         yukleniyor={isPending}
+        veriYok={!data}
         metrikler={[
           {
             anahtar: 'son',
@@ -239,7 +241,13 @@ export function Tatbikatlar() {
           dataSource={liste}
           scroll={{ x: 'max-content' }}
           pagination={{ pageSize: 20, hideOnSinglePage: true }}
-          locale={{ emptyText: <Empty description={t('isg26.tatbikat_bos')} /> }}
+          locale={{
+            emptyText: (
+              <OkunduysaBos veri={data}>
+                <Empty description={t('isg26.tatbikat_bos')} />
+              </OkunduysaBos>
+            ),
+          }}
         />
       </Card>
       <TatbikatFormu acik={formAcik} kapat={() => setFormAcik(false)} />

@@ -12,6 +12,7 @@ import type { CSSProperties } from 'react';
 import type { ColumnsType } from 'antd/es/table';
 
 import { sayiMetni } from '@/i18n/sayi';
+import { OkunduysaBos } from '@/components/OkunduysaBos';
 import { BosDurum } from '@/components/BosDurum';
 import { MiniBar } from '@/components/MiniBar';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
@@ -124,10 +125,12 @@ export function KritikStok() {
           scroll={{ x: 'max-content' }}
           locale={{
             emptyText: (
-              <BosDurum
-                ikon={<CheckCircleOutlined style={{ color: 'var(--basari)' }} />}
-                baslik={t('stok.kritik_bos')}
-              />
+              <OkunduysaBos veri={data}>
+                <BosDurum
+                  ikon={<CheckCircleOutlined style={{ color: 'var(--basari)' }} />}
+                  baslik={t('stok.kritik_bos')}
+                />
+              </OkunduysaBos>
             ),
           }}
           pagination={false}

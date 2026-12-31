@@ -6,6 +6,7 @@
 import { useTranslation } from 'react-i18next';
 import { Button, Drawer, Space } from 'antd';
 
+import { DetayBekliyor } from '@/components/DetayBekliyor';
 import { DetayIstatSira } from '@/components/DetayOgeleri';
 import { useAuthStore } from '@/store/authStore';
 import { RENKLER } from '@/tema/tema';
@@ -21,7 +22,8 @@ const ONEM_RENK: Record<string, string> = {
 
 export function DuyuruDetay({ id, kapat }: { id: number | null; kapat: () => void }) {
   const { t } = useTranslation();
-  const { data: duyuru } = useDuyuru(id ?? 0);
+  const kayitSorgu = useDuyuru(id ?? 0);
+  const duyuru = kayitSorgu.data;
   const yayinMut = useDuyuruYayin();
   const yazabilir = useAuthStore((s) => s.izinVar('duyuru:yaz'));
 
@@ -34,6 +36,7 @@ export function DuyuruDetay({ id, kapat }: { id: number | null; kapat: () => voi
       title={duyuru?.baslik}
       extra={duyuru && <DuyuruOnemEtiketi onem={duyuru.onem} />}
     >
+      <DetayBekliyor sorgu={kayitSorgu} />
       {duyuru && (
         <>
           <DetayIstatSira

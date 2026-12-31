@@ -34,6 +34,8 @@ import {
 import type { ColumnsType } from 'antd/es/table';
 import dayjs, { type Dayjs } from 'dayjs';
 
+import { okunamadiMi } from '@/api/sorguDurumu';
+import { DetayBekliyor } from '@/components/DetayBekliyor';
 import { BosDurum } from '@/components/BosDurum';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
 import { SayfaKapsayici } from '@/components/SayfaKapsayici';
@@ -78,6 +80,14 @@ export function SiparisDetay() {
   const [kapatAcik, setKapatAcik] = useState(false);
 
   const s = siparis.data;
+
+  if (!siparis.isPending && !s && okunamadiMi(siparis.error)) {
+    return (
+      <SayfaKapsayici>
+        <DetayBekliyor sorgu={siparis} />
+      </SayfaKapsayici>
+    );
+  }
 
   if (!siparis.isPending && !s) {
     return (

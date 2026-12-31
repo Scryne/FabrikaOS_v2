@@ -98,7 +98,7 @@ export function AnalitikPano() {
           <KpiKart
             baslik={t('analitik.toplam_uretim')}
             renk="var(--hat-uretim)"
-            deger={(kpi?.uretim.toplam_adet ?? 0).toLocaleString('tr-TR')}
+            deger={kpi?.uretim.toplam_adet.toLocaleString('tr-TR') ?? '—'}
             ikon={<LineChartOutlined />}
             altMetin={t('analitik.fire_n', { oran: yuzde(kpi?.uretim.fire_orani) })}
           />
@@ -107,9 +107,11 @@ export function AnalitikPano() {
           <KpiKart
             baslik={t('analitik.makineler')}
             renk="var(--cyan)"
-            deger={`${kpi?.makine.durumlar['calisiyor'] ?? 0}/${kpi?.makine.toplam ?? 0}`}
+            deger={kpi ? `${kpi.makine.durumlar['calisiyor'] ?? 0}/${kpi.makine.toplam}` : '—'}
             ikon={<RobotOutlined />}
-            altMetin={t('analitik.arizali_n', { n: kpi?.makine.durumlar['ariza'] ?? 0 })}
+            altMetin={t('analitik.arizali_n', {
+              n: kpi ? (kpi.makine.durumlar['ariza'] ?? 0) : '—',
+            })}
           />
         </Col>
         <Col xs={12} md={8} lg={6}>
@@ -125,7 +127,7 @@ export function AnalitikPano() {
                       maximumFractionDigits: 1,
                     }),
                   })
-                : t('analitik.kapanan_n', { n: kpi?.isemri.kapanan ?? 0 })
+                : t('analitik.kapanan_n', { n: kpi?.isemri.kapanan ?? '—' })
             }
           />
         </Col>
@@ -135,7 +137,7 @@ export function AnalitikPano() {
             renk="var(--uyari)"
             deger={String(kpi?.stok.kritik_sayisi ?? '—')}
             ikon={<AlertOutlined />}
-            altMetin={t('analitik.malzeme_n', { n: kpi?.stok.toplam_malzeme ?? 0 })}
+            altMetin={t('analitik.malzeme_n', { n: kpi?.stok.toplam_malzeme ?? '—' })}
           />
         </Col>
         <Col xs={12} md={8} lg={6}>
@@ -144,7 +146,7 @@ export function AnalitikPano() {
             renk="var(--hat-kalite)"
             deger={kpi?.kalite.gecme_orani != null ? yuzde(kpi.kalite.gecme_orani) : '—'}
             ikon={<SafetyCertificateOutlined />}
-            altMetin={t('analitik.acik_uygunsuzluk_n', { n: kpi?.kalite.acik_uygunsuzluk ?? 0 })}
+            altMetin={t('analitik.acik_uygunsuzluk_n', { n: kpi?.kalite.acik_uygunsuzluk ?? '—' })}
           />
         </Col>
         <Col xs={12} md={8} lg={6}>
@@ -153,7 +155,7 @@ export function AnalitikPano() {
             renk="var(--hat-isg)"
             deger={String(kpi?.isg.olay_sayisi ?? '—')}
             ikon={<MedicineBoxOutlined />}
-            altMetin={t('analitik.kaza_n', { n: kpi?.isg.kaza_sayisi ?? 0 })}
+            altMetin={t('analitik.kaza_n', { n: kpi?.isg.kaza_sayisi ?? '—' })}
           />
         </Col>
         <Col xs={12} md={8} lg={6}>
@@ -162,7 +164,7 @@ export function AnalitikPano() {
             renk="var(--hata)"
             deger={String(kpi?.bakim.geciken ?? '—')}
             ikon={<ToolOutlined />}
-            altMetin={t('analitik.aktif_plan_n', { n: kpi?.bakim.aktif_plan ?? 0 })}
+            altMetin={t('analitik.aktif_plan_n', { n: kpi?.bakim.aktif_plan ?? '—' })}
           />
         </Col>
       </Row>

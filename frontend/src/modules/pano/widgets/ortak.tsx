@@ -61,7 +61,7 @@ export function WidgetKabuk({
         ) : bos ? (
           <div className="widget-bos">{bosMetin}</div>
         ) : (
-          children
+          children || <div className="widget-bos">{t('ortak.veri_okunamadi')}</div>
         )}
       </PanelKart>
     </div>

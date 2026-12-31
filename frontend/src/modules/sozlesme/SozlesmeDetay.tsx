@@ -10,6 +10,7 @@ import type { CSSProperties } from 'react';
 import { Button, Descriptions, Drawer, Space } from 'antd';
 import dayjs from 'dayjs';
 
+import { DetayBekliyor } from '@/components/DetayBekliyor';
 import { DetayIstatSira, DurumZamanCizelgesi } from '@/components/DetayOgeleri';
 import { useFirma } from '@/modules/crm/hooks';
 import { useAuthStore } from '@/store/authStore';
@@ -26,7 +27,8 @@ const CIZELGE = ['taslak', 'aktif', 'sonlandi'];
 
 export function SozlesmeDetay({ id, kapat }: { id: number | null; kapat: () => void }) {
   const { t } = useTranslation();
-  const { data: sozlesme } = useSozlesme(id ?? 0);
+  const kayitSorgu = useSozlesme(id ?? 0);
+  const sozlesme = kayitSorgu.data;
   const durumMut = useSozlesmeDurum();
   const yazabilir = useAuthStore((s) => s.izinVar('sozlesme:yaz'));
   // Firma adı firma kaydından ``crm:oku`` ile (yeni yetki açılmaz); izin yoksa kayıt numarası.
@@ -61,6 +63,7 @@ export function SozlesmeDetay({ id, kapat }: { id: number | null; kapat: () => v
       title={<span className="sayisal">{sozlesme?.kod}</span>}
       extra={sozlesme && <SozlesmeDurumEtiketi durum={sozlesme.durum} />}
     >
+      <DetayBekliyor sorgu={kayitSorgu} />
       {sozlesme && (
         <>
           <h3 style={{ margin: '0 0 16px', fontWeight: 600 }}>{sozlesme.baslik}</h3>

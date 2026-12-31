@@ -9,7 +9,14 @@ import { useSearchParams } from 'react-router-dom';
 
 export function useDerinKayit(param = 'kayit') {
   const [arama, setArama] = useSearchParams();
-  const [id, setId] = useState<number | null>(() => Number(arama.get(param)) || null);
+  const adresteki = Number(arama.get(param)) || null;
+  const [id, setId] = useState<number | null>(adresteki);
+  // Aynı ekrandayken bildirimden/⌘K'dan başka kayda gidilirse çekmece de ona geçer.
+  const [onceki, setOnceki] = useState(adresteki);
+  if (adresteki !== onceki) {
+    setOnceki(adresteki);
+    if (adresteki !== null) setId(adresteki);
+  }
   const kapat = () => {
     setId(null);
     if (arama.has(param))

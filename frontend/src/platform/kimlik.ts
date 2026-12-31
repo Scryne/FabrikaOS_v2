@@ -6,6 +6,7 @@
 import type { components } from '@/api/types.gen';
 
 import {
+  accessYenile,
   PLATFORM_PREFIX,
   platformIstek,
   platformOturumDusur,
@@ -31,22 +32,14 @@ export async function platformGirisYap(eposta: string, parola: string): Promise<
 }
 
 async function _oturumBaslat(): Promise<boolean> {
-  const refresh = platformRefreshOku();
-  if (!refresh) return false;
-  try {
-    const jeton = await platformIstek<Jeton>(
-      'POST',
-      `${PLATFORM_PREFIX}/kimlik/yenile`,
-      { refresh_token: refresh },
-      false,
-    );
-    platformRefreshSakla(jeton.refresh_token);
-    await yoneticiYukle(jeton.access_token);
-    return true;
-  } catch {
+  if (!platformRefreshOku()) return false;
+  const access = await accessYenile();
+  if (!access) {
     platformOturumDusur();
     return false;
   }
+  await yoneticiYukle(access);
+  return true;
 }
 
 let baslatiliyor: Promise<boolean> | null = null;

@@ -90,6 +90,11 @@ export function IceAktarma() {
     return false; // Upload kendi başına göndermez; dosya önizleme ucuna gider.
   };
 
+  const sablon = (kod: string) =>
+    sablonIndir(kod).catch((e: unknown) =>
+      message.error(e instanceof ApiHata ? e.message : t('ortak.hata_baslik')),
+    );
+
   const uygulaTikla = () => {
     if (!tur || !dosya) return;
     uygula.mutate(
@@ -176,7 +181,7 @@ export function IceAktarma() {
               size="small"
               title={tur.baslik}
               extra={
-                <Button icon={<DownloadOutlined />} onClick={() => void sablonIndir(tur.kod)}>
+                <Button icon={<DownloadOutlined />} onClick={() => void sablon(tur.kod)}>
                   {t('aktarim.sablon')}
                 </Button>
               }

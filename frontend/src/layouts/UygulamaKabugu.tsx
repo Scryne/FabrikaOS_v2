@@ -18,6 +18,7 @@ import { Avatar, Dropdown, Layout, Menu } from 'antd';
 import type { CSSProperties } from 'react';
 import type { MenuProps, MenuRef } from 'antd';
 
+import { VeriDurumSeridi } from '@/components/VeriDurumSeridi';
 import { useSekmeBasligi } from '@/components/sekmeBasligi';
 import { SayfaYukleniyor } from '@/components/SayfaYukleniyor';
 import { cikisYap } from '@/api/kimlik';
@@ -363,6 +364,7 @@ export function UygulamaKabugu() {
         </Layout.Header>
 
         <Layout.Content className="icerik-alani">
+          <VeriDurumSeridi />
           <div className="icerik-acilis">
             <Suspense fallback={<SayfaYukleniyor />}>
               <Outlet />

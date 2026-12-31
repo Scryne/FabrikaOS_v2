@@ -19,6 +19,7 @@ import { Alert, App, Button, Drawer, Input, Modal, Space, Table, Tooltip } from 
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 
+import { DetayBekliyor } from '@/components/DetayBekliyor';
 import { DetayIstatSira, DurumZamanCizelgesi } from '@/components/DetayOgeleri';
 import { useAuthStore } from '@/store/authStore';
 
@@ -40,7 +41,8 @@ type Kalem = Fatura['kalemler'][number];
 export function FaturaDetay({ id, kapat }: { id: number | null; kapat: () => void }) {
   const { t } = useTranslation();
   const { message } = App.useApp();
-  const { data: f } = useFatura(id ?? 0);
+  const kayitSorgu = useFatura(id ?? 0);
+  const f = kayitSorgu.data;
   const aksiyon = useFaturaAksiyon();
   const izinVar = useAuthStore((s) => s.izinVar);
   const benimId = useAuthStore((s) => s.kullanici?.id);
@@ -136,6 +138,7 @@ export function FaturaDetay({ id, kapat }: { id: number | null; kapat: () => voi
         )
       }
     >
+      <DetayBekliyor sorgu={kayitSorgu} />
       {f && (
         <>
           <p className="varlik-alt" style={{ marginTop: 0 }}>

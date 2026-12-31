@@ -145,7 +145,7 @@ export function PersonelListesi() {
         }
       />
 
-      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={ozetYukleniyor} />
+      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
 
       <div style={{ height: 20 }} />
 

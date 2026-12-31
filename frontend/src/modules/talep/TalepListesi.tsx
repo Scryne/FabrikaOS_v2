@@ -25,6 +25,7 @@ import { useSayfaParam } from '@/modules/ortak/useSayfaParam';
 import { useAuthStore } from '@/store/authStore';
 import { BOLUM_RENGI } from '@/tema/modulKimlik';
 import { RENKLER } from '@/tema/tema';
+import { useDerinKayit } from '@/modules/ortak/useDerinKayit';
 
 import { type Talep, useTalepOzet, useTalepPano, useTalepler } from './hooks';
 import { TalepDetay } from './TalepDetay';
@@ -53,7 +54,7 @@ export function TalepListesi() {
   const yazabilir = useAuthStore((s) => s.izinVar('talep:yaz'));
   const [param, paramDegistir] = useSayfaParam();
   const [gorunum, setGorunum] = useState<Gorunum>('liste');
-  const [detayId, setDetayId] = useState<number | null>(null);
+  const [detayId, setDetayId, detayKapat] = useDerinKayit();
   const [formAcik, setFormAcik] = useState(false);
 
   const { data, isPending, isError } = useTalepler(param);
@@ -136,7 +137,7 @@ export function TalepListesi() {
         }
       />
 
-      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={ozetYukleniyor} />
+      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
 
       <div style={{ height: 20 }} />
 
@@ -190,7 +191,7 @@ export function TalepListesi() {
         />
       )}
 
-      <TalepDetay id={detayId} kapat={() => setDetayId(null)} />
+      <TalepDetay id={detayId} kapat={detayKapat} />
       <TalepFormu acik={formAcik} kapat={() => setFormAcik(false)} />
     </SayfaKapsayici>
   );

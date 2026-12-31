@@ -10,6 +10,7 @@ import { PlusOutlined } from '@ant-design/icons';
 import { App, Button, Card, Form, Input, InputNumber, Modal, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
+import { OkunduysaBos } from '@/components/OkunduysaBos';
 import { BosDurum } from '@/components/BosDurum';
 import { OzetSerit } from '@/components/OzetSerit';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
@@ -103,6 +104,7 @@ export function OlcumCihazlari() {
       />
       <OzetSerit
         yukleniyor={cihazlar.isPending}
+        veriYok={!cihazlar.data}
         metrikler={[
           { anahtar: 'toplam', baslik: t('spc.toplam_cihaz'), deger: String(liste.length) },
           {
@@ -138,7 +140,9 @@ export function OlcumCihazlari() {
           })}
           locale={{
             emptyText: (
-              <BosDurum baslik={t('spc.cihaz_bos')} aciklama={t('spc.cihaz_bos_aciklama')} />
+              <OkunduysaBos veri={cihazlar.data}>
+                <BosDurum baslik={t('spc.cihaz_bos')} aciklama={t('spc.cihaz_bos_aciklama')} />
+              </OkunduysaBos>
             ),
           }}
         />

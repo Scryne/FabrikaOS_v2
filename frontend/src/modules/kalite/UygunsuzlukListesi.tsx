@@ -6,7 +6,6 @@
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
 import {
   CheckCircleOutlined,
   FileSearchOutlined,
@@ -31,6 +30,7 @@ import { useSayfaParam } from '@/modules/ortak/useSayfaParam';
 import { useAuthStore } from '@/store/authStore';
 import { BOLUM_RENGI } from '@/tema/modulKimlik';
 import { RENKLER } from '@/tema/tema';
+import { useDerinKayit } from '@/modules/ortak/useDerinKayit';
 
 import { type Uygunsuzluk, useKaliteOzet, useUygunsuzluklar, useUygunsuzlukPano } from './hooks';
 import { UygunsuzlukDetay } from './UygunsuzlukDetay';
@@ -66,21 +66,7 @@ export function UygunsuzlukListesi() {
   const [param, paramDegistir] = useSayfaParam();
   const [gorunum, setGorunum] = useState<Gorunum>('liste');
   // ``?uygunsuzluk=<id>`` derin bağlantısı (ör. kazadan açılan CAPA) çekmeceyi açık başlatır.
-  const [aramaParam, setAramaParam] = useSearchParams();
-  const [detayId, setDetayId] = useState<number | null>(
-    () => Number(aramaParam.get('uygunsuzluk')) || null,
-  );
-  const detayKapat = () => {
-    setDetayId(null);
-    if (aramaParam.has('uygunsuzluk'))
-      setAramaParam(
-        (p) => {
-          p.delete('uygunsuzluk');
-          return p;
-        },
-        { replace: true },
-      );
-  };
+  const [detayId, setDetayId, detayKapat] = useDerinKayit('uygunsuzluk');
   const [formAcik, setFormAcik] = useState(false);
 
   const { data, isPending, isError } = useUygunsuzluklar(param);
@@ -170,7 +156,7 @@ export function UygunsuzlukListesi() {
         }
       />
 
-      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={ozetYukleniyor} />
+      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
 
       <div style={{ height: 20 }} />
 

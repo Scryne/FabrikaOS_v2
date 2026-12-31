@@ -33,7 +33,17 @@
     "sil": "Sil",
     "devam": "Devam",
     "indir": "İndir",
-    "vazgec": "Vazgeç"
+    "vazgec": "Vazgeç",
+    "baglanti_hatasi": "Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.",
+    "istek_hatasi": "İstek tamamlanamadı (HTTP {{durum}})",
+    "oturum_bitti": "Oturumunuz sona erdi, lütfen yeniden giriş yapın",
+    "veri_okunamadi": "Veri okunamadı",
+    "veri_okunamadi_aciklama": "Bu ekrandaki bilgilerin bir kısmı sunucudan alınamadı; eksik görünen değerler sıfır ya da boş demek değildir.",
+    "kayit_okunamadi": "Kayıt okunamadı",
+    "cevrimdisi": "Çevrimdışısınız",
+    "cevrimdisi_aciklama": "Ekrandaki bilgiler güncel olmayabilir. Bağlantı gelince kendiliğinden yenilenir; şimdi başlattığınız kayıt işlemi o ana dek bekler, sayfayı kapatmayın.",
+    "sunucuya_ulasilamadi": "Sunucuya ulaşılamadı",
+    "sunucuya_ulasilamadi_aciklama": "Oturumunuz duruyor; bağlantı gelince kaldığınız yerden devam edersiniz."
   },
   "tablo": {
     "toplam": "{{aralik}} / {{toplam}} kayıt",

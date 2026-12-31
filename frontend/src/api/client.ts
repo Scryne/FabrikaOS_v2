@@ -10,11 +10,15 @@
  * (sunucu-taraflı sayfalama: sayfa/adet/toplam) döndürür.
  */
 
+import i18n from '@/i18n';
 import { useAuthStore } from '@/store/authStore';
 
+import { agIstegi, ApiHata, hataMesaji } from './hata';
+import type { HataDetayi } from './hata';
 import { refreshOku, refreshSakla, refreshTemizle } from './jeton';
 import { cozumleTenant, tenantTemizle } from './tenant';
 import type { components } from './types.gen';
+import { yenileyiciKur } from './yenileme';
 
 const API_TABANI = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
 const PREFIX = '/api/v1';
@@ -27,23 +31,10 @@ type Zarf<T> = {
   data: T | null;
   meta?: SayfaMeta | null;
   hata_kodu?: string;
+  detaylar?: HataDetayi[];
 };
 
 export type Yontem = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
-
-/** Standart hata zarfından türeyen API hatası. */
-export class ApiHata extends Error {
-  constructor(
-    readonly durum: number,
-    mesaj: string,
-    readonly hataKodu?: string,
-  ) {
-    super(mesaj);
-    this.name = 'ApiHata';
-  }
-}
-
-let yenilemeIslemi: Promise<string> | null = null;
 
 function oturumDusur(): void {
   useAuthStore.getState().temizle();
@@ -83,7 +74,7 @@ async function hamIstek(
     body = JSON.stringify(govde);
   }
 
-  return fetch(`${API_TABANI}${yol}`, { method: yontem, headers, body });
+  return agIstegi(`${API_TABANI}${yol}`, { method: yontem, headers, body });
 }
 
 async function zarfOku<T>(cevap: Response): Promise<Zarf<T>> {
@@ -94,41 +85,29 @@ async function zarfOku<T>(cevap: Response): Promise<Zarf<T>> {
     zarf = null;
   }
   if (!cevap.ok || !zarf || zarf.success === false) {
-    const mesaj = zarf?.message ?? `İstek başarısız (${cevap.status})`;
-    throw new ApiHata(cevap.status, mesaj, zarf?.hata_kodu);
+    throw new ApiHata(
+      cevap.status,
+      hataMesaji(cevap.status, zarf),
+      zarf?.hata_kodu,
+      zarf?.detaylar,
+    );
   }
   return zarf;
 }
 
-/** Tek-uçuşlu (single-flight) access yenileme; yeni access döner, başarısızsa null. */
-async function accessYenile(): Promise<string | null> {
-  const refresh = refreshOku();
-  if (!refresh) return null;
-
-  if (!yenilemeIslemi) {
-    yenilemeIslemi = (async () => {
-      const cevap = await hamIstek(
-        'POST',
-        `${PREFIX}/kimlik/yenile`,
-        { refresh_token: refresh },
-        false,
-      );
-      const zarf = await zarfOku<Jeton>(cevap);
-      const jeton = zarf.data as Jeton;
-      useAuthStore.getState().ayarlaAccess(jeton.access_token);
-      refreshSakla(jeton.refresh_token);
-      return jeton.access_token;
-    })().finally(() => {
-      yenilemeIslemi = null;
-    });
-  }
-
-  try {
-    return await yenilemeIslemi;
-  } catch {
-    return null;
-  }
-}
+/** Tek-uçuşlu, sekmeler arası sıralı access yenileme (bkz. api/yenileme.ts). */
+export const accessYenile = yenileyiciKur('fabrikaos.yenile', refreshOku, async (refresh) => {
+  const cevap = await hamIstek(
+    'POST',
+    `${PREFIX}/kimlik/yenile`,
+    { refresh_token: refresh },
+    false,
+  );
+  const jeton = (await zarfOku<Jeton>(cevap)).data as Jeton;
+  useAuthStore.getState().ayarlaAccess(jeton.access_token);
+  refreshSakla(jeton.refresh_token);
+  return jeton.access_token;
+});
 
 /**
  * İsteği gönderir; 401 + kimlikli ise bir kez refresh + tekrar dener. Refresh düşerse
@@ -149,7 +128,7 @@ async function istekCevap(
       cevap = await hamIstek(yontem, yol, govde, kimlikli, undefined, ekBaslik);
     } else {
       oturumDusur();
-      throw new ApiHata(401, 'Oturum sona erdi, lütfen tekrar giriş yapın');
+      throw new ApiHata(401, i18n.t('ortak.oturum_bitti'));
     }
   }
 
@@ -207,13 +186,11 @@ export async function istekSayfali<T>(
  */
 export async function istekIndir(yol: string): Promise<{ blob: Blob; dosyaAdi: string | null }> {
   const cevap = await istekCevap('GET', yol);
-  if (!cevap.ok) {
-    throw new ApiHata(cevap.status, `İndirme başarısız (${cevap.status})`);
-  }
+  if (!cevap.ok) await zarfOku(cevap); // sunucunun gerçek mesajı (404/410/503) yükselir
   const disp = cevap.headers.get('Content-Disposition') ?? '';
   const eslesme = /filename\*=UTF-8''([^;]+)/i.exec(disp);
   const dosyaAdi = eslesme?.[1] ? decodeURIComponent(eslesme[1]) : null;
   return { blob: await cevap.blob(), dosyaAdi };
 }
 
-export { oturumDusur, PREFIX, tenantTemizle };
+export { ApiHata, oturumDusur, PREFIX, tenantTemizle };

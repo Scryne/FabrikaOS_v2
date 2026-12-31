@@ -20,6 +20,8 @@ import { Button, Col, Result, Row, Segmented, Select, Skeleton, Space, Statistic
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 
+import { okunamadiMi } from '@/api/sorguDurumu';
+import { DetayBekliyor } from '@/components/DetayBekliyor';
 import { DurumRozet } from '@/components/DurumRozet';
 import { MAKINE_DURUMLARI } from '@/components/makineDurum';
 import { EGrafik } from '@/components/grafik/EGrafik';
@@ -212,7 +214,15 @@ export function MakineDetay() {
     );
   }
 
-  if (makine.isError || !makine.data) {
+  if (!makine.data && okunamadiMi(makine.error)) {
+    return (
+      <SayfaKapsayici>
+        <DetayBekliyor sorgu={makine} />
+      </SayfaKapsayici>
+    );
+  }
+
+  if (!makine.data) {
     return (
       <Result
         status="404"
@@ -287,7 +297,12 @@ export function MakineDetay() {
       )}
 
       <div style={{ marginBottom: 16 }}>
-        <OzetSerit metrikler={ozetMetrikler} renk={HAT} yukleniyor={oee.isPending} />
+        <OzetSerit
+          metrikler={ozetMetrikler}
+          renk={HAT}
+          yukleniyor={oee.isPending}
+          veriYok={!oee.data}
+        />
       </div>
 
       <Row gutter={[16, 16]}>

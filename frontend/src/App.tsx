@@ -5,10 +5,10 @@
  * yükleniyor gösterilir. Korunan rotalar oturum + (gerekiyorsa) izin kapılarından geçer.
  */
 
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
-import { Spin } from 'antd';
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { Alert, Button, Spin } from 'antd';
 
 import { oturumBaslat } from '@/api/kimlik';
 import { tenantSakla } from '@/api/tenant';
@@ -357,14 +357,53 @@ function TamEkranYukleniyor() {
   );
 }
 
+const OTURUMSUZ_YOL = /^\/($|giris|sso|platform)/;
+
+function SunucuyaUlasilamadi({ tekrarDene }: { tekrarDene: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24 }}>
+      <Alert
+        type="warning"
+        showIcon
+        style={{ maxWidth: 460 }}
+        title={t('ortak.sunucuya_ulasilamadi')}
+        description={t('ortak.sunucuya_ulasilamadi_aciklama')}
+        action={
+          <Button type="primary" onClick={tekrarDene}>
+            {t('ortak.tekrar_dene')}
+          </Button>
+        }
+      />
+    </main>
+  );
+}
+
 export function App() {
-  const [hazir, setHazir] = useState(false);
+  const [baslangic, setBaslangic] = useState<'bekliyor' | 'hazir' | 'ulasilamadi'>('bekliyor');
+  const { pathname } = useLocation();
 
-  useEffect(() => {
-    void oturumBaslat().finally(() => setHazir(true));
+  const basla = useCallback(() => {
+    oturumBaslat().then(
+      () => setBaslangic('hazir'),
+      () => setBaslangic('ulasilamadi'),
+    );
   }, []);
+  useEffect(basla, [basla]);
 
-  if (!hazir) return <TamEkranYukleniyor />;
+  if (baslangic === 'bekliyor') return <TamEkranYukleniyor />;
+  // Saklı oturum var ama sunucuya ulaşılamadı: giriş ekranına atmak yerine yeniden denetilir.
+  // Oturum gerektirmeyen sayfalar ve ayrı oturumlu platform düzlemi etkilenmez.
+  if (baslangic === 'ulasilamadi' && !OTURUMSUZ_YOL.test(pathname)) {
+    return (
+      <SunucuyaUlasilamadi
+        tekrarDene={() => {
+          setBaslangic('bekliyor');
+          basla();
+        }}
+      />
+    );
+  }
 
   return (
     <Suspense fallback={<TamEkranYukleniyor />}>

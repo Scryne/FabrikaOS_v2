@@ -15,6 +15,8 @@ import { ApiHata } from '@/api/client';
 import { ssoTamamla } from '@/api/kimlik';
 import { LogoIsareti } from '@/components/Marka';
 
+import { ssoHedefiAl } from './ssoHedefi';
+
 export function SsoDonusSayfasi() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -41,7 +43,10 @@ export function SsoDonusSayfasi() {
     void ssoTamamla(kod, state)
       .then((sonuc) => {
         // 2FA açıksa kullanıcı ikinci adımı giriş ekranında tamamlar.
-        navigate(sonuc.durum === 'tamam' ? '/pano' : '/giris', { replace: true });
+        // Geçici token taşınmazsa parola formuna düşülür ve SSO + 2FA girişi hiç bitmezdi.
+        const hedef = ssoHedefiAl();
+        if (sonuc.durum === 'tamam') navigate(hedef ?? '/pano', { replace: true });
+        else navigate('/giris', { replace: true, state: { hedef, adim: sonuc } });
       })
       .catch((e: unknown) => {
         setTamamlaHatasi(e instanceof ApiHata ? e.message : t('kimlik.sso_hatasi'));

@@ -17,6 +17,7 @@ import {
 import { Button, Layout, Menu } from 'antd';
 import type { MenuProps } from 'antd';
 
+import { VeriDurumSeridi } from '@/components/VeriDurumSeridi';
 import { SayfaYukleniyor } from '@/components/SayfaYukleniyor';
 import { LogoIsareti } from '@/components/Marka';
 
@@ -114,6 +115,7 @@ export function PlatformKabuk() {
           </span>
         </Layout.Header>
         <Layout.Content style={{ padding: 24 }}>
+          <VeriDurumSeridi />
           <Suspense fallback={<SayfaYukleniyor />}>
             <Outlet />
           </Suspense>

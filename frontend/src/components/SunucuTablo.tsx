@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Key, ReactNode } from 'react';
-import { SearchOutlined } from '@ant-design/icons';
+import { DisconnectOutlined, SearchOutlined } from '@ant-design/icons';
 import { Input, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import type { SortOrder } from 'antd/es/table/interface';
@@ -51,6 +51,7 @@ function AramaKutusu({
       variant="filled"
       prefix={<SearchOutlined style={{ color: 'var(--metin-soluk)' }} />}
       placeholder={yer}
+      aria-label={yer}
       value={metin}
       onChange={(e) => setMetin(e.target.value)}
       style={{ maxWidth: 260 }}
@@ -104,12 +105,19 @@ export function SunucuTablo<T extends object>({
   const aracCubuguVar = Boolean(baslik || aramaYer || araclar || disaAktar);
 
   // Boş durum: düz metin sakin öğretici bloğa sarılır; hazır ReactNode ise aynen kullanılır.
-  const bosGovde =
-    bosMetin == null || typeof bosMetin === 'string' || typeof bosMetin === 'number' ? (
-      <BosDurum baslik={bosMetin ?? t('tablo.bos')} />
-    ) : (
-      bosMetin
-    );
+  // Okunamayan liste boş liste değildir: meta yalnız başarılı yanıtta gelir.
+  const okunamadi = !yukleniyor && meta === undefined;
+  const bosGovde = okunamadi ? (
+    <BosDurum
+      ikon={<DisconnectOutlined />}
+      baslik={t('ortak.veri_okunamadi')}
+      aciklama={t('ortak.veri_okunamadi_aciklama')}
+    />
+  ) : bosMetin == null || typeof bosMetin === 'string' || typeof bosMetin === 'number' ? (
+    <BosDurum baslik={bosMetin ?? t('tablo.bos')} />
+  ) : (
+    bosMetin
+  );
 
   return (
     <div>

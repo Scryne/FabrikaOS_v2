@@ -16,6 +16,7 @@ import {
 import { Card, Progress, Segmented, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
+import { OkunduysaBos } from '@/components/OkunduysaBos';
 import { BosDurum } from '@/components/BosDurum';
 import { OzetSerit } from '@/components/OzetSerit';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
@@ -160,6 +161,7 @@ export function SiparisListesi() {
       <OzetSerit
         renk={HAT}
         yukleniyor={tumu.isPending}
+        veriYok={!tumu.data}
         metrikler={[
           {
             anahtar: 'acik',
@@ -212,7 +214,9 @@ export function SiparisListesi() {
           })}
           locale={{
             emptyText: (
-              <BosDurum baslik={t('siparis.bos_baslik')} aciklama={t('siparis.bos_aciklama')} />
+              <OkunduysaBos veri={tumu.data}>
+                <BosDurum baslik={t('siparis.bos_baslik')} aciklama={t('siparis.bos_aciklama')} />
+              </OkunduysaBos>
             ),
           }}
         />

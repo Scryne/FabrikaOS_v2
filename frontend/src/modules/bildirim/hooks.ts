@@ -78,8 +78,8 @@ export function useTercihGuncelle() {
   return useMutation({
     mutationFn: (tercihler: BildirimTercih[]) =>
       istek<BildirimTercih[]>('PUT', `${PREFIX}/bildirim-tercihleri`, { tercihler }),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: BILDIRIM_ANAHTAR.tercihler });
+    onSuccess: (guncel) => {
+      qc.setQueryData(BILDIRIM_ANAHTAR.tercihler, guncel);
       message.success(t('bildirim.tercih_kaydedildi'));
     },
     onError: hataGoster,

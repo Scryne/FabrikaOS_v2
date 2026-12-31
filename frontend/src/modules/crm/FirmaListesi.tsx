@@ -5,7 +5,6 @@
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
 import {
   BankOutlined,
   CheckCircleOutlined,
@@ -26,6 +25,7 @@ import { useSayfaParam } from '@/modules/ortak/useSayfaParam';
 import { useTicariOzet } from '@/modules/ticari/hooks';
 import { useAuthStore } from '@/store/authStore';
 import { BOLUM_RENGI } from '@/tema/modulKimlik';
+import { useDerinKayit } from '@/modules/ortak/useDerinKayit';
 
 import { FirmaDetay } from './FirmaDetay';
 import { FirmaFormu } from './FirmaFormu';
@@ -41,19 +41,7 @@ export function FirmaListesi() {
   const { data, isPending, isError } = useFirmalar(param);
   const { data: ozet, isPending: ozetYukleniyor } = useTicariOzet();
   // ``?firma=<id>`` derin bağlantısı (ör. uygunsuzluğun tedarikçisi) çekmeceyi açık başlatır.
-  const [arama, setArama] = useSearchParams();
-  const [detayId, setDetayId] = useState<number | null>(() => Number(arama.get('firma')) || null);
-  const detayKapat = () => {
-    setDetayId(null);
-    if (arama.has('firma'))
-      setArama(
-        (p) => {
-          p.delete('firma');
-          return p;
-        },
-        { replace: true },
-      );
-  };
+  const [detayId, setDetayId, detayKapat] = useDerinKayit('firma');
   const [formAcik, setFormAcik] = useState(false);
 
   const s = ozet?.sayaclar;
@@ -131,7 +119,7 @@ export function FirmaListesi() {
           )
         }
       />
-      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={ozetYukleniyor} />
+      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
       <div style={{ height: 20 }} />
       <Card styles={{ body: { padding: 18 } }}>
         <SunucuTablo<Firma>

@@ -13,6 +13,7 @@ import type { ColumnsType } from 'antd/es/table';
 import { useAuthStore } from '@/store/authStore';
 
 import { type Urun, useMalzemeSecenekleri, useRecete, useReceteKaydet } from './hooks';
+import { OkunduysaBos } from '@/components/OkunduysaBos';
 
 type KalemSatiri = {
   malzeme_id: number;
@@ -155,7 +156,13 @@ export function ReceteCekmecesi({ urun, kapat }: { urun: Urun | null; kapat: () 
       destroyOnHidden
       extra={
         yazabilir && (
-          <Button type="primary" loading={kaydet.isPending} onClick={() => void gonder()}>
+          // Okunamayan reçete boş görünür; kaydedilirse gerçek kalemleri silerdi.
+          <Button
+            type="primary"
+            disabled={!recete}
+            loading={kaydet.isPending}
+            onClick={() => void gonder()}
+          >
             {t('ortak.kaydet')}
           </Button>
         )
@@ -191,7 +198,9 @@ export function ReceteCekmecesi({ urun, kapat }: { urun: Urun | null; kapat: () 
         columns={kolonlar}
         locale={{
           emptyText: (
-            <Empty description={t('urun.recete_bos')} image={Empty.PRESENTED_IMAGE_SIMPLE} />
+            <OkunduysaBos veri={recete}>
+              <Empty description={t('urun.recete_bos')} image={Empty.PRESENTED_IMAGE_SIMPLE} />
+            </OkunduysaBos>
           ),
         }}
       />

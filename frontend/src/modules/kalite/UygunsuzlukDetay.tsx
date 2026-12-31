@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Button, Descriptions, Drawer, Form, Input, Modal, Select, Space, Tag } from 'antd';
 
+import { DetayBekliyor } from '@/components/DetayBekliyor';
 import { SadeListe } from '@/components/SadeListe';
 import { DetayIstatSira, DurumZamanCizelgesi } from '@/components/DetayOgeleri';
 import { useAuthStore } from '@/store/authStore';
@@ -42,7 +43,8 @@ const NOT_ALANI: Record<string, 'kok_neden' | 'dogrulama_notu'> = {
 
 export function UygunsuzlukDetay({ id, kapat }: { id: number | null; kapat: () => void }) {
   const { t } = useTranslation();
-  const { data: u } = useUygunsuzluk(id ?? 0);
+  const kayitSorgu = useUygunsuzluk(id ?? 0);
+  const u = kayitSorgu.data;
   const yazabilir = useAuthStore((s) => s.izinVar('kalite:yaz'));
   const durumMut = useCapaDurum();
   const aksiyonEkle = useAksiyonEkle();
@@ -92,6 +94,7 @@ export function UygunsuzlukDetay({ id, kapat }: { id: number | null; kapat: () =
       title={u?.kod}
       extra={u && <UygunsuzlukDurumEtiketi durum={u.durum} />}
     >
+      <DetayBekliyor sorgu={kayitSorgu} />
       {u && (
         <>
           <h3 style={{ margin: '0 0 16px', fontWeight: 600 }}>{u.baslik}</h3>

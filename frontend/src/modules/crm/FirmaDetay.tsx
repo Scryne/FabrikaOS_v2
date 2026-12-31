@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { PlusOutlined } from '@ant-design/icons';
 import { Avatar, Button, Descriptions, Drawer, Tag, Tooltip } from 'antd';
 
+import { DetayBekliyor } from '@/components/DetayBekliyor';
 import { SadeListe } from '@/components/SadeListe';
 import { DetayIstatSira } from '@/components/DetayOgeleri';
 import { OranSatiri } from '@/components/OranSatiri';
@@ -41,7 +42,8 @@ function basHarf(ad: string): string {
 
 export function FirmaDetay({ id, kapat }: { id: number | null; kapat: () => void }) {
   const { t } = useTranslation();
-  const { data: firma } = useFirma(id ?? 0);
+  const kayitSorgu = useFirma(id ?? 0);
+  const firma = kayitSorgu.data;
   const { data: ortaklar } = useOrtaklar(id ?? 0);
   const { data: skor } = useTedarikciSkoru(id ?? 0, firma?.tip === 'tedarikci');
   const yazabilir = useAuthStore((s) => s.izinVar('crm:yaz'));
@@ -60,6 +62,7 @@ export function FirmaDetay({ id, kapat }: { id: number | null; kapat: () => void
       title={firma?.ad}
       extra={firma && <FirmaTipEtiketi tip={firma.tip} />}
     >
+      <DetayBekliyor sorgu={kayitSorgu} />
       {firma && (
         <>
           <DetayIstatSira

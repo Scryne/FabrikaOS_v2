@@ -118,6 +118,7 @@ export function SatisSiparisListesi() {
       <OzetSerit
         renk={HAT}
         yukleniyor={ozet.isPending}
+        veriYok={!ozet.data}
         metrikler={
           o
             ? [

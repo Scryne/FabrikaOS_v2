@@ -33,6 +33,7 @@ import { useSayfaParam } from '@/modules/ortak/useSayfaParam';
 import { useAuthStore } from '@/store/authStore';
 import { BOLUM_RENGI } from '@/tema/modulKimlik';
 import { RENKLER } from '@/tema/tema';
+import { useDerinKayit } from '@/modules/ortak/useDerinKayit';
 
 import {
   type Sozlesme,
@@ -70,7 +71,7 @@ export function SozlesmeListesi() {
   const yazabilir = useAuthStore((s) => s.izinVar('sozlesme:yaz'));
   const [param, paramDegistir] = useSayfaParam();
   const [gorunum, setGorunum] = useState<Gorunum>('liste');
-  const [detayId, setDetayId] = useState<number | null>(null);
+  const [detayId, setDetayId, detayKapat] = useDerinKayit();
   const [formAcik, setFormAcik] = useState(false);
 
   const { data, isPending, isError } = useSozlesmeler(param);
@@ -170,7 +171,7 @@ export function SozlesmeListesi() {
         }
       />
 
-      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={ozetYukleniyor} />
+      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
 
       {yaklasan && yaklasan.length > 0 && (
         <div style={{ marginTop: 16 }}>
@@ -233,7 +234,7 @@ export function SozlesmeListesi() {
         />
       )}
 
-      <SozlesmeDetay id={detayId} kapat={() => setDetayId(null)} />
+      <SozlesmeDetay id={detayId} kapat={detayKapat} />
       <SozlesmeFormu acik={formAcik} kapat={() => setFormAcik(false)} />
     </SayfaKapsayici>
   );

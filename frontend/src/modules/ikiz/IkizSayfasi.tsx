@@ -34,6 +34,7 @@ import {
 
 import { IkizHarita } from './IkizHarita';
 
+import { OkunduysaBos } from '@/components/OkunduysaBos';
 import { BosDurum } from '@/components/BosDurum';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
 import { useAuthStore } from '@/store/authStore';
@@ -141,7 +142,7 @@ export function IkizSayfasi() {
                 {t('ikiz.kiosk_modu')}
               </Button>
               {yazabilir && gorunum === 'sema' && (
-                <Button icon={<EditOutlined />} onClick={duzenlemeBaslat} disabled={isPending}>
+                <Button icon={<EditOutlined />} onClick={duzenlemeBaslat} disabled={!data}>
                   {t('ikiz.duzenle')}
                 </Button>
               )}
@@ -195,18 +196,20 @@ export function IkizSayfasi() {
                 sec={setSecili}
               />
             ) : !duzenleme && cizilecek.length === 0 ? (
-              <BosDurum
-                ikon={<ApartmentOutlined />}
-                baslik={t('ikiz.bos')}
-                aciklama={yazabilir ? t('ikiz.bos_ipucu') : undefined}
-                aksiyon={
-                  yazabilir ? (
-                    <Button type="primary" icon={<EditOutlined />} onClick={duzenlemeBaslat}>
-                      {t('ikiz.duzenle')}
-                    </Button>
-                  ) : undefined
-                }
-              />
+              <OkunduysaBos veri={data}>
+                <BosDurum
+                  ikon={<ApartmentOutlined />}
+                  baslik={t('ikiz.bos')}
+                  aciklama={yazabilir ? t('ikiz.bos_ipucu') : undefined}
+                  aksiyon={
+                    yazabilir ? (
+                      <Button type="primary" icon={<EditOutlined />} onClick={duzenlemeBaslat}>
+                        {t('ikiz.duzenle')}
+                      </Button>
+                    ) : undefined
+                  }
+                />
+              </OkunduysaBos>
             ) : (
               <svg
                 ref={svgRef}

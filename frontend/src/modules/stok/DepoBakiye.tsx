@@ -26,6 +26,7 @@ import type { ColumnsType } from 'antd/es/table';
 import type { DataNode } from 'antd/es/tree';
 
 import { sayiMetni } from '@/i18n/sayi';
+import { OkunduysaBos } from '@/components/OkunduysaBos';
 import { BosDurum } from '@/components/BosDurum';
 import { OzetSerit } from '@/components/OzetSerit';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
@@ -157,6 +158,7 @@ export function DepoBakiye() {
       />
       <OzetSerit
         yukleniyor={depolar.isPending}
+        veriYok={!depolar.data}
         metrikler={[
           {
             anahtar: 'depo',
@@ -214,7 +216,9 @@ export function DepoBakiye() {
               pagination={{ pageSize: 20, hideOnSinglePage: true }}
               locale={{
                 emptyText: (
-                  <BosDurum baslik={t('depo.bos_baslik')} aciklama={t('depo.bos_aciklama')} />
+                  <OkunduysaBos veri={bakiyeler.data}>
+                    <BosDurum baslik={t('depo.bos_baslik')} aciklama={t('depo.bos_aciklama')} />
+                  </OkunduysaBos>
                 ),
               }}
             />

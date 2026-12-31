@@ -19,6 +19,7 @@ import { Alert, Card, Col, Empty, Row, Segmented, Skeleton, Table, Tag } from 'a
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 
+import { OkunduysaBos } from '@/components/OkunduysaBos';
 import { EGrafik } from '@/components/grafik/EGrafik';
 import { yiginCubukSecenek } from '@/components/grafik/grafikSecenek';
 import { OzetSerit } from '@/components/OzetSerit';
@@ -232,6 +233,7 @@ export function FinansPano() {
       <OzetSerit
         renk={HAT}
         yukleniyor={ozet.isPending}
+        veriYok={!ozet.data}
         metrikler={
           o
             ? [
@@ -283,7 +285,9 @@ export function FinansPano() {
             {yas.isPending ? (
               <Skeleton active />
             ) : !y || (y.alacak.toplam === 0 && y.borc.toplam === 0) ? (
-              <Empty description={t('finans.yaslandirma_bos')} />
+              <OkunduysaBos veri={yas.data}>
+                <Empty description={t('finans.yaslandirma_bos')} />
+              </OkunduysaBos>
             ) : (
               secenek && (
                 <EGrafik

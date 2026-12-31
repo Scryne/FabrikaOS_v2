@@ -179,7 +179,12 @@ export function UretimVerileri() {
       <SayfaBaslik baslik={t('uretim.uretim_verileri')} alt={t('uretim.uretim_alt')} />
 
       <div style={{ marginBottom: 16 }}>
-        <OzetSerit metrikler={ozetMetrikler} renk={HAT} yukleniyor={ozet.isPending} />
+        <OzetSerit
+          metrikler={ozetMetrikler}
+          renk={HAT}
+          yukleniyor={ozet.isPending}
+          veriYok={!ozet.data}
+        />
       </div>
 
       {(makineVar || oeeOzet.isPending) && (

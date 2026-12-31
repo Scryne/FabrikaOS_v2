@@ -14,7 +14,6 @@ import {
   Drawer,
   Empty,
   Input,
-  Skeleton,
   Space,
   Tag,
   Tooltip,
@@ -22,6 +21,7 @@ import {
 } from 'antd';
 import dayjs from 'dayjs';
 
+import { DetayBekliyor } from '@/components/DetayBekliyor';
 import { DurumZamanCizelgesi } from '@/components/DetayOgeleri';
 import { MiniBar } from '@/components/MiniBar';
 import { useOperatorOner } from '@/modules/ai/hooks';
@@ -45,7 +45,8 @@ export function IsEmriDetay({ id, kapat }: { id: number | null; kapat: () => voi
   const kullaniciOku = useAuthStore((s) => s.izinVar('kullanici:oku'));
   const aiOku = useAuthStore((s) => s.izinVar('ai:oku'));
   const acik = id != null;
-  const { data: isEmri, isPending } = useIsEmri(id ?? 0);
+  const kayitSorgu = useIsEmri(id ?? 0);
+  const isEmri = kayitSorgu.data;
   const { data: makineler } = useMakineSecenekleri();
   const { data: kullanicilar } = useKullaniciSecenekleri(kullaniciOku);
   const uretimOku = useAuthStore((s) => s.izinVar('uretim:oku'));
@@ -92,8 +93,8 @@ export function IsEmriDetay({ id, kapat }: { id: number | null; kapat: () => voi
         )
       }
     >
-      {isPending || !isEmri ? (
-        <Skeleton active paragraph={{ rows: 6 }} />
+      {!isEmri ? (
+        <DetayBekliyor sorgu={kayitSorgu} />
       ) : (
         <>
           <Typography.Title level={4} style={{ marginTop: 0 }}>

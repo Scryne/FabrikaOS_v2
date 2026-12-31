@@ -98,7 +98,7 @@ export function KomutPaleti({ acik, kapat }: { acik: boolean; kapat: () => void 
   const tusIsle = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      setAktif((a) => Math.min(a + 1, sonuclar.length - 1));
+      setAktif((a) => Math.max(0, Math.min(a + 1, sonuclar.length - 1)));
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       setAktif((a) => Math.max(a - 1, 0));

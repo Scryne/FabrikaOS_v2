@@ -24,6 +24,8 @@ import {
 import type { ColumnsType } from 'antd/es/table';
 
 import { sayiMetni } from '@/i18n/sayi';
+import { okunamadiMi } from '@/api/sorguDurumu';
+import { DetayBekliyor } from '@/components/DetayBekliyor';
 import { BosDurum } from '@/components/BosDurum';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
 import { SayfaKapsayici } from '@/components/SayfaKapsayici';
@@ -97,6 +99,14 @@ export function SayimDetay() {
       ),
     },
   ];
+
+  if (!sayim.isPending && !s && okunamadiMi(sayim.error)) {
+    return (
+      <SayfaKapsayici>
+        <DetayBekliyor sorgu={sayim} />
+      </SayfaKapsayici>
+    );
+  }
 
   if (!sayim.isPending && !s) {
     return (

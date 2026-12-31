@@ -124,4 +124,27 @@ describe('api client interceptor', () => {
     // Refresh denemesi yapılmamalı (yalnız 1 istek).
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+
+  it('yenileme ucu 5xx dönerse oturum düşmez, hata yükselir', async () => {
+    useAuthStore.getState().ayarlaOturum('eski', KULLANICI);
+    refreshSakla('r1');
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(jsonCevap(401, { success: false, message: 'süresi doldu' }))
+        .mockResolvedValueOnce(new Response('bad gateway', { status: 502 })),
+    );
+    await expect(istek('GET', '/api/v1/deneme')).rejects.toMatchObject({ durum: 502 });
+    expect(refreshOku()).toBe('r1');
+    expect(useAuthStore.getState().girisYapildi).toBe(true);
+  });
+
+  it('sunucuya ulaşılamazsa durum 0 ile anlaşılır mesaj verir', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+    const hata = await istek('GET', '/api/v1/deneme').catch((e: unknown) => e as ApiHata);
+    expect(hata).toBeInstanceOf(ApiHata);
+    expect((hata as ApiHata).durum).toBe(0);
+    expect((hata as ApiHata).message).not.toContain('Failed to fetch');
+  });
 });

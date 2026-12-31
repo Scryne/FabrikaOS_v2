@@ -56,7 +56,7 @@ export function IsEmriEkrani() {
   const [gorunum, setGorunum] = useState<Gorunum>('liste');
   const [seciliId, setSeciliId, detayKapat] = useDerinKayit();
   const [formAcik, setFormAcik] = useState(false);
-  const { data: pano } = useIsEmriPano();
+  const { data: pano, isPending: panoYukleniyor } = useIsEmriPano();
 
   const sayac = useMemo(() => {
     const s = new Map<string, number>();
@@ -127,7 +127,7 @@ export function IsEmriEkrani() {
         }
       />
 
-      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={!pano} />
+      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={panoYukleniyor} veriYok={!pano} />
 
       <div style={{ height: 20 }} />
 

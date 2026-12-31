@@ -39,6 +39,7 @@ import {
 import type { ColumnsType } from 'antd/es/table';
 import dayjs, { type Dayjs } from 'dayjs';
 
+import { OkunduysaBos } from '@/components/OkunduysaBos';
 import { EGrafik } from '@/components/grafik/EGrafik';
 import { yiginCubukSecenek } from '@/components/grafik/grafikSecenek';
 import { OzetSerit } from '@/components/OzetSerit';
@@ -266,6 +267,7 @@ export function EsgPano() {
       <OzetSerit
         renk={HAT}
         yukleniyor={ozet.isPending}
+        veriYok={!ozet.data}
         metrikler={
           o
             ? [
@@ -334,7 +336,9 @@ export function EsgPano() {
             {ozet.isPending ? (
               <Skeleton active />
             ) : !grafik ? (
-              <Empty description={t('esg.veri_yok')} />
+              <OkunduysaBos veri={ozet.data}>
+                <Empty description={t('esg.veri_yok')} />
+              </OkunduysaBos>
             ) : (
               <EGrafik secenek={grafik} yukseklik={300} etiket={t('esg.emisyon_seyri')} />
             )}

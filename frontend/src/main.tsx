@@ -5,12 +5,7 @@
 
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { App as AntdApp, ConfigProvider } from 'antd';
-// ESM yolu: `antd/locale/tr_TR` CommonJS'tir; Vite 8 (rolldown) onu `default` altında
-// sarıyordu ve locale sessizce İngilizceye düşüyordu ("20 / page", 2026-09-26).
-import trTR from 'antd/es/locale/tr_TR';
+import { QueryClientProvider } from '@tanstack/react-query';
 
 import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
@@ -18,11 +13,19 @@ import 'antd/dist/reset.css';
 import './index.css';
 import './i18n';
 
-import { App } from './App';
-import { tema } from './tema/tema';
+import { Kok } from './Kok';
+import { sorguIstemcisiKur } from './api/sorguDurumu';
+import { usePlatformAuthStore } from './platform/store';
+import { useAuthStore } from './store/authStore';
 
-const queryClient = new QueryClient({
-  defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
+const queryClient = sorguIstemcisiKur();
+// Oturum kapanınca ya da kullanıcı değişince önbellek boşalır: aynı sekmede açılan ikinci hesap
+// (başka firma da olabilir) öncekinin verisini görmesin.
+useAuthStore.subscribe((s, onceki) => {
+  if (onceki.kullanici && s.kullanici?.id !== onceki.kullanici.id) queryClient.clear();
+});
+usePlatformAuthStore.subscribe((s, onceki) => {
+  if (onceki.yonetici && s.yonetici?.id !== onceki.yonetici.id) queryClient.clear();
 });
 
 const kok = document.getElementById('root');
@@ -30,14 +33,8 @@ if (!kok) throw new Error('#root bulunamadı');
 
 ReactDOM.createRoot(kok).render(
   <React.StrictMode>
-    <ConfigProvider theme={tema} locale={trTR}>
-      <AntdApp>
-        <QueryClientProvider client={queryClient}>
-          <BrowserRouter>
-            <App />
-          </BrowserRouter>
-        </QueryClientProvider>
-      </AntdApp>
-    </ConfigProvider>
+    <QueryClientProvider client={queryClient}>
+      <Kok />
+    </QueryClientProvider>
   </React.StrictMode>,
 );

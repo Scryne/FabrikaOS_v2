@@ -14,17 +14,22 @@ import { Badge, Button, Empty, Popover, Spin } from 'antd';
 
 import type { Bildirim } from './hooks';
 import { useBildirimOkundu, useBildirimOzet, useTumunuOkundu } from './hooks';
+import { OkunduysaBos } from '@/components/OkunduysaBos';
 
 /** Derin-bağlantı: bildirim verisindeki kaynak türü → uygulama rotası. */
+const liste = (yol: string) => (id: number | null) => (id != null ? `${yol}?kayit=${id}` : yol);
 const KAYNAK_ROTASI: Record<string, (id: number | null) => string> = {
   malzeme: (id) => (id != null ? `/malzemeler/${id}` : '/stok/kritik'),
-  sozlesme: () => '/sozlesmeler',
+  sozlesme: liste('/sozlesmeler'),
   makine: (id) => (id != null ? `/makineler/${id}` : '/makineler'),
   rapor: () => '/raporlar',
   ariza: () => '/makineler',
-  duyuru: () => '/duyurular',
-  is_emri: () => '/is-emirleri',
-  talep: () => '/talepler',
+  duyuru: liste('/duyurular'),
+  is_emri: liste('/is-emirleri'),
+  talep: liste('/talepler'),
+  fatura: liste('/faturalar'),
+  odeme: () => '/odemeler',
+  satis_siparisi: liste('/satis-siparisleri'),
   karakteristik: (id) => (id != null ? `/karakteristikler/${id}/spc` : '/kontrol-planlari'),
   olcum_cihazi: (id) => (id != null ? `/olcum-cihazlari/${id}` : '/olcum-cihazlari'),
 };
@@ -145,11 +150,13 @@ export function BildirimZili() {
           <Spin size="small" />
         </div>
       ) : (ozet.data?.son.length ?? 0) === 0 ? (
-        <Empty
-          image={Empty.PRESENTED_IMAGE_SIMPLE}
-          description={t('bildirim.bos')}
-          style={{ margin: '20px 0' }}
-        />
+        <OkunduysaBos veri={ozet.data}>
+          <Empty
+            image={Empty.PRESENTED_IMAGE_SIMPLE}
+            description={t('bildirim.bos')}
+            style={{ margin: '20px 0' }}
+          />
+        </OkunduysaBos>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', paddingTop: 4 }}>
           {ozet.data?.son.map((b) => (

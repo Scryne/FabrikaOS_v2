@@ -27,11 +27,14 @@ export function OzetSerit({
   metrikler,
   renk,
   yukleniyor,
+  veriYok = false,
 }: {
   metrikler: OzetMetrik[];
   /** Modül hat rengi (KPI ikon plakalarına uygulanır). */
   renk?: string;
   yukleniyor?: boolean;
+  /** Özet okunamadı: değerler 0 değil "—" görünür, türetilen etiketler çizilmez. */
+  veriYok?: boolean;
 }) {
   if (yukleniyor) {
     return (
@@ -47,7 +50,11 @@ export function OzetSerit({
   return (
     <div className="ozet-serit">
       {metrikler.map(({ anahtar, ...m }) => (
-        <KpiKart key={anahtar} renk={renk} {...m} />
+        <KpiKart
+          key={anahtar}
+          renk={renk}
+          {...(veriYok ? { baslik: m.baslik, ikon: m.ikon, deger: '—' } : m)}
+        />
       ))}
     </div>
   );

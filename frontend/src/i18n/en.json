@@ -33,7 +33,17 @@
     "sil": "Delete",
     "devam": "Continue",
     "indir": "Download",
-    "vazgec": "Cancel"
+    "vazgec": "Cancel",
+    "baglanti_hatasi": "Could not reach the server. Check your connection and try again.",
+    "istek_hatasi": "The request could not be completed (HTTP {{durum}})",
+    "oturum_bitti": "Your session has ended, please sign in again",
+    "veri_okunamadi": "Data could not be loaded",
+    "veri_okunamadi_aciklama": "Some of the information on this screen could not be retrieved; missing values do not mean zero or empty.",
+    "kayit_okunamadi": "Record could not be loaded",
+    "cevrimdisi": "You are offline",
+    "cevrimdisi_aciklama": "The information on screen may be out of date. It refreshes automatically once you reconnect; anything you save now waits until then, so keep this page open.",
+    "sunucuya_ulasilamadi": "Could not reach the server",
+    "sunucuya_ulasilamadi_aciklama": "You are still signed in; you can continue where you left off once the connection is back."
   },
   "tablo": {
     "toplam": "{{aralik}} of {{toplam}} records",

@@ -17,6 +17,7 @@ import { SunucuTablo } from '@/components/SunucuTablo';
 import { useSayfaParam } from '@/modules/ortak/useSayfaParam';
 import { useAuthStore } from '@/store/authStore';
 import { RENKLER } from '@/tema/tema';
+import { useDerinKayit } from '@/modules/ortak/useDerinKayit';
 
 import { type Duyuru, useDuyurular } from './hooks';
 import { DuyuruDetay } from './DuyuruDetay';
@@ -34,7 +35,7 @@ export function DuyuruListesi() {
   const yazabilir = useAuthStore((s) => s.izinVar('duyuru:yaz'));
   const [param, paramDegistir] = useSayfaParam();
   const { data, isPending, isError } = useDuyurular(param);
-  const [detayId, setDetayId] = useState<number | null>(null);
+  const [detayId, setDetayId, detayKapat] = useDerinKayit();
   const [formAcik, setFormAcik] = useState(false);
 
   const kolonlar: ColumnsType<Duyuru> = [
@@ -99,7 +100,7 @@ export function DuyuruListesi() {
           })}
         />
       </Card>
-      <DuyuruDetay id={detayId} kapat={() => setDetayId(null)} />
+      <DuyuruDetay id={detayId} kapat={detayKapat} />
       <DuyuruFormu acik={formAcik} kapat={() => setFormAcik(false)} />
     </SayfaKapsayici>
   );

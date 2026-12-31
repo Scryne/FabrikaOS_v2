@@ -9,7 +9,7 @@
 import { useAuthStore } from '@/store/authStore';
 import type { Kullanici } from '@/store/authStore';
 
-import { istek, istekJetonlu, oturumDusur, PREFIX } from './client';
+import { accessYenile, istek, istekJetonlu, oturumDusur, PREFIX } from './client';
 import { refreshOku, refreshSakla } from './jeton';
 import { tenantSakla } from './tenant';
 import type { components } from './types.gen';
@@ -142,29 +142,22 @@ export async function ssoTamamla(kod: string, state: string): Promise<GirisSonuc
 }
 
 async function _oturumBaslat(): Promise<boolean> {
-  const refresh = refreshOku();
-  if (!refresh) return false;
-  try {
-    const jeton = await istek<Jeton>(
-      'POST',
-      `${PREFIX}/kimlik/yenile`,
-      { refresh_token: refresh },
-      false,
-    );
-    refreshSakla(jeton.refresh_token);
-    await kullaniciYukle(jeton.access_token);
-    return true;
-  } catch {
+  if (!refreshOku()) return false;
+  const access = await accessYenile();
+  if (!access) {
     oturumDusur();
     return false;
   }
+  await kullaniciYukle(access);
+  return true;
 }
 
 let baslatiliyor: Promise<boolean> | null = null;
 
 /**
  * Sayfa yükünde sessiz giriş: saklı refresh varsa yeni access alıp kullanıcıyı yükler.
- * Başarısızsa oturumu temizler. İlk açılışta (refresh yok) hiç istek atmaz.
+ * Refresh reddedilirse oturumu temizler; sunucuya ulaşılamazsa hata yükselir ve saklı oturum
+ * durur (App "tekrar dene" gösterir). İlk açılışta (refresh yok) hiç istek atmaz.
  *
  * Eşzamanlı çağrılar tekilleştirilir: refresh **rotasyonlu** olduğundan iki paralel
  * ``yenile`` isteğinin ikincisi 401 alır ve taze oturumu düşürürdü (ör. StrictMode'un
@@ -193,5 +186,6 @@ export async function parolaDegistir(eskiParola: string, yeniParola: string): Pr
   await istek('POST', `${PREFIX}/kimlik/parola-degistir`, {
     eski_parola: eskiParola,
     yeni_parola: yeniParola,
+    refresh_token: refreshOku(), // bu cihaz açık kalır, diğer oturumlar kapanır
   });
 }

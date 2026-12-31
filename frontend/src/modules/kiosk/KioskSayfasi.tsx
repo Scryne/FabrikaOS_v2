@@ -167,7 +167,7 @@ export function KioskSayfasi() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
           <span className="canli-rozet">
             {canli && <span className="canli-nokta" aria-hidden="true" />}
-            {canli ? t('ortak.canli') : t('ortak.baglaniyor')}
+            {t(isError ? 'ortak.veri_okunamadi' : canli ? 'ortak.canli' : 'ortak.baglaniyor')}
           </span>
           <div style={{ textAlign: 'right' }}>
             <div className="sayisal" style={{ fontSize: 40, fontWeight: 700, lineHeight: 1.1 }}>
@@ -194,13 +194,13 @@ export function KioskSayfasi() {
       >
         <KpiKaro
           baslik={t('kiosk.uretim')}
-          deger={(ozet?.toplam_adet ?? 0).toLocaleString('tr-TR')}
-          alt={t('kiosk.saglam', { n: (ozet?.saglam_adet ?? 0).toLocaleString('tr-TR') })}
+          deger={ozet?.toplam_adet.toLocaleString('tr-TR') ?? '—'}
+          alt={t('kiosk.saglam', { n: ozet?.saglam_adet.toLocaleString('tr-TR') ?? '—' })}
         />
         <KpiKaro baslik={t('kiosk.oee')} deger={ozet ? oeeEtiket(ozet.oee) : '—'} />
         <KpiKaro
           baslik={t('kiosk.calisan')}
-          deger={`${ozet?.durumlar['calisiyor'] ?? 0}/${ozet?.toplam_makine ?? 0}`}
+          deger={ozet ? `${ozet.durumlar['calisiyor'] ?? 0}/${ozet.toplam_makine}` : '—'}
         />
         <KpiKaro baslik={t('kiosk.acik_ariza')} deger={String(ozet?.acik_ariza ?? '—')} />
         <KpiKaro baslik={t('kiosk.fire')} deger={ozet ? oeeEtiket(ozet.fire_orani) : '—'} />
@@ -217,7 +217,7 @@ export function KioskSayfasi() {
       >
         {karolar.length === 0 ? (
           <div style={{ color: 'var(--metin-soluk)', fontSize: 15 }}>
-            {data ? t('kiosk.makine_yok') : t('ortak.yukleniyor')}
+            {t(data ? 'kiosk.makine_yok' : isError ? 'ortak.veri_okunamadi' : 'ortak.yukleniyor')}
           </div>
         ) : (
           karolar.map((karo) => <MakineKaro key={karo.makine_id} karo={karo} />)

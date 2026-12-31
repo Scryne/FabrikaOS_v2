@@ -7,8 +7,11 @@
  * iki düzlem aynı sekmede yan yana yaşayabilir.
  */
 
-import { ApiHata } from '@/api/client';
+import { agIstegi, ApiHata, hataMesaji } from '@/api/hata';
+import type { HataDetayi } from '@/api/hata';
 import type { components } from '@/api/types.gen';
+import { yenileyiciKur } from '@/api/yenileme';
+import i18n from '@/i18n';
 
 import { usePlatformAuthStore } from './store';
 
@@ -25,6 +28,7 @@ type Zarf<T> = {
   data: T | null;
   meta?: SayfaMeta | null;
   hata_kodu?: string;
+  detaylar?: HataDetayi[];
 };
 
 type Yontem = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
@@ -45,8 +49,6 @@ export function platformOturumDusur(): void {
   usePlatformAuthStore.getState().temizle();
   platformRefreshTemizle();
 }
-
-let yenilemeIslemi: Promise<string> | null = null;
 
 async function hamIstek(
   yontem: Yontem,
@@ -70,7 +72,7 @@ async function hamIstek(
     body = JSON.stringify(govde);
   }
 
-  return fetch(`${API_TABANI}${yol}`, { method: yontem, headers, body });
+  return agIstegi(`${API_TABANI}${yol}`, { method: yontem, headers, body });
 }
 
 async function zarfOku<T>(cevap: Response): Promise<Zarf<T>> {
@@ -81,41 +83,33 @@ async function zarfOku<T>(cevap: Response): Promise<Zarf<T>> {
     zarf = null;
   }
   if (!cevap.ok || !zarf || zarf.success === false) {
-    const mesaj = zarf?.message ?? `İstek başarısız (${cevap.status})`;
-    throw new ApiHata(cevap.status, mesaj, zarf?.hata_kodu);
+    throw new ApiHata(
+      cevap.status,
+      hataMesaji(cevap.status, zarf),
+      zarf?.hata_kodu,
+      zarf?.detaylar,
+    );
   }
   return zarf;
 }
 
-/** Tek-uçuşlu (single-flight) platform access yenileme; başarısızsa null. */
-async function accessYenile(): Promise<string | null> {
-  const refresh = platformRefreshOku();
-  if (!refresh) return null;
-
-  if (!yenilemeIslemi) {
-    yenilemeIslemi = (async () => {
-      const cevap = await hamIstek(
-        'POST',
-        `${PLATFORM_PREFIX}/kimlik/yenile`,
-        { refresh_token: refresh },
-        false,
-      );
-      const zarf = await zarfOku<Jeton>(cevap);
-      const jeton = zarf.data as Jeton;
-      usePlatformAuthStore.getState().ayarlaAccess(jeton.access_token);
-      platformRefreshSakla(jeton.refresh_token);
-      return jeton.access_token;
-    })().finally(() => {
-      yenilemeIslemi = null;
-    });
-  }
-
-  try {
-    return await yenilemeIslemi;
-  } catch {
-    return null;
-  }
-}
+/** Tek-uçuşlu, sekmeler arası sıralı platform access yenileme (bkz. api/yenileme.ts). */
+export const accessYenile = yenileyiciKur(
+  'fabrikaos.platform.yenile',
+  platformRefreshOku,
+  async (refresh) => {
+    const cevap = await hamIstek(
+      'POST',
+      `${PLATFORM_PREFIX}/kimlik/yenile`,
+      { refresh_token: refresh },
+      false,
+    );
+    const jeton = (await zarfOku<Jeton>(cevap)).data as Jeton;
+    usePlatformAuthStore.getState().ayarlaAccess(jeton.access_token);
+    platformRefreshSakla(jeton.refresh_token);
+    return jeton.access_token;
+  },
+);
 
 async function istekCevap(
   yontem: Yontem,
@@ -131,7 +125,7 @@ async function istekCevap(
       cevap = await hamIstek(yontem, yol, govde, kimlikli);
     } else {
       platformOturumDusur();
-      throw new ApiHata(401, 'Oturum sona erdi, lütfen tekrar giriş yapın');
+      throw new ApiHata(401, i18n.t('ortak.oturum_bitti'));
     }
   }
 
@@ -167,9 +161,7 @@ export async function platformIstekIndir(
   yol: string,
 ): Promise<{ blob: Blob; dosyaAdi: string | null }> {
   const cevap = await istekCevap('GET', yol);
-  if (!cevap.ok) {
-    throw new ApiHata(cevap.status, `İndirme başarısız (${cevap.status})`);
-  }
+  if (!cevap.ok) await zarfOku(cevap); // sunucunun gerçek mesajı (404/410/503) yükselir
   const disp = cevap.headers.get('Content-Disposition') ?? '';
   const eslesme = /filename\*=UTF-8''([^;]+)/i.exec(disp);
   const dosyaAdi = eslesme?.[1] ? decodeURIComponent(eslesme[1]) : null;

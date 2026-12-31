@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Descriptions, Drawer, Input, Modal, Space } from 'antd';
 
+import { DetayBekliyor } from '@/components/DetayBekliyor';
 import { DetayIstatSira, DurumZamanCizelgesi } from '@/components/DetayOgeleri';
 import { useAuthStore } from '@/store/authStore';
 
@@ -30,7 +31,8 @@ const HEDEF_AKSIYON: Record<string, Aksiyon> = {
 
 export function IzinDetay({ id, kapat }: { id: number | null; kapat: () => void }) {
   const { t } = useTranslation();
-  const { data: izin } = useIzin(id ?? 0);
+  const kayitSorgu = useIzin(id ?? 0);
+  const izin = kayitSorgu.data;
   const aksiyonMut = useIzinDurumAksiyon();
   const izinVar = useAuthStore((s) => s.izinVar);
   const [redAcik, setRedAcik] = useState(false);
@@ -74,6 +76,7 @@ export function IzinDetay({ id, kapat }: { id: number | null; kapat: () => void 
       title={<span className="sayisal">{izin?.kod}</span>}
       extra={izin && <IzinDurumEtiketi durum={izin.durum} />}
     >
+      <DetayBekliyor sorgu={kayitSorgu} />
       {izin && (
         <>
           <DetayIstatSira

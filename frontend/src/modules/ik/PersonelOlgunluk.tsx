@@ -20,6 +20,7 @@ import {
   usePersonelSecenekleri,
   useYoneticiAta,
 } from './olgunlukHooks';
+import { OkunduysaBos } from '@/components/OkunduysaBos';
 
 const tarih = (v: string | null | undefined) => (v ? new Date(v).toLocaleDateString('tr-TR') : '—');
 
@@ -209,7 +210,9 @@ export function KontrolListesiSekmesi({ personelId }: { personelId: number }) {
         </Space>
       )}
       {!isPending && listeler.length === 0 ? (
-        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('ik26.liste_yok')} />
+        <OkunduysaBos veri={data}>
+          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('ik26.liste_yok')} />
+        </OkunduysaBos>
       ) : (
         <div className="ik26-listeler">
           {listeler.map((l) => (

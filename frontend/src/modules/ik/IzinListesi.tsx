@@ -163,7 +163,12 @@ export function IzinListesi() {
         }
       />
 
-      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={pano.isPending} />
+      <OzetSerit
+        renk={HAT}
+        metrikler={metrikler}
+        yukleniyor={pano.isPending}
+        veriYok={!pano.data}
+      />
 
       <div style={{ height: 20 }} />
 

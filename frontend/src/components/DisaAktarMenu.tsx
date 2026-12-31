@@ -56,6 +56,8 @@ export function DisaAktarMenu<T>({ ayar, param }: { ayar: DisaAktarAyar<T>; para
       kayitlar.push(...veri);
       if (veri.length < 100 || kayitlar.length >= toplam) break;
     }
+    // Sayfalar çekilirken kayıt eklenir ya da silinirse satır kayabilir; eksik dosya "tamam" denmez.
+    if (kayitlar.length < Math.min(toplam, DISA_AKTAR_SINIRI)) throw new Error('eksik');
     return { kayitlar: kayitlar.slice(0, DISA_AKTAR_SINIRI), toplam };
   };
 

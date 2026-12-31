@@ -15,9 +15,10 @@ import {
   PlusOutlined,
   SafetyCertificateOutlined,
 } from '@ant-design/icons';
-import { Button, Descriptions, Skeleton, Space, Table, Tabs, Tag } from 'antd';
+import { Button, Descriptions, Space, Table, Tabs, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
+import { DetayBekliyor } from '@/components/DetayBekliyor';
 import { OzetSerit, type OzetMetrik } from '@/components/OzetSerit';
 import { PanelKart } from '@/components/PanelKart';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
@@ -226,7 +227,8 @@ export function PersonelDetay() {
   const params = useParams();
   const id = Number(params.id);
   const yazabilir = useAuthStore((s) => s.izinVar('ik:yaz'));
-  const { data: personel, isPending } = usePersonel(id);
+  const kayitSorgu = usePersonel(id);
+  const { data: personel, isPending } = kayitSorgu;
   // Alt-listeler KPI şeridi için üstte de çekilir (sekmelerle aynı anahtar → React Query dedup).
   const mesailer = useMesailer(id);
   const zimmetler = useZimmetler(id);
@@ -300,12 +302,17 @@ export function PersonelDetay() {
       />
 
       <div style={{ marginBottom: 16 }}>
-        <OzetSerit metrikler={ozetMetrikler} renk={HAT} yukleniyor={isPending} />
+        <OzetSerit
+          metrikler={ozetMetrikler}
+          renk={HAT}
+          yukleniyor={isPending}
+          veriYok={!personel}
+        />
       </div>
 
       <PanelKart baslik={t('ik.kunye')} renk={HAT}>
-        {isPending || !personel ? (
-          <Skeleton active paragraph={{ rows: 4 }} />
+        {!personel ? (
+          <DetayBekliyor sorgu={kayitSorgu} />
         ) : (
           <Descriptions column={{ xs: 1, sm: 2, md: 3 }} size="small">
             <Descriptions.Item label={t('ik.sicil_no')}>

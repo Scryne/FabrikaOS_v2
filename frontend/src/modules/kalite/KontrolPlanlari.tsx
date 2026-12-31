@@ -10,6 +10,7 @@ import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { App, Button, Card, Form, Input, InputNumber, Modal, Select, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
+import { OkunduysaBos } from '@/components/OkunduysaBos';
 import { BosDurum } from '@/components/BosDurum';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
 import { SayfaKapsayici } from '@/components/SayfaKapsayici';
@@ -71,7 +72,9 @@ export function KontrolPlanlari() {
           })}
           locale={{
             emptyText: (
-              <BosDurum baslik={t('spc.plan_bos')} aciklama={t('spc.plan_bos_aciklama')} />
+              <OkunduysaBos veri={planlar.data}>
+                <BosDurum baslik={t('spc.plan_bos')} aciklama={t('spc.plan_bos_aciklama')} />
+              </OkunduysaBos>
             ),
           }}
         />

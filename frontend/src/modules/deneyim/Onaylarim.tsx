@@ -141,6 +141,7 @@ export function Onaylarim() {
       <SayfaBaslik baslik={t('onay.baslik')} alt={t('onay.alt')} />
       <OzetSerit
         yukleniyor={isPending}
+        veriYok={!data}
         metrikler={[
           {
             anahtar: 'toplam',

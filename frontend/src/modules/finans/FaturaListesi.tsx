@@ -150,6 +150,7 @@ export function FaturaListesi() {
       <OzetSerit
         renk={HAT}
         yukleniyor={ozet.isPending}
+        veriYok={!ozet.data}
         metrikler={
           o
             ? [

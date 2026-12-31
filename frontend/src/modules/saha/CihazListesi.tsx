@@ -129,7 +129,7 @@ export function CihazListesi() {
   return (
     <SayfaKapsayici>
       <SayfaBaslik baslik={t('menu.saha')} alt={t('saha.alt')} />
-      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={ozetYukleniyor} />
+      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
       <div style={{ height: 20 }} />
       <Card styles={{ body: { padding: 18 } }}>
         <SunucuTablo<Cihaz>

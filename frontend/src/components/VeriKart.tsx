@@ -1,7 +1,7 @@
 /**
  * Board/grid varlık kartı — üst satır (kod + durum/öncelik pimi) + başlık + meta çipleri + alt
  * (footer: durum geçiş butonları / yaş). Kanban kartları ve belge grid'i bu kartı kullanır.
- * ``onClick`` varsa tümüyle tıklanabilir + klavye erişilebilir (Enter). ``.kanban-kart`` deseni.
+ * ``onClick`` varsa tümüyle tıklanabilir + klavye erişilebilir (Enter/Boşluk). ``.kanban-kart`` deseni.
  */
 
 import type { KeyboardEvent, ReactNode } from 'react';
@@ -35,7 +35,10 @@ export function VeriKart({
       onKeyDown={
         tiklanabilir
           ? (e: KeyboardEvent) => {
-              if (e.key === 'Enter') onClick?.();
+              // Kart içindeki düğmenin tuşu karta da gitmesin; Boşluk sayfayı kaydırmasın.
+              if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;
+              e.preventDefault();
+              onClick?.();
             }
           : undefined
       }

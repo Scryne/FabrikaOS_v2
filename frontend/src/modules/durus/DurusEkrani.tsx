@@ -375,7 +375,7 @@ export function DurusEkrani({ baslangicGorunum = 'kayitlar' }: { baslangicGorunu
           </Space>
         }
       />
-      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={paretoYukleniyor} />
+      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={paretoYukleniyor} veriYok={!pareto} />
       <div style={{ height: 20 }} />
 
       {gorunum === 'kayitlar' && (

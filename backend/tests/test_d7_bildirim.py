@@ -40,7 +40,8 @@ async def test_gec_commit_olan_olay_atlanmaz(test_db: str, sm: _SM, oturum: Asyn
             gec, olay_turu="stok.kritik", govde={"malzeme_id": 900_001, "kod": "GEC"}
         )
         gec_id = olay.id
-        sonraki = await _olay_ekle(sm, "alfa", "stok.kritik", {"malzeme_id": 900_002, "kod": "ERKEN"})
+        erken = {"malzeme_id": 900_002, "kod": "ERKEN"}
+        sonraki = await _olay_ekle(sm, "alfa", "stok.kritik", erken)
         assert sonraki > gec_id
         await tenant_uretici_turu(sm, "alfa")
         await gec.commit()

@@ -37,6 +37,7 @@ import {
 import type { ColumnsType } from 'antd/es/table';
 import dayjs, { type Dayjs } from 'dayjs';
 
+import { OkunduysaBos } from '@/components/OkunduysaBos';
 import { OzetSerit } from '@/components/OzetSerit';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
 import { SayfaKapsayici } from '@/components/SayfaKapsayici';
@@ -224,6 +225,7 @@ export function UretimPlani() {
       <OzetSerit
         renk={HAT}
         yukleniyor={cizelge.isPending}
+        veriYok={!cizelge.data}
         metrikler={
           o
             ? [
@@ -284,7 +286,9 @@ export function UretimPlani() {
             <Skeleton active />
           </div>
         ) : !veri || veri.makineler.length === 0 ? (
-          <Empty style={{ padding: 32 }} description={t('planlama.bos')} />
+          <OkunduysaBos veri={veri}>
+            <Empty style={{ padding: 32 }} description={t('planlama.bos')} />
+          </OkunduysaBos>
         ) : (
           <div className="gantt-kaydir">
             <div className="gantt" style={{ minWidth: 200 + gun * (gun > 7 ? 90 : 130) }}>

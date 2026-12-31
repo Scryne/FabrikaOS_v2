@@ -201,7 +201,7 @@ export function BakimPlanListesi() {
           </Space>
         }
       />
-      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={ozetYukleniyor} />
+      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
       <div style={{ height: 20 }} />
       {gorunum === 'takvim' ? (
         <Card styles={{ body: { padding: 18 } }}>

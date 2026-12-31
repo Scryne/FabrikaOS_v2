@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
+import { accessYenile } from '@/api/client';
 import { gercekZamanBaglan } from '@/api/gercekzaman';
 import { cozumleTenant } from '@/api/tenant';
 import { useAuthStore } from '@/store/authStore';
@@ -38,6 +39,8 @@ export function GercekZamanSaglayici({ children }: { children: ReactNode }) {
       tenant,
       onDurum: setSoketBagli,
       onOlay: (olay) => olayIsle(qc, olay),
+      tokenYenile: accessYenile,
+      onYenidenBaglandi: () => void qc.invalidateQueries(),
     });
     return () => {
       baglanti.kapat();
