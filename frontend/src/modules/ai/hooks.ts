@@ -35,7 +35,7 @@ export function useEgit() {
       message.success(t('ai.egitim_baslatildi'));
     },
     onError: (hata) =>
-      message.error(hata instanceof ApiHata ? hata.message : t('ortak.hata_baslik')),
+      void message.error(hata instanceof ApiHata ? hata.message : t('ortak.hata_baslik')),
   });
 }
 
@@ -73,6 +73,6 @@ export function useOperatorOner() {
     mutationFn: (govde: { is_emri_id?: number; makine_id?: number; is_turu?: string }) =>
       istek<OperatorOneri[]>('POST', `${PREFIX}/tahmin/operator-eslesme`, govde),
     onError: (hata) =>
-      message.error(hata instanceof ApiHata ? hata.message : t('ortak.hata_baslik')),
+      void message.error(hata instanceof ApiHata ? hata.message : t('ortak.hata_baslik')),
   });
 }

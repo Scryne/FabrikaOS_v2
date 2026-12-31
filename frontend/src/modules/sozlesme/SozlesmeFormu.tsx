@@ -1,10 +1,10 @@
 /** Sözleşme oluşturma/düzenleme formu (modal). Tarihler DatePicker; ISO-8601 (YYYY-MM-DD). */
 
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DatePicker, Form, Input, InputNumber, Modal, Select } from 'antd';
 import dayjs from 'dayjs';
 
+import { useAcilistaDoldur } from '@/components/useAcilistaDoldur';
 import { type Sozlesme, useSozlesmeGuncelle, useSozlesmeOlustur } from './hooks';
 
 const TURLER = ['satis', 'alis', 'hizmet', 'nda', 'kira', 'diger'];
@@ -26,8 +26,7 @@ export function SozlesmeFormu({
   const guncelle = useSozlesmeGuncelle();
   const duzenleme = mevcut != null;
 
-  useEffect(() => {
-    if (!acik) return;
+  useAcilistaDoldur(acik ? (mevcut?.id ?? 'yeni') : null, () => {
     if (mevcut) {
       form.setFieldsValue({
         ...mevcut,
@@ -37,7 +36,7 @@ export function SozlesmeFormu({
     } else {
       form.setFieldsValue({ tur: 'hizmet', para_birimi: 'TRY', tutar: 0, firma_id: firmaId });
     }
-  }, [acik, mevcut, firmaId, form]);
+  });
 
   const gonder = async () => {
     const v = await form.validateFields();

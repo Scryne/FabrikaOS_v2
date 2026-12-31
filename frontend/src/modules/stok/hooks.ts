@@ -8,6 +8,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { App } from 'antd';
 
 import { ApiHata, istek, istekTekil, PREFIX, istekHepsi } from '@/api/client';
+import { stokTazele } from './tazele';
 import type { SayfaParam } from '@/api/sayfalama';
 import type { components } from '@/api/types.gen';
 import { useSayfaliSorgu } from '@/modules/ortak/useSayfaliSorgu';
@@ -54,7 +55,7 @@ function useHataGoster() {
   const { message } = App.useApp();
   const { t } = useTranslation();
   return (hata: unknown) =>
-    message.error(hata instanceof ApiHata ? hata.message : t('ortak.hata_baslik'));
+    void message.error(hata instanceof ApiHata ? hata.message : t('ortak.hata_baslik'));
 }
 
 // --- Malzeme ---
@@ -148,10 +149,7 @@ export function useStokHareketEkle() {
     mutationFn: (govde: StokHareketiOlustur) =>
       istekTekil<StokHareketi>(`${PREFIX}/stok-hareketleri`, govde),
     onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: STOK_ANAHTAR.hareketler });
-      void qc.invalidateQueries({ queryKey: STOK_ANAHTAR.malzemeler });
-      void qc.invalidateQueries({ queryKey: STOK_ANAHTAR.kritik });
-      void qc.invalidateQueries({ queryKey: STOK_ANAHTAR.stokOzet });
+      stokTazele(qc);
       message.success(t('stok.hareket_eklendi'));
     },
     onError: hataGoster,

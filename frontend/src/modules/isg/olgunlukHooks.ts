@@ -34,7 +34,7 @@ function useHata() {
   const { message } = App.useApp();
   const { t } = useTranslation();
   return (hata: unknown) =>
-    message.error(hata instanceof ApiHata ? hata.message : t('ortak.hata_baslik'));
+    void message.error(hata instanceof ApiHata ? hata.message : t('ortak.hata_baslik'));
 }
 
 const dep = (d?: string) => (d ? `?departman=${encodeURIComponent(d)}` : '');

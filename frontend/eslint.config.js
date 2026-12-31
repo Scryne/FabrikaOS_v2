@@ -21,6 +21,15 @@ export default tseslint.config(
       ...reactHooks.configs.recommended.rules,
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      // antd message.* mesaj kapanınca çözülen bir söz döndürür. Mutasyon geri çağrısından dönerse
+      // TanStack onu bekler: düğme ~3 sn "yükleniyor"da kalır, bu sürede yapılan tıklama yutulur.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "ArrowFunctionExpression > CallExpression.body[callee.object.name='message']",
+          message: 'Geri çağrı mesajın sözünü döndürmesin: `void message...` yazın.',
+        },
+      ],
     },
   },
 );

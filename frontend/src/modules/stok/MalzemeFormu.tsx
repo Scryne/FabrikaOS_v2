@@ -3,10 +3,10 @@
  * yoksa oluşturma. Miktar eşikleri (min/max/kritik) InputNumber; birim beyaz-listeden Select.
  */
 
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Form, Input, InputNumber, Modal, Select } from 'antd';
 
+import { useAcilistaDoldur } from '@/components/useAcilistaDoldur';
 import { type Malzeme, useMalzemeGuncelle, useMalzemeOlustur } from './hooks';
 
 const BIRIMLER = [
@@ -39,9 +39,9 @@ export function MalzemeFormu({
   const guncelle = useMalzemeGuncelle();
   const duzenleme = malzeme != null;
 
-  useEffect(() => {
-    if (acik) form.setFieldsValue(malzeme ?? { birim: 'adet', min_stok: 0, kritik_stok: 0 });
-  }, [acik, malzeme, form]);
+  useAcilistaDoldur(acik ? (malzeme?.id ?? 'yeni') : null, () => {
+    form.setFieldsValue(malzeme ?? { birim: 'adet', min_stok: 0, kritik_stok: 0 });
+  });
 
   const gonder = async () => {
     const v = await form.validateFields();

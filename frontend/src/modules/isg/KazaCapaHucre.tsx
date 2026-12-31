@@ -39,7 +39,7 @@ export function KazaCapaHucre({ kaza }: { kaza: IsKazasi }) {
       cancelText={t('ortak.vazgec')}
       onConfirm={() =>
         ac.mutate(kaza.id, {
-          onSuccess: (c) => message.success(t('isg26.capa_acildi', { kod: c.kod })),
+          onSuccess: (c) => void message.success(t('isg26.capa_acildi', { kod: c.kod })),
         })
       }
     >

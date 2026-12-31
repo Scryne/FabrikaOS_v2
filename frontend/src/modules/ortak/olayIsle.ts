@@ -8,6 +8,7 @@
 import type { QueryClient } from '@tanstack/react-query';
 
 import type { Olay } from '@/api/gercekzaman';
+import { stokTazele } from '@/modules/stok/tazele';
 
 export function olayIsle(qc: QueryClient, olay: Olay): void {
   const makineId = typeof olay.makine_id === 'number' ? olay.makine_id : undefined;
@@ -41,13 +42,12 @@ export function olayIsle(qc: QueryClient, olay: Olay): void {
     case 'isemri.olusturuldu':
       void qc.invalidateQueries({ queryKey: ['is-emirleri'] });
       if (isEmriId !== undefined) void qc.invalidateQueries({ queryKey: ['is-emri', isEmriId] });
+      // Kapanan iş emri reçete kadar malzeme sarf eder.
+      if (olay.durum === 'kapandi') stokTazele(qc);
       break;
     case 'stok.hareket':
     case 'stok.kritik':
-      void qc.invalidateQueries({ queryKey: ['malzemeler'] });
-      void qc.invalidateQueries({ queryKey: ['stok-kritik'] });
-      void qc.invalidateQueries({ queryKey: ['stok-hareketleri'] });
-      void qc.invalidateQueries({ queryKey: ['stok-ozet'] });
+      stokTazele(qc);
       break;
     case 'satinalma.durum': {
       void qc.invalidateQueries({ queryKey: ['satinalma-talepleri'] });

@@ -8,10 +8,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { App } from 'antd';
 
 import { ApiHata, istek, istekIndir, PREFIX, istekHepsi } from '@/api/client';
+import { stokTazele } from './tazele';
 import { pimUret } from '@/components/DurumPim';
 import { RENKLER } from '@/tema/tema';
-
-import { STOK_ANAHTAR } from './hooks';
 
 export type SiparisDurum = 'acik' | 'kismi_teslim' | 'tamamlandi' | 'kapatildi' | 'iptal';
 
@@ -132,7 +131,7 @@ function useHataBildir() {
   const { message } = App.useApp();
   const { t } = useTranslation();
   return (hata: unknown) =>
-    message.error(hata instanceof ApiHata ? hata.message : t('ortak.hata_baslik'));
+    void message.error(hata instanceof ApiHata ? hata.message : t('ortak.hata_baslik'));
 }
 
 export function useSiparisler(filtre: SiparisFiltre = {}, etkin = true) {
@@ -179,11 +178,8 @@ function useSiparisGecersizle() {
     void qc.invalidateQueries({ queryKey: ['satinalma-siparisleri'] });
     if (id != null) void qc.invalidateQueries({ queryKey: SIPARIS_ANAHTAR.detay(id) });
     void qc.invalidateQueries({ queryKey: SIPARIS_ANAHTAR.eslesmemis });
-    void qc.invalidateQueries({ queryKey: ['stok-bakiyeleri'] });
+    stokTazele(qc);
     void qc.invalidateQueries({ queryKey: ['depolar'] });
-    void qc.invalidateQueries({ queryKey: STOK_ANAHTAR.malzemeler });
-    void qc.invalidateQueries({ queryKey: STOK_ANAHTAR.hareketler });
-    void qc.invalidateQueries({ queryKey: STOK_ANAHTAR.stokOzet });
   };
 }
 

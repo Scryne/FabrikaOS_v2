@@ -1,9 +1,9 @@
 /** Firma oluşturma/düzenleme formu (modal). Tip beyaz-listeden. */
 
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Form, Input, Modal, Select, Switch } from 'antd';
 
+import { useAcilistaDoldur } from '@/components/useAcilistaDoldur';
 import { type Firma, useFirmaGuncelle, useFirmaOlustur } from './hooks';
 
 const TIPLER = ['musteri', 'tedarikci', 'her_ikisi'];
@@ -23,12 +23,10 @@ export function FirmaFormu({
   const guncelle = useFirmaGuncelle();
   const duzenleme = mevcut != null;
 
-  useEffect(() => {
-    if (acik) {
-      if (mevcut) form.setFieldsValue(mevcut);
-      else form.setFieldsValue({ tip: 'musteri', aktif: true });
-    }
-  }, [acik, mevcut, form]);
+  useAcilistaDoldur(acik ? (mevcut?.id ?? 'yeni') : null, () => {
+    if (mevcut) form.setFieldsValue(mevcut);
+    else form.setFieldsValue({ tip: 'musteri', aktif: true });
+  });
 
   const gonder = async () => {
     const v = await form.validateFields();

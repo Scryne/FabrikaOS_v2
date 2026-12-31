@@ -37,7 +37,7 @@ export function useRaporOlustur() {
       message.success(t('rapor.uretim_baslatildi'));
     },
     onError: (hata) =>
-      message.error(hata instanceof ApiHata ? hata.message : t('ortak.hata_baslik')),
+      void message.error(hata instanceof ApiHata ? hata.message : t('ortak.hata_baslik')),
   });
 }
 

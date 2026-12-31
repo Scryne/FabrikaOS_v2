@@ -214,7 +214,7 @@ export function SayimDetay() {
               loading={aksiyon.isPending}
               onClick={() =>
                 aksiyon.mutate('gonder', {
-                  onSuccess: () => message.success(t('sayim.gonderildi')),
+                  onSuccess: () => void message.success(t('sayim.gonderildi')),
                 })
               }
             >
@@ -227,7 +227,9 @@ export function SayimDetay() {
               okText={t('sayim.onayla')}
               cancelText={t('sayim.vazgec')}
               onConfirm={() =>
-                aksiyon.mutate('onayla', { onSuccess: () => message.success(t('sayim.onaylandi')) })
+                aksiyon.mutate('onayla', {
+                  onSuccess: () => void message.success(t('sayim.onaylandi')),
+                })
               }
             >
               <Button type="primary" icon={<CheckOutlined />} loading={aksiyon.isPending}>

@@ -5,10 +5,10 @@
  * siparişin resmî teslimiyle eşleşir (ADR-0024 §4b). Submit → bakiye + kritik canlı yansır.
  */
 
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Checkbox, Form, Input, InputNumber, Modal, Select } from 'antd';
 
+import { useAcilistaDoldur } from '@/components/useAcilistaDoldur';
 import { useAuthStore } from '@/store/authStore';
 
 import { useDepolar } from './depoHooks';
@@ -29,9 +29,9 @@ export function StokHareketFormu({
   const tur = Form.useWatch('tur', form) as string | undefined;
   const hizli = Form.useWatch('hizli_kabul', form) as boolean | undefined;
 
-  useEffect(() => {
-    if (malzeme) form.setFieldsValue({ tur: 'giris', miktar: 1, aciklama: '', hizli_kabul: false });
-  }, [malzeme, form]);
+  useAcilistaDoldur(malzeme?.id ?? null, () => {
+    form.setFieldsValue({ tur: 'giris', miktar: 1, aciklama: '', hizli_kabul: false });
+  });
 
   const gonder = async () => {
     if (!malzeme) return;

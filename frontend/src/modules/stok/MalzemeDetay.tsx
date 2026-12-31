@@ -365,7 +365,7 @@ export function MalzemeDetay() {
               onClick={() => {
                 setEtiketYukleniyor(true);
                 etiketIndir(m.id, m.kod)
-                  .catch(() => message.error(t('stok.etiket_hata')))
+                  .catch(() => void message.error(t('stok.etiket_hata')))
                   .finally(() => setEtiketYukleniyor(false));
               }}
             >

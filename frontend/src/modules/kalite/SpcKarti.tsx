@@ -149,7 +149,9 @@ export function SpcKarti() {
               okText={t('spc.sabitle')}
               cancelText={t('ortak.vazgec')}
               onConfirm={() =>
-                sabitle.mutate(undefined, { onSuccess: () => message.success(t('spc.sabitlendi')) })
+                sabitle.mutate(undefined, {
+                  onSuccess: () => void message.success(t('spc.sabitlendi')),
+                })
               }
             >
               <Button icon={<LockOutlined />} loading={sabitle.isPending}>

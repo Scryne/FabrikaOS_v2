@@ -25,7 +25,7 @@ export function ParolaDegistirme({ oturumAnahtari }: { oturumAnahtari: readonly 
       void qc.invalidateQueries({ queryKey: oturumAnahtari });
     },
     onError: (hata: unknown) =>
-      message.error(hata instanceof ApiHata ? hata.message : t('ortak.hata_baslik')),
+      void message.error(hata instanceof ApiHata ? hata.message : t('ortak.hata_baslik')),
   });
 
   return (

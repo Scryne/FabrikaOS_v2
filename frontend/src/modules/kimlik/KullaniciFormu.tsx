@@ -8,10 +8,10 @@
  * açıkken görünür — dis-panel kullanıcısı artık UI'dan bağlanabilir.
  */
 
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Form, Input, Modal, Select, Switch } from 'antd';
 
+import { useAcilistaDoldur } from '@/components/useAcilistaDoldur';
 import { useModulAcik } from '@/modules/abonelik/hooks';
 import { useAuthStore } from '@/store/authStore';
 
@@ -59,8 +59,7 @@ export function KullaniciFormu({
   const kendiHesabi = duzenlemeModu && duzenlenen.id === ben?.id;
 
   // Modal her açılışta seçili kullanıcının değerleriyle (ya da boş) başlar.
-  useEffect(() => {
-    if (!acik) return;
+  useAcilistaDoldur(acik ? (duzenlenen?.id ?? 'yeni') : null, () => {
     if (duzenlenen) {
       form.setFieldsValue({
         eposta: duzenlenen.eposta,
@@ -72,7 +71,7 @@ export function KullaniciFormu({
     } else {
       form.resetFields();
     }
-  }, [acik, duzenlenen, form]);
+  });
 
   const gonder = async () => {
     const v = await form.validateFields();

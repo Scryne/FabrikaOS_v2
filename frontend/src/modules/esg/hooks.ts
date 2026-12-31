@@ -44,7 +44,7 @@ function useFaktorMutasyonu<T>(fn: (girdi: T) => Promise<unknown>, basariAnahtar
       message.success(t(basariAnahtari));
     },
     onError: (hata: unknown) =>
-      message.error(hata instanceof ApiHata ? hata.message : t('ortak.hata_baslik')),
+      void message.error(hata instanceof ApiHata ? hata.message : t('ortak.hata_baslik')),
   });
 }
 

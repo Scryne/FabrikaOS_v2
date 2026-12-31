@@ -129,7 +129,7 @@ export function FaturaDetay({ id, kapat }: { id: number | null; kapat: () => voi
             onClick={() => {
               setPdfYukleniyor(true);
               faturaPdfAc(f.id, f.kod)
-                .catch(() => message.error(t('finans.pdf_hata')))
+                .catch(() => void message.error(t('finans.pdf_hata')))
                 .finally(() => setPdfYukleniyor(false));
             }}
           >

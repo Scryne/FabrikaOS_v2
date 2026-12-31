@@ -247,7 +247,7 @@ export function SiparisDetay() {
                 onClick={() => {
                   setPdfYukleniyor(true);
                   siparisPdfAc(s.id, s.kod)
-                    .catch(() => message.error(t('siparis.pdf_hata')))
+                    .catch(() => void message.error(t('siparis.pdf_hata')))
                     .finally(() => setPdfYukleniyor(false));
                 }}
               >
@@ -261,7 +261,7 @@ export function SiparisDetay() {
                   onConfirm={() =>
                     aksiyon.mutate(
                       { aksiyon: 'iptal' },
-                      { onSuccess: () => message.success(t('siparis.iptal_edildi')) },
+                      { onSuccess: () => void message.success(t('siparis.iptal_edildi')) },
                     )
                   }
                 >

@@ -47,6 +47,16 @@ describe('olayIsle (gerçek-zaman olay → query invalidation)', () => {
     expect(anahtarlar()).toContainEqual(['stok-kritik']);
     expect(anahtarlar()).toContainEqual(['stok-hareketleri']);
     expect(anahtarlar()).toContainEqual(['stok-ozet']);
+    expect(anahtarlar()).toContainEqual(['malzeme']); // açık detay ekranının "Mevcut"u
+    expect(anahtarlar()).toContainEqual(['stok-bakiyeleri']);
+  });
+
+  it('isemri.durum → yalnız kapanışta stok da tazelenir (reçete sarfı)', () => {
+    const { qc, anahtarlar } = sahteQc();
+    olayIsle(qc, { tur: 'isemri.durum', id: 9, durum: 'devam_ediyor' });
+    expect(anahtarlar()).not.toContainEqual(['malzeme']);
+    olayIsle(qc, { tur: 'isemri.durum', id: 9, durum: 'kapandi' });
+    expect(anahtarlar()).toContainEqual(['malzeme']);
   });
 
   it('satinalma.durum → talep listesi + detayı + satinalma-ozet', () => {

@@ -84,15 +84,16 @@ export function IceAktarma() {
           setOnizleme(o);
           if (o.hatali > 0) setSuzgec('hata');
         },
-        onError: (e) => message.error(e instanceof ApiHata ? e.message : t('aktarim.okunamadi')),
+        onError: (e) =>
+          void message.error(e instanceof ApiHata ? e.message : t('aktarim.okunamadi')),
       },
     );
     return false; // Upload kendi başına göndermez; dosya önizleme ucuna gider.
   };
 
   const sablon = (kod: string) =>
-    sablonIndir(kod).catch((e: unknown) =>
-      message.error(e instanceof ApiHata ? e.message : t('ortak.hata_baslik')),
+    sablonIndir(kod).catch(
+      (e: unknown) => void message.error(e instanceof ApiHata ? e.message : t('ortak.hata_baslik')),
     );
 
   const uygulaTikla = () => {
@@ -104,7 +105,8 @@ export function IceAktarma() {
           setSonuc(o);
           sifirla();
         },
-        onError: (e) => message.error(e instanceof ApiHata ? e.message : t('aktarim.uygulanamadi')),
+        onError: (e) =>
+          void message.error(e instanceof ApiHata ? e.message : t('aktarim.uygulanamadi')),
       },
     );
   };

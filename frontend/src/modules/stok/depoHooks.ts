@@ -9,8 +9,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { App } from 'antd';
 
 import { ApiHata, istek, istekTekil, PREFIX, istekHepsi } from '@/api/client';
+import { stokTazele } from './tazele';
 
-import { STOK_ANAHTAR, type Malzeme } from './hooks';
+import { type Malzeme } from './hooks';
 
 export interface Lokasyon {
   id: number;
@@ -93,7 +94,7 @@ function useHataBildir() {
   const { message } = App.useApp();
   const { t } = useTranslation();
   return (hata: unknown) =>
-    message.error(hata instanceof ApiHata ? hata.message : t('ortak.hata_baslik'));
+    void message.error(hata instanceof ApiHata ? hata.message : t('ortak.hata_baslik'));
 }
 
 export function useDepolar() {
@@ -126,11 +127,8 @@ export function useMalzemeSecenekleri() {
 function useStokGecersizle() {
   const qc = useQueryClient();
   return () => {
-    void qc.invalidateQueries({ queryKey: ['stok-bakiyeleri'] });
+    stokTazele(qc);
     void qc.invalidateQueries({ queryKey: DEPO_ANAHTAR.depolar });
-    void qc.invalidateQueries({ queryKey: STOK_ANAHTAR.malzemeler });
-    void qc.invalidateQueries({ queryKey: STOK_ANAHTAR.hareketler });
-    void qc.invalidateQueries({ queryKey: STOK_ANAHTAR.stokOzet });
   };
 }
 

@@ -11,8 +11,8 @@ import type { Page } from '@playwright/test';
 
 const API = process.env.E2E_API ?? 'http://localhost:8000/api/v1';
 const TENANT = 'demo';
-const EPOSTA = 'demo@demo.test';
-const PAROLA = 'Demo12345!';
+const EPOSTA = process.env.E2E_EPOSTA ?? 'admin@demo.test';
+const PAROLA = process.env.E2E_PAROLA ?? 'Demo1234!';
 
 const ETIKET: Record<string, string> = {
   calisiyor: 'Çalışıyor',
@@ -27,7 +27,7 @@ async function girisYap(page: Page): Promise<void> {
   await page.getByLabel(/e-posta/i).fill(EPOSTA);
   await page.getByLabel(/^parola/i).fill(PAROLA);
   await page.getByRole('button', { name: /giriş yap/i }).click();
-  await page.waitForURL((u) => new URL(u).pathname === '/');
+  await page.waitForURL((u) => !new URL(u).pathname.startsWith('/giris'));
 }
 
 test('başka istemcinin makine durum değişikliği listede canlı görünür', async ({ page }) => {
@@ -36,10 +36,12 @@ test('başka istemcinin makine durum değişikliği listede canlı görünür', 
   await page.getByRole('menuitem', { name: 'Makineler' }).click();
   await page.waitForURL((u) => new URL(u).pathname === '/makineler');
 
-  const satir = page.locator('tr', { hasText: 'MAK-A1' });
+  // Seed'deki makine kodlarına bağlanmamak için listede görünen ilk makine kullanılır.
+  const satir = page.locator('tr[data-row-key]').first();
   await expect(satir).toBeVisible();
+  const makineId = Number(await satir.getAttribute('data-row-key'));
 
-  // İkinci istemci (API) — MAK-A1 durumunu mevcuttan FARKLI bir değere çevirir.
+  // İkinci istemci (API) — bu makinenin durumunu mevcuttan FARKLI bir değere çevirir.
   const rc = await pwRequest.newContext();
   const tokenCevap = await rc.post(`${API}/kimlik/token`, {
     form: { username: EPOSTA, password: PAROLA },
@@ -48,13 +50,15 @@ test('başka istemcinin makine durum değişikliği listede canlı görünür', 
   const access = (await tokenCevap.json()).data.access_token as string;
   const auth = { 'X-Tenant': TENANT, Authorization: `Bearer ${access}` };
 
-  const liste = await (await rc.get(`${API}/makineler?arama=MAK-A1`, { headers: auth })).json();
-  const makine = liste.data[0] as { id: number; durum: string };
+  const cevap = await (await rc.get(`${API}/makineler/${makineId}`, { headers: auth })).json();
+  const makine = cevap.data as { id: number; durum: string };
   const hedef = makine.durum === 'calisiyor' ? 'ariza' : 'calisiyor';
 
   await rc.patch(`${API}/makineler/${makine.id}/durum`, { data: { durum: hedef }, headers: auth });
   await rc.dispose();
 
   // Manuel yenileme YOK — WS olayı listeyi tazeler ve satır yeni durumu gösterir.
-  await expect(page.locator('tr', { hasText: 'MAK-A1' }).getByText(ETIKET[hedef]!)).toBeVisible();
+  await expect(
+    page.locator(`tr[data-row-key="${makineId}"]`).getByText(ETIKET[hedef]!),
+  ).toBeVisible();
 });

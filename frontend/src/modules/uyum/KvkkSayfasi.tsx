@@ -233,7 +233,7 @@ export function KvkkSayfasi() {
               onClick={() =>
                 temizle.mutate(undefined, {
                   onSuccess: (sonuc) =>
-                    message.success(`${t('uyum.temizlendi')} (${sonuc.silinen})`),
+                    void message.success(`${t('uyum.temizlendi')} (${sonuc.silinen})`),
                 })
               }
             >

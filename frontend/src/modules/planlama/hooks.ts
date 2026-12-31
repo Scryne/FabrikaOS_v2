@@ -45,6 +45,6 @@ export function usePlanGirdisi() {
       message.success(t('planlama.kaydedildi'));
     },
     onError: (hata: unknown) =>
-      message.error(hata instanceof ApiHata ? hata.message : t('ortak.hata_baslik')),
+      void message.error(hata instanceof ApiHata ? hata.message : t('ortak.hata_baslik')),
   });
 }

@@ -56,7 +56,7 @@ export function GuvenlikSayfasi() {
       void qc.invalidateQueries({ queryKey: OTURUM_ANAHTAR });
     },
     onError: (hata: unknown) =>
-      message.error(hata instanceof ApiHata ? hata.message : t('ortak.hata_baslik')),
+      void message.error(hata instanceof ApiHata ? hata.message : t('ortak.hata_baslik')),
   });
 
   const kapat = useMutation({
@@ -69,7 +69,7 @@ export function GuvenlikSayfasi() {
       window.location.reload();
     },
     onError: (hata: unknown) =>
-      message.error(hata instanceof ApiHata ? hata.message : t('guvenlik.kod_hatali')),
+      void message.error(hata instanceof ApiHata ? hata.message : t('guvenlik.kod_hatali')),
   });
 
   const kolonlar: ColumnsType<OturumSatiri> = [

@@ -37,7 +37,7 @@ function useHataGoster() {
   const { message } = App.useApp();
   const { t } = useTranslation();
   return (hata: unknown) =>
-    message.error(hata instanceof ApiHata ? hata.message : t('ortak.hata_baslik'));
+    void message.error(hata instanceof ApiHata ? hata.message : t('ortak.hata_baslik'));
 }
 
 export function useBakimPlanlari(param: SayfaParam) {

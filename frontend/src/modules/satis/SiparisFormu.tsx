@@ -4,12 +4,12 @@
  * Müşteri listesi ``musteri`` ve ``her_ikisi`` tipindeki firmalardır (sunucu da tedarikçiyi reddeder).
  */
 
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, DatePicker, Form, Input, InputNumber, Modal, Select } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 
+import { useAcilistaDoldur } from '@/components/useAcilistaDoldur';
 import { useFirmaSecenekleri } from '@/modules/kimlik/hooks';
 import { useMakineSecenekleri } from '@/modules/uretim/hooks';
 import { useUrunSecenekleri } from '@/modules/urun/hooks';
@@ -42,8 +42,7 @@ export function SiparisFormu({
   const olustur = useSiparisOlustur();
   const guncelle = useSiparisGuncelle();
 
-  useEffect(() => {
-    if (!acik) return;
+  useAcilistaDoldur(acik ? (duzenlenen?.id ?? 'yeni') : null, () => {
     if (duzenlenen) {
       form.setFieldsValue({
         firma_id: duzenlenen.firma_id,
@@ -59,7 +58,7 @@ export function SiparisFormu({
     } else {
       form.resetFields();
     }
-  }, [acik, duzenlenen, form]);
+  });
 
   const musteriler = (firmalar.data ?? [])
     .filter((f) => f.tip === 'musteri' || f.tip === 'her_ikisi')

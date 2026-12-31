@@ -4,11 +4,12 @@
  * ikinci ödeme yazmaz. Firmaya ödeme ``finans:onay`` ister (düğme yetkiye göre görünür).
  */
 
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DatePicker, Form, Input, InputNumber, Modal, Segmented, Select } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 
+import { useAcilistaDoldur } from '@/components/useAcilistaDoldur';
 import { yeniAnahtar } from '@/api/client';
 import { useFirmaSecenekleri } from '@/modules/kimlik/hooks';
 import { useAuthStore } from '@/store/authStore';
@@ -63,8 +64,7 @@ export function OdemeFormu({
     acik: f.acik_tutar,
   }));
 
-  useEffect(() => {
-    if (!acik) return;
+  useAcilistaDoldur(acik ? (fatura?.id ?? varsayilanTur) : null, () => {
     form.resetFields();
     if (fatura) {
       form.setFieldsValue({
@@ -76,7 +76,7 @@ export function OdemeFormu({
     } else {
       form.setFieldsValue({ tur: varsayilanTur });
     }
-  }, [acik, fatura, form, varsayilanTur]);
+  });
 
   const gonder = async () => {
     const v = await form.validateFields();

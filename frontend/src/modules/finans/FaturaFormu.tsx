@@ -4,7 +4,6 @@
  * hesaplar, kural aynı: satır başına yuvarlama).
  */
 
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import {
@@ -20,6 +19,7 @@ import {
 } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 
+import { useAcilistaDoldur } from '@/components/useAcilistaDoldur';
 import { useFirmaSecenekleri } from '@/modules/kimlik/hooks';
 
 import { faturaToplami } from './durum';
@@ -66,8 +66,7 @@ export function FaturaFormu({
     .filter((f) => (tur === 'satis' ? f.tip !== 'tedarikci' : f.tip !== 'musteri'))
     .map((f) => ({ value: f.id, label: f.ad }));
 
-  useEffect(() => {
-    if (!acik) return;
+  useAcilistaDoldur(acik ? (duzenlenen?.id ?? 'yeni') : null, () => {
     if (duzenlenen) {
       form.setFieldsValue({
         tur: duzenlenen.tur as 'satis' | 'alis',
@@ -86,7 +85,7 @@ export function FaturaFormu({
     } else {
       form.resetFields();
     }
-  }, [acik, duzenlenen, form]);
+  });
 
   const gonder = async () => {
     const v = await form.validateFields();
