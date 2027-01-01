@@ -7,6 +7,7 @@ izolasyonu doğrular.
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
@@ -181,3 +182,50 @@ async def test_izolasyon_beta_alfa_modellerini_gormez(
     # beta şemasında alfa'nın hazir modelleri görünmez (yalnız kendi kayıtları olabilir)
     assert all(k.durum != "hazir" for k in beta_kayitlar)
     assert all(not k.nesne_anahtari.startswith("tenant_alfa/") for k in beta_kayitlar)
+
+
+async def test_transfer_ve_iade_tuketim_sayilmaz(
+    ai_ortam: async_sessionmaker[AsyncSession],
+) -> None:
+    async with ai_ortam() as db:
+        await search_path_ayarla(db, "alfa")
+        m = Malzeme(kod="AI-TRF", ad="Transfer", birim="adet")
+        db.add(m)
+        await db.flush()
+        ortak = {"malzeme_id": m.id, "tur": "cikis", "bakiye_sonrasi": Decimal(0)}
+        db.add(StokHareketi(**ortak, miktar=Decimal(3)))
+        db.add(StokHareketi(**ortak, miktar=Decimal(500), transfer_grubu="g1"))
+        db.add(StokHareketi(**ortak, miktar=Decimal(70), idempotency_anahtari="iade-1-1"))
+        await db.flush()
+        df = await repository.stok_hareket_cercevesi(db)
+        assert [int(x) for x in df[df["malzeme_id"] == m.id]["miktar"]] == [3]
+        await db.rollback()
+
+
+async def test_ayni_anda_biten_iki_egitim_tek_aktif_birakir(
+    ai_ortam: async_sessionmaker[AsyncSession],
+) -> None:
+    async with ai_ortam() as db:
+        await search_path_ayarla(db, "alfa")
+        kayitlar = [ModelKaydi(tur="oee", surum=s, durum="egitiliyor") for s in (901, 902)]
+        db.add_all(kayitlar)
+        await db.commit()
+
+    async def bitir(kayit_id: int, bekle: float) -> None:
+        async with ai_ortam() as db:
+            await search_path_ayarla(db, "alfa")
+            kayit = await repository.kayit_getir(db, kayit_id)
+            assert kayit is not None
+            kayit.durum = "hazir"
+            await repository.aktiflestir(db, kayit)
+            await asyncio.sleep(bekle)  # öteki eğitim bu commit'ten önce biter
+            await db.commit()
+
+    await asyncio.gather(bitir(kayitlar[1].id, 0.3), bitir(kayitlar[0].id, 0))
+    async with ai_ortam() as db:
+        await search_path_ayarla(db, "alfa")
+        aktifler = [k.surum for k in await repository.kayit_listele(db, tur="oee") if k.aktif]
+        assert aktifler == [902]  # geç biten eski sürüm yenisinin yerine geçmez
+        for k in kayitlar:
+            await db.delete(await repository.kayit_getir(db, k.id))
+        await db.commit()

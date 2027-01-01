@@ -253,3 +253,9 @@ nötr 0,5 ve `yetersiz_veri`'de). Testler: `backend/tests/test_s25b_siparis.py` 
 çekmecesinde "Sipariş aç", malzeme detayında "Etiket", hareket formunda "Hızlı mal kabul".
 
 **Açık:** üç yönlü eşlemenin fatura ayağı (S18 e-Fatura API anahtarıyla), birim dönüşümü (§6).
+
+## Ek (2026-12-30 denetimi)
+
+- Yeniden sayım sistem miktarını o anki bakiyeyle tazeler; eski görüntü üzerinden hesaplanan delta aradaki
+  hareketi iki kez sayıyordu.
+- Görev ayrımı satır düzeyindedir: sayımı açan kadar herhangi bir satırı sayan da onaylayamaz.

@@ -58,3 +58,9 @@ belleğine girmez (testli). Uygulama denetim izine yazılır (dosya adı + sayı
   çerçevesi bu modülün ayrıştırıcı ve önizleme sözleşmesini yeniden kullanmalı.
 - **Açık (dışa bağlı):** pilot fabrika devreye alımı ve gerçek veriyle çalıştırma — bir müşteri
   ve sözleşme gerektirir. Hazırlık listesi: `docs/operasyon/pilot.md`.
+
+## Ek (2026-12-30 denetimi)
+
+- Metin hücresinde tek nokta ve üç hane (`2.000`) iki türlü okunur (2000 ya da 2); artık satır hatasıdır. Önceden
+  sessizce 2 sayılıyordu. Excel'in gerçek sayı hücresi olduğu gibi okunur.
+- Kayan hücre, yinelenen başlık ve sütun hassasiyetini aşan ondalık da satır numarasıyla hata verir.

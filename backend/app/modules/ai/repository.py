@@ -39,13 +39,31 @@ async def sonraki_surum(db: AsyncSession, tur: str) -> int:
 
 async def aktif_kayit(db: AsyncSession, tur: str) -> ModelKaydi | None:
     sonuc = await db.execute(
-        select(ModelKaydi).where(
+        select(ModelKaydi)
+        .where(
             ModelKaydi.tur == tur,
             ModelKaydi.durum == "hazir",
             ModelKaydi.aktif.is_(True),
         )
+        .order_by(ModelKaydi.surum.desc())
+        .limit(1)
     )
     return sonuc.scalar_one_or_none()
+
+
+async def aktiflestir(db: AsyncSession, kayit: ModelKaydi) -> None:
+    """Eğitimi biten modeli türünün tek aktifi yapar; daha yeni sürüm aktifse dokunmaz.
+
+    Aynı türde iki eğitim aynı anda bitince ikisi de aktif kalıyor, tahmin 500 veriyordu.
+    Kilit commit'e dek tutulur (anahtar şemaya özgüdür, tenant'lar birbirini beklemez).
+    """
+    anahtar = func.concat(func.current_schema(), f":model:{kayit.tur}")
+    await db.execute(select(func.pg_advisory_xact_lock(func.hashtextextended(anahtar, 0))))
+    guncel = await aktif_kayit(db, kayit.tur)
+    if guncel is not None and guncel.surum > kayit.surum:
+        return
+    await aktifleri_pasifle(db, kayit.tur, haric_id=kayit.id)
+    kayit.aktif = True
 
 
 async def aktifleri_pasifle(db: AsyncSession, tur: str, *, haric_id: int) -> None:
@@ -109,6 +127,7 @@ async def ariza_cercevesi(db: AsyncSession, *, gun: int = 365) -> pd.DataFrame:
 
 
 async def stok_hareket_cercevesi(db: AsyncSession, *, gun: int = 90) -> pd.DataFrame:
+    """Tüketim kaynağı: depolar arası transfer ve tedarikçiye iade çıkışı tüketim değildir."""
     esik = datetime.now(UTC) - timedelta(days=gun)
     sonuc = await db.execute(
         select(
@@ -116,7 +135,11 @@ async def stok_hareket_cercevesi(db: AsyncSession, *, gun: int = 90) -> pd.DataF
             StokHareketi.tur,
             StokHareketi.miktar,
             StokHareketi.olusturma_tarihi.label("zaman"),
-        ).where(StokHareketi.olusturma_tarihi >= esik)
+        ).where(
+            StokHareketi.olusturma_tarihi >= esik,
+            StokHareketi.transfer_grubu.is_(None),
+            func.coalesce(StokHareketi.idempotency_anahtari, "").not_like("iade-%"),
+        )
     )
     return pd.DataFrame(sonuc.mappings().all())
 

@@ -124,12 +124,11 @@ async def _egitim_dene(kayit_id: int, slug: str, tur: str, baslangic: float) -> 
         anahtar = artefakt.model_nesne_anahtari(slug, tur, kayit.surum)
         boyut = await asyncio.to_thread(artefakt.artefakt_kaydet, anahtar, sonuc.nesne)
         kayit.durum = "hazir"
-        kayit.aktif = True
         kayit.nesne_anahtari = anahtar
         kayit.metrikler = dict(sonuc.metrikler)
         kayit.veri_ozeti = {**veri_ozeti, "artefakt_bayt": boyut}
         kayit.egitim_suresi_sn = round(time.monotonic() - baslangic, 3)
-        await repository.aktifleri_pasifle(db, tur, haric_id=kayit.id)
+        await repository.aktiflestir(db, kayit)
         await db.commit()
     logger.info("model eğitimi tamam (tur=%s, surum=%s, tenant=%s)", tur, kayit.surum, slug)
 

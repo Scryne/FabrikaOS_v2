@@ -3,11 +3,20 @@
 > **Ne bu dosya:** sertifika değil **envanter**. Ölçülen gerçek durum; "çalışmıyor" yazan satır
 > kusur değil, kayıt. Kapanış standardı: `ScryneOS/🎯 100-Command-Center/Kapanis-Standardi.md`
 
-**Ölçüm tarihi:** 2026-11-25 (yayına hazır turu; önceki: 2026-11-13)
+**Ölçüm tarihi:** 2027-01-01 (kod denetimi, tur 7; önceki: 2026-11-25)
 
 **Yayına hazır karnesi (2026-11-25):** Kod ✅ · Ürün ✅ · Ön yüz ✅ (vitrin: cila + Scryne notu: "modüllerin her biri en iyi ve
 en doğru şekilde, kurumsal; tüm ekranların mantıklı akışı") · Belge ✅ · Kapı ✅ · Dış: pilot, UAT, GA. Bundan sonra bulunan
 "v2 fikirleri"ne girer.
+
+## 2027-01-01: kod denetimi
+
+- 52 bulgu düzeltildi; liste, sonuç ve açık sorular: `docs/denetim-2026-12-30.md`. Ekran, rol, alan ve uç dökümü:
+  `docs/arayuz-islev-envanteri.md`.
+- **Ölçüm:** backend 979 test, ön yüz 294 test, E2E 5/5, mypy 322 dosya, sertleştirme taraması 14.877 istekte 0 adet 5xx,
+  68 ekran üretim güvenlik başlıklarıyla konsol hatasız.
+- **Kırmızı kalan:** pip-audit, pillow 13.0.0 (CVE-2026-137940, yaması yok). İstisna eklenmedi.
+- **Yerelde koşulamayan:** Docker isteyenler (imaj derleme, `nginx -t`, promtool, gerçek MQTT broker); CI'da koşar.
 
 ## 2026-11-25: modül modül ekran denetimi
 
@@ -35,9 +44,7 @@ en doğru şekilde, kurumsal; tüm ekranların mantıklı akışı") · Belge �
 
 - **Demo yaşlanıyor:** tohum tazelemesi üretim/enerji serisini bugüne taşıyor ama açık satış siparişleri, bakım planları ve
   üretim planı tarihleri taşınmıyor; birkaç hafta sonra hepsi "gecikti". Tazelemeye açık kayıtların tarih kaydırması.
-- sentry-sdk 3.x göçü (`data_collection`; yığın yerellerinin kapalı kaldığı testle).
 - TypeScript 7 göçü (tsconfig `paths`), typescript-eslint desteğinden sonra.
-- Liste satırları fareyle açılıyor; klavyeyle satır odağı (işlem menüsündeki "Detay" bugün klavye yolu).
 
 ---
 
