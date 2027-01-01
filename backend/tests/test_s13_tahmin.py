@@ -53,7 +53,7 @@ async def _egitilmis(sm: async_sessionmaker[AsyncSession], slug: str, tur: str) 
 
 
 async def _yalniz_ai_verisi(sm: async_sessionmaker[AsyncSession]) -> None:
-    """Anomali testleri için bilinen başlangıç: başka testlerin üretim verisi, olayı ve modeli yok."""
+    """Bilinen başlangıç: başka testlerin üretim verisi, olayı ve modeli yok."""
     await egitim_yardimci._alfa_seed(sm)
     async with sm() as db:
         await search_path_ayarla(db, "alfa")
