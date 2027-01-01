@@ -197,6 +197,25 @@ def test_anomali_aykiri_gozlem_tespit_edilir() -> None:
     json.dumps(bulgular)
 
 
+def test_anomali_egitimde_gorulmemis_kotu_gun_kacmaz() -> None:
+    """Hep düzenli çalışan hatta eğitilen model, %96 duruşu normal sayıyordu."""
+    gunler = pd.date_range("2026-05-01", periods=30)
+    duzenli = {"makine_id": 1, "durus_orani": 0.1, "fire_orani": 0.02, "performans": 0.9}
+    model = modeller.anomali_egit(pd.DataFrame([{**duzenli, "gun": g} for g in gunler])).nesne
+    yeni = [
+        duzenli,
+        {**duzenli, "durus_orani": 0.14},
+        {**duzenli, "fire_orani": 0.6},
+        {**duzenli, "durus_orani": 0.96},
+    ]
+    cerceve = pd.DataFrame([{**y, "gun": g} for y, g in zip(yeni, gunler, strict=False)])
+    bulgular = modeller.anomali_tahmin(model, cerceve)
+    assert [b["gun"] for b in bulgular] == ["2026-05-04", "2026-05-03"]  # en aykırı ilk
+    assert all(b["skor"] < 0 for b in bulgular)
+    del model.egitim_araligi_  # önceki sürümle eğitilmiş model de okunur
+    modeller.anomali_tahmin(model, cerceve)
+
+
 def test_anomali_yetersiz_veri() -> None:
     with pytest.raises(modeller.YetersizVeri):
         modeller.anomali_egit(_gunluk_cerceve().head(5))

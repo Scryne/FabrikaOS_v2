@@ -8,7 +8,7 @@ from datetime import UTC, datetime, timedelta
 import fakeredis.aioredis
 import pytest
 import pytest_asyncio
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from app.core.db.tenancy import search_path_ayarla
@@ -50,6 +50,18 @@ async def _egitilmis(sm: async_sessionmaker[AsyncSession], slug: str, tur: str) 
         await db.commit()
         kayit_id = kayit.id
     await service.egitim_calistir(kayit_id, slug, tur)
+
+
+async def _yalniz_ai_verisi(sm: async_sessionmaker[AsyncSession]) -> None:
+    """Anomali testleri için bilinen başlangıç: başka testlerin üretim verisi, olayı ve modeli yok."""
+    await egitim_yardimci._alfa_seed(sm)
+    async with sm() as db:
+        await search_path_ayarla(db, "alfa")
+        ai = select(Makine.id).where(Makine.kod.like("AI-MAK-%"))
+        await db.execute(delete(UretimVerisi).where(UretimVerisi.makine_id.not_in(ai)))
+        await db.execute(delete(GidenOlay).where(GidenOlay.olay_turu == "anomali.tespit"))
+        await repository.aktifleri_pasifle(db, "anomali", haric_id=0)
+        await db.commit()
 
 
 async def _tahmin(
@@ -142,7 +154,7 @@ async def test_stok_tahmini_kalan_gun(
 async def test_anomali_tespiti_outbox_olayi_uretir(
     ai_ortam: async_sessionmaker[AsyncSession], test_db: str
 ) -> None:
-    await egitim_yardimci._alfa_seed(ai_ortam)
+    await _yalniz_ai_verisi(ai_ortam)
     # çıkarım penceresine (son 14 gün) bariz bir aykırı gözlem enjekte et
     async with ai_ortam() as db:
         await search_path_ayarla(db, "alfa")
@@ -183,7 +195,7 @@ async def test_ayni_anomali_tekrar_goruntulemede_yeniden_bildirilmez(
     ai_ortam: async_sessionmaker[AsyncSession], test_db: str
 ) -> None:
     """GET /tahmin/anomali her açılışta çıkarım yapar; aynı bulgu için ikinci olay yazılmaz."""
-    await egitim_yardimci._alfa_seed(ai_ortam)
+    await _yalniz_ai_verisi(ai_ortam)
     async with ai_ortam() as db:
         await search_path_ayarla(db, "alfa")
         makine = (await db.execute(select(Makine).where(Makine.kod == "AI-MAK-2"))).scalar_one()

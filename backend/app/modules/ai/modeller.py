@@ -99,13 +99,31 @@ def kestirimci_bakim_tahmin(nesne: Any, guncel: pd.DataFrame) -> list[dict[str, 
 
 
 # --- anomali ---
+# IsolationForest eğitimde gördüğü en uç değerin ötesini ayırt edemez: düzenli çalışan bir hatta
+# eğitilen model %96 duruşu "normal" sayıyordu. Oranlar (0-1) eğitim aralığını bu kadar aşarsa
+# gözlem ormanın kararına bakılmadan aykırıdır.
+ANOMALI_ARALIK_PAYI = 0.10
+
+
 def anomali_egit(gunluk: pd.DataFrame) -> EgitimSonucu:
     """Günlük makine özetinden IsolationForest eğitir."""
     _satir_kontrol(gunluk)
     x = gunluk[ANOMALI_OZELLIKLERI]
     model = IsolationForest(n_estimators=100, contamination=0.05, random_state=RANDOM_STATE)
     model.fit(x)
+    model.egitim_araligi_ = (x.min().to_numpy(dtype=float), x.max().to_numpy(dtype=float))
     return EgitimSonucu(nesne=model, metrikler={"satir_sayisi": int(len(gunluk))})
+
+
+def _aralik_tasmasi(nesne: Any, x: pd.DataFrame) -> np.ndarray:
+    """Satır başına eğitim aralığının en çok ne kadar dışında (0 = içinde)."""
+    aralik = getattr(nesne, "egitim_araligi_", None)
+    if aralik is None:  # bu alan eklenmeden önce eğitilmiş model
+        return np.zeros(len(x))
+    alt, ust = aralik
+    v = x.to_numpy(dtype=float)
+    tasma: np.ndarray = np.maximum(np.maximum(alt - v, v - ust), 0.0).max(axis=1)
+    return tasma
 
 
 def anomali_tahmin(nesne: Any, gunluk: pd.DataFrame) -> list[dict[str, Any]]:
@@ -114,7 +132,11 @@ def anomali_tahmin(nesne: Any, gunluk: pd.DataFrame) -> list[dict[str, Any]]:
         return []
     x = gunluk[ANOMALI_OZELLIKLERI]
     etiketler = nesne.predict(x)  # -1 = aykırı
-    skorlar = nesne.decision_function(x)
+    tasma = _aralik_tasmasi(nesne, x)
+    disarida = tasma > ANOMALI_ARALIK_PAYI
+    skorlar = np.where(
+        disarida, np.minimum(nesne.decision_function(x), -tasma), nesne.decision_function(x)
+    )
     bulgular = [
         {
             "makine_id": int(satir.makine_id),
@@ -122,8 +144,10 @@ def anomali_tahmin(nesne: Any, gunluk: pd.DataFrame) -> list[dict[str, Any]]:
             "skor": round(float(skor), 4),
             **{alan: round(float(getattr(satir, alan)), 4) for alan in ANOMALI_OZELLIKLERI},
         }
-        for satir, etiket, skor in zip(gunluk.itertuples(), etiketler, skorlar, strict=True)
-        if etiket == -1
+        for satir, etiket, skor, dis in zip(
+            gunluk.itertuples(), etiketler, skorlar, disarida, strict=True
+        )
+        if etiket == -1 or dis
     ]
     return sorted(bulgular, key=lambda b: b["skor"])
 

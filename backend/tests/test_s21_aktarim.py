@@ -133,13 +133,17 @@ async def test_makine_onizle_uygula_idempotent(kurulu_istemci: AsyncClient) -> N
     o = r.json()["data"]
     assert (o["toplam"], o["yeni"], o["hatali"]) == (2, 2, 0)
     # Önizleme yazmaz.
-    liste = (await kurulu_istemci.get("/api/v1/makineler?boyut=200", headers=h)).json()["data"]
+    liste = (await kurulu_istemci.get(f"/api/v1/makineler?adet=100&arama=M{e}", headers=h)).json()[
+        "data"
+    ]
     assert not any(m["kod"].startswith(f"M{e}") for m in liste)
 
     r = await kurulu_istemci.post(f"{API}/makine/uygula", files=_dosya(csv), headers=h)
     assert r.status_code == 200, r.text
     assert r.json()["data"]["yeni"] == 2
-    liste = (await kurulu_istemci.get("/api/v1/makineler?boyut=200", headers=h)).json()["data"]
+    liste = (await kurulu_istemci.get(f"/api/v1/makineler?adet=100&arama=M{e}", headers=h)).json()[
+        "data"
+    ]
     m2 = next(m for m in liste if m["kod"] == f"M{e}-2")
     assert m2["durum"] == "durdu" and m2["oee_hedefi"] == pytest.approx(0.70)
 
@@ -174,7 +178,9 @@ async def test_tek_hatali_satir_hicbir_sey_yazdirmaz(kurulu_istemci: AsyncClient
     assert r.status_code == 422
     assert r.json()["hata_kodu"] == "ICE_AKTARMA_HATALI"
     assert any("satır 3" in d["alan"] for d in r.json()["detaylar"])
-    liste = (await kurulu_istemci.get("/api/v1/makineler?boyut=200", headers=h)).json()["data"]
+    liste = (await kurulu_istemci.get(f"/api/v1/makineler?adet=100&arama=H{e}", headers=h)).json()[
+        "data"
+    ]
     assert not any(m["kod"].startswith(f"H{e}") for m in liste), "geçerli satır da yazılmamalı"
 
 
@@ -220,18 +226,18 @@ async def test_firma_malzeme_acilis_stogu_zinciri(kurulu_istemci: AsyncClient) -
     acilis = f"malzeme_kod;miktar;lokasyon;lot_no\nS{e};1.250,5;;\nL{e};40;ANA/GENEL;LOT-A\n"
     r = await kurulu_istemci.post(f"{API}/acilis_stogu/uygula", files=_dosya(acilis), headers=h)
     assert r.status_code == 200, r.text
-    malzemeler = (await kurulu_istemci.get("/api/v1/malzemeler?boyut=200", headers=h)).json()[
-        "data"
-    ]
+    malzemeler = (
+        await kurulu_istemci.get(f"/api/v1/malzemeler?adet=100&arama=S{e}", headers=h)
+    ).json()["data"]
     sac = next(m for m in malzemeler if m["kod"] == f"S{e}")
     assert Decimal(str(sac["mevcut_miktar"])) == Decimal("1250.5")
 
     # İkinci yükleme stoğu ikiye katlamaz; farklı miktar sayıma yönlendirilir.
     r = await kurulu_istemci.post(f"{API}/acilis_stogu/uygula", files=_dosya(acilis), headers=h)
     assert r.json()["data"]["ayni"] == 2
-    malzemeler = (await kurulu_istemci.get("/api/v1/malzemeler?boyut=200", headers=h)).json()[
-        "data"
-    ]
+    malzemeler = (
+        await kurulu_istemci.get(f"/api/v1/malzemeler?adet=100&arama=S{e}", headers=h)
+    ).json()["data"]
     assert Decimal(
         str(next(m for m in malzemeler if m["kod"] == f"S{e}")["mevcut_miktar"])
     ) == Decimal("1250.5")

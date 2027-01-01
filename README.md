@@ -43,8 +43,8 @@ olarak açık: ürün bir portföy/ürün geliştirme çalışması, canlı mü�
 | S19–S22 | Gözlemlenebilirlik, DR, UAT, GA `v1.0.0` | ⬜ |
 | S26–S32, M0–M5 | QMS/İK tamamlama, finans, APS, ESG, "FabrikaOS Saha" mobil | ⬜ planlı |
 
-**Kalite kapısı (2026-09-26, CI'da):** **667 backend** testi (birim + gerçek PostgreSQL/
-TimescaleDB entegrasyon) + **214 frontend** testi (Vitest + RTL) · `ruff` + `mypy` · `tsc --strict`
+**Kalite kapısı (2027-01-01):** **980+ backend** testi (birim + gerçek PostgreSQL/
+TimescaleDB entegrasyon) + **294 frontend** testi (Vitest + RTL) · `ruff` + `mypy` · `tsc --strict`
 + ESLint + Prettier · `pip-audit` ve `npm audit` (yüksek/kritik açık = kırmızı). Playwright E2E
 (canlı güncelleme) yerelde, çalışan yığın ister. Korunan **7 kritik test ailesi**: tenant
 izolasyonu, provizyonlama, RBAC, OEE hesaplama, AI çıktısı, migrasyon fan-out, KVKK ihraç/silme.

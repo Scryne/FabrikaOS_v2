@@ -113,7 +113,10 @@ async def test_kritik_kenar_tetik_bir_kez(kurulu_istemci: AsyncClient) -> None:
     await _hareket(kurulu_istemci, h, mid, "cikis", 1)  # 3, hâlâ altında → YENİ olay yok
 
     govdeler = [
-        g for g in await _outbox("tenant_alfa", "stok.kritik") if g.get("malzeme_id") == mid
+        # Kod da aranır: göç testleri kimlik sayacını sıfırlar, eski olaylar aynı id'yi taşıyabilir.
+        g
+        for g in await _outbox("tenant_alfa", "stok.kritik")
+        if g.get("malzeme_id") == mid and g.get("kod") == "MLZ-KENAR"
     ]
     assert len(govdeler) == 1, govdeler
     assert govdeler[0]["kod"] == "MLZ-KENAR"

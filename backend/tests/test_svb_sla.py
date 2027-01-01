@@ -137,14 +137,17 @@ async def test_talep_sla_asimi_ve_cozulmus_haric(
         f"{TALEPLER}/{cozulmus_id}/durum", json={"durum": "cozuldu"}, headers=h
     )
 
+    # Göç testleri kimlik sayacını sıfırlar: aynı id'li eski olaylar olabilir, artış ölçülür.
+    once = await _sla_olay_sayisi(oturum, "alfa", "talep", gecikmis_id)
+    once_cozulmus = await _sla_olay_sayisi(oturum, "alfa", "talep", cozulmus_id)
     r = await kurulu_istemci.post(f"{TALEPLER}/sla-tara", headers=h)
     assert r.status_code == 200, r.text
-    assert await _sla_olay_sayisi(oturum, "alfa", "talep", gecikmis_id) == 1
-    assert await _sla_olay_sayisi(oturum, "alfa", "talep", cozulmus_id) == 0
+    assert await _sla_olay_sayisi(oturum, "alfa", "talep", gecikmis_id) == once + 1
+    assert await _sla_olay_sayisi(oturum, "alfa", "talep", cozulmus_id) == once_cozulmus
 
     # Dedup: ikinci tarama ikinci olay üretmez.
     await kurulu_istemci.post(f"{TALEPLER}/sla-tara", headers=h)
-    assert await _sla_olay_sayisi(oturum, "alfa", "talep", gecikmis_id) == 1
+    assert await _sla_olay_sayisi(oturum, "alfa", "talep", gecikmis_id) == once + 1
 
 
 async def test_sla_tara_rbac_ve_izolasyon(

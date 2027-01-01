@@ -77,13 +77,12 @@ async def test_kullanici_olustur_ve_listele(kurulu_istemci: AsyncClient) -> None
     )
     assert r.status_code == 201, r.text
 
-    # adet=100: paylaşılan test tenant'ında kullanıcı sayısı bir sayfayı aşabilir.
-    r = await kurulu_istemci.get(
-        KULLANICILAR, params={"adet": 100}, headers=_baslik("alfa", access)
-    )
+    # Liste kimliğe göre sıralı: yeni kullanıcı son sayfanın sonundadır (test tenant'ı paylaşılır).
+    r = await kurulu_istemci.get(KULLANICILAR, params={"adet": 1}, headers=_baslik("alfa", access))
+    son = {"adet": 1, "sayfa": r.json()["meta"]["toplam"]}
+    r = await kurulu_istemci.get(KULLANICILAR, params=son, headers=_baslik("alfa", access))
     assert r.status_code == 200
-    epostalar = [k["eposta"] for k in r.json()["data"]]
-    assert "uretici1@alfa.test" in epostalar
+    assert [k["eposta"] for k in r.json()["data"]] == ["uretici1@alfa.test"]
 
 
 async def test_tenant_veri_izolasyonu(kurulu_istemci: AsyncClient) -> None:
