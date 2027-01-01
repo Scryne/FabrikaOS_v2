@@ -11,9 +11,9 @@ en doğru şekilde, kurumsal; tüm ekranların mantıklı akışı") · Belge �
 
 ## 2027-01-01: kod denetimi
 
-- 52 bulgu düzeltildi; liste, sonuç ve açık sorular: `docs/denetim-2026-12-30.md`. Ekran, rol, alan ve uç dökümü:
+- 53 bulgu düzeltildi; liste, sonuç ve açık sorular: `docs/denetim-2026-12-30.md`. Ekran, rol, alan ve uç dökümü:
   `docs/arayuz-islev-envanteri.md`.
-- **Ölçüm:** backend 979 test, ön yüz 294 test, E2E 5/5, mypy 322 dosya, sertleştirme taraması 14.877 istekte 0 adet 5xx,
+- **Ölçüm:** backend 980 test, ön yüz 294 test, E2E 5/5, mypy 322 dosya, sertleştirme taraması 14.877 istekte 0 adet 5xx,
   68 ekran üretim güvenlik başlıklarıyla konsol hatasız.
 - **Kırmızı kalan:** pip-audit, pillow 13.0.0 (CVE-2026-137940, yaması yok). İstisna eklenmedi.
 - **Yerelde koşulamayan:** Docker isteyenler (imaj derleme, `nginx -t`, promtool, gerçek MQTT broker); CI'da koşar.
