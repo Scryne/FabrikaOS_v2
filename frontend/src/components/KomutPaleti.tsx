@@ -1,13 +1,13 @@
 /**
  * Komut paleti (⌘K) — global gezinme. Menüden beslenir + RBAC süzgeçli (yalnız yetkili olduğun
- * sayfalar). Arama + klavye gezinmesi (↑/↓/Enter); satır başında modül hat rengi noktası. Kontrollü
+ * sayfalar). Arama + klavye gezinmesi (↑/↓/Enter). Kontrollü
  * (``acik``/``kapat``); ⌘K global kısayolu ve tetikleyici kabukta bağlanır. S27-A: 2+ karakterde
  * içerik araması da yapılır (makine, malzeme, iş emri, firma, belge, personel); sunucu yalnız okuma
  * izni ve modülü açık kaynakları döner. Sayfalar ve kayıtlar tek klavye listesindedir.
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { CSSProperties, KeyboardEvent } from 'react';
+import type { KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { FileSearchOutlined, SearchOutlined } from '@ant-design/icons';
@@ -17,7 +17,7 @@ import type { InputRef } from 'antd';
 import { gorunurMenu, MENU } from '@/layouts/menu';
 import { useIcerikArama } from '@/modules/deneyim/hooks';
 import { useAuthStore } from '@/store/authStore';
-import { BOLUM_RENGI, MENU_IKONLARI } from '@/tema/modulKimlik';
+import { MENU_IKONLARI } from '@/tema/modulKimlik';
 
 export function KomutPaleti({ acik, kapat }: { acik: boolean; kapat: () => void }) {
   const { t } = useTranslation();
@@ -163,23 +163,21 @@ export function KomutPaleti({ acik, kapat }: { acik: boolean; kapat: () => void 
               role="option"
               aria-selected={i === aktif}
               className="komut-oge"
-              style={{ '--hat': BOLUM_RENGI[s.bolum] } as CSSProperties}
               onMouseEnter={() => setAktif(i)}
               onClick={() => git(s.yol)}
             >
-              <span className="komut-hat" aria-hidden="true" />
               <span style={{ display: 'inline-flex', width: 18, justifyContent: 'center' }}>
                 {s.kayit ? <FileSearchOutlined /> : MENU_IKONLARI[s.anahtar]}
               </span>
               <span style={{ color: 'var(--metin)' }}>{s.etiket}</span>
-              <span style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--metin-soluk)' }}>
+              <span style={{ marginLeft: 'auto', fontSize: 13.5, color: 'var(--metin-soluk)' }}>
                 {s.bolumAd}
               </span>
             </div>
           </div>
         ))}
         {icerik.isFetching && gecikmeli.trim().length >= 2 && (
-          <div style={{ padding: '8px 12px', color: 'var(--metin-soluk)', fontSize: 12 }}>
+          <div style={{ padding: '8px 12px', color: 'var(--metin-soluk)', fontSize: 13.5 }}>
             {t('komut.araniyor')}
           </div>
         )}

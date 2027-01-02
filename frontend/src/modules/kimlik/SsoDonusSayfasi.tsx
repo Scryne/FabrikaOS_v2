@@ -9,7 +9,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Alert, Button, Space, Spin } from 'antd';
+import { Button, Spin } from 'antd';
 
 import { ApiHata } from '@/api/client';
 import { ssoTamamla } from '@/api/kimlik';
@@ -54,33 +54,21 @@ export function SsoDonusSayfasi() {
   }, [kod, state, idpHatasi, navigate, t]);
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 18,
-        padding: 24,
-      }}
-    >
-      <LogoIsareti boyut={40} />
-      {hata ? (
-        <Space orientation="vertical" align="center" size={16} style={{ maxWidth: 460 }}>
-          <Alert type="error" showIcon title={t('kimlik.sso_basarisiz')} description={hata} />
-          <Button type="primary" onClick={() => navigate('/giris', { replace: true })}>
-            {t('kimlik.giris_ekranina_don')}
-          </Button>
-        </Space>
-      ) : (
-        <>
+    <main className="sso-donus">
+      <div className="sso-donus-kart" role={hata ? 'alert' : 'status'}>
+        <LogoIsareti boyut={40} />
+        <h1>{hata ? t('kimlik.sso_basarisiz') : t('kimlik.sso_tamamlaniyor')}</h1>
+        {hata ? (
+          <>
+            <p>{hata}</p>
+            <Button type="primary" onClick={() => navigate('/giris', { replace: true })}>
+              {t('kimlik.giris_ekranina_don')}
+            </Button>
+          </>
+        ) : (
           <Spin />
-          <span style={{ color: 'var(--metin-soluk)', fontSize: 13 }}>
-            {t('kimlik.sso_tamamlaniyor')}
-          </span>
-        </>
-      )}
-    </div>
+        )}
+      </div>
+    </main>
   );
 }

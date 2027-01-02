@@ -6,7 +6,7 @@
 export function OranSatiri({
   etiket,
   yuzde,
-  renk = 'var(--mavi)',
+  renk = 'var(--vurgu)',
 }: {
   etiket: string;
   yuzde: number;
@@ -16,7 +16,7 @@ export function OranSatiri({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <span style={{ color: 'var(--metin-soluk)', fontSize: 13 }}>{etiket}</span>
+        <span style={{ color: 'var(--metin-soluk)', fontSize: 14 }}>{etiket}</span>
         <span className="sayisal" style={{ color: 'var(--metin)', fontWeight: 600 }}>
           %{Math.round(oran)}
         </span>
@@ -25,7 +25,7 @@ export function OranSatiri({
         style={{
           height: 6,
           borderRadius: 4,
-          background: 'rgba(255,255,255,0.07)',
+          background: 'var(--ince)',
           overflow: 'hidden',
         }}
       >

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 import '@/i18n';
@@ -76,10 +76,11 @@ describe('IkizSayfasi', () => {
   it('düğüme tıklayınca yan panelde detay gösterir', () => {
     ciz();
     fireEvent.click(screen.getByText('MAK-1'));
-    expect(screen.getByText('Pres Hattı')).toBeInTheDocument();
-    expect(screen.getByText('%83')).toBeInTheDocument();
-    expect(screen.getByText('Hat A')).toBeInTheDocument();
-    expect(screen.getByText('Makine sayfası')).toBeInTheDocument();
+    const panel = within(screen.getByRole('complementary'));
+    expect(panel.getByText('Pres Hattı')).toBeInTheDocument();
+    expect(panel.getByText('%83')).toBeInTheDocument();
+    expect(panel.getByText('Hat A')).toBeInTheDocument();
+    expect(panel.getByText('Makine sayfası')).toBeInTheDocument();
   });
 
   it('uretim:yaz izni yokken Düzenle butonu gizli, Kiosk modu görünür', () => {

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { DatePicker, Form, Input, InputNumber, Modal, Select } from 'antd';
 import dayjs from 'dayjs';
 
+import { baslat } from '@/components/baslat';
 import { useAcilistaDoldur } from '@/components/useAcilistaDoldur';
 import { type Sozlesme, useSozlesmeGuncelle, useSozlesmeOlustur } from './hooks';
 
@@ -59,7 +60,7 @@ export function SozlesmeFormu({
     <Modal
       open={acik}
       onCancel={kapat}
-      onOk={() => void gonder()}
+      onOk={() => baslat(gonder())}
       title={duzenleme ? t('sozlesme.duzenle') : t('sozlesme.yeni')}
       okText={t('ortak.kaydet')}
       cancelText={t('ortak.iptal')}

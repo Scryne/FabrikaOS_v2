@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { App } from 'antd';
 
+import { sayiMetni } from '@/i18n/sayi';
 import { ApiHata, istek, PREFIX } from '@/api/client';
 import type { components } from '@/api/types.gen';
 
@@ -64,7 +65,6 @@ export function useFaktorSil() {
 
 /** kg → okunur: 1.234 kg altı kg, üstü ton (tr-TR). */
 export function emisyonMetni(kg: number): string {
-  if (Math.abs(kg) >= 1000)
-    return `${(kg / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 2 })} t`;
-  return `${kg.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} kg`;
+  if (Math.abs(kg) >= 1000) return `${sayiMetni(kg / 1000, 2)} t`;
+  return `${sayiMetni(kg, 1)} kg`;
 }

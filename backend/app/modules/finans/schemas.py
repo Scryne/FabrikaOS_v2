@@ -11,6 +11,8 @@ from decimal import Decimal
 
 from pydantic import AliasChoices, BaseModel, Field
 
+PARA_DESENI = "^(TRY|USD|EUR|GBP)$"
+
 
 class FaturaKalemiGirdiDTO(BaseModel):
     aciklama: str = Field(min_length=1, max_length=300)
@@ -30,6 +32,8 @@ class FaturaOlusturDTO(BaseModel):
     aciklama: str = Field(default="", max_length=1000)
     senaryo: str = Field(default="TEMELFATURA", pattern="^(TEMELFATURA|TICARIFATURA|EARSIV)$")
     satinalma_siparisi_id: int | None = Field(default=None, ge=1, le=2**63 - 1)
+    # Boşsa bağlı satınalma siparişinin para birimi, o da yoksa TRY.
+    para_birimi: str | None = Field(default=None, pattern=PARA_DESENI)
 
 
 class FaturaGuncelleDTO(BaseModel):
@@ -38,6 +42,7 @@ class FaturaGuncelleDTO(BaseModel):
     vade_gun: int | None = Field(default=None, ge=0, le=365)
     kalemler: list[FaturaKalemiGirdiDTO] | None = Field(default=None, min_length=1, max_length=200)
     aciklama: str | None = Field(default=None, max_length=1000)
+    para_birimi: str | None = Field(default=None, pattern=PARA_DESENI)
 
 
 class NedenDTO(BaseModel):
@@ -99,6 +104,8 @@ class OdemeOlusturDTO(BaseModel):
     fatura_id: int | None = Field(default=None, ge=1, le=2**63 - 1)
     aciklama: str = Field(default="", max_length=500)
     idempotency_anahtari: str | None = Field(default=None, min_length=8, max_length=80)
+    # Faturaya bağlıysa faturanınki geçerlidir; bağlı değilse boş = TRY.
+    para_birimi: str | None = Field(default=None, pattern=PARA_DESENI)
 
 
 class OdemeCevapDTO(BaseModel):
@@ -111,12 +118,16 @@ class OdemeCevapDTO(BaseModel):
     fatura_kod: str | None
     tarih: date
     tutar: float
+    para_birimi: str
     yontem: str
     aciklama: str
+    iptal_tarihi: datetime | None
+    iptal_nedeni: str
     olusturma_tarihi: datetime
 
 
 class CariHesapCevapDTO(BaseModel):
+    id: int
     firma_id: int
     firma_ad: str
     firma_tip: str
@@ -141,18 +152,26 @@ class CariHareketCevapDTO(BaseModel):
 class CariEkstreDTO(BaseModel):
     firma_id: int
     firma_ad: str
+    para_birimi: str
     bakiye: float
     acilis_bakiyesi: float
     hareketler: list[CariHareketCevapDTO]
 
 
-class FinansOzetDTO(BaseModel):
+class FinansOzetBirimDTO(BaseModel):
+    para_birimi: str
     acik_alacak: float
     acik_borc: float
     vadesi_gecen_alacak: float
     bu_ay_satis: float
     bu_ay_tahsilat: float
+
+
+class FinansOzetDTO(FinansOzetBirimDTO):
+    """Üst alanlar TRY'dir; öteki para birimleri ``dovizler``de ayrı durur, kur çevrimi yapılmaz."""
+
     onay_bekleyen: int
+    dovizler: list[FinansOzetBirimDTO]
 
 
 class YaslandirmaFirmaDTO(BaseModel):
@@ -177,6 +196,7 @@ class YaslandirmaYonuDTO(BaseModel):
 
 
 class YaslandirmaDTO(BaseModel):
+    para_birimi: str
     alacak: YaslandirmaYonuDTO
     borc: YaslandirmaYonuDTO
 

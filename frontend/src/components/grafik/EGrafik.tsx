@@ -12,6 +12,10 @@ import { useTranslation } from 'react-i18next';
 import * as echarts from 'echarts';
 import type { EChartsOption } from 'echarts';
 
+import { useTemaDeposu } from '@/tema/temaDeposu';
+
+import { renkleriCoz } from './renkCoz';
+
 /** Seçenekteki ilk başlık metni (``title`` tekil ya da dizi olabilir). */
 function baslikMetni(secenek: EChartsOption): string | undefined {
   const b = Array.isArray(secenek.title) ? secenek.title[0] : secenek.title;
@@ -32,6 +36,7 @@ export function EGrafik({
   etiket?: string;
 }) {
   const { t } = useTranslation();
+  const tema = useTemaDeposu((s) => s.tema);
   const kapRef = useRef<HTMLDivElement>(null);
   const grafikRef = useRef<echarts.ECharts | null>(null);
 
@@ -50,10 +55,13 @@ export function EGrafik({
     };
   }, []);
 
-  // Seçenek değişince güncelle (notMerge=true: eski seriler temizlenir).
+  // Seçenek ya da tema değişince güncelle (notMerge=true: eski seriler temizlenir).
   useEffect(() => {
-    grafikRef.current?.setOption(secenek, true);
-  }, [secenek]);
+    const cozulmus = renkleriCoz(secenek, getComputedStyle(document.documentElement));
+    // Yazdırırken giriş hareketinin ilk (boş) karesi basılmasın.
+    const yaziciya = window.matchMedia('print').matches;
+    grafikRef.current?.setOption(yaziciya ? { ...cozulmus, animation: false } : cozulmus, true);
+  }, [secenek, tema]);
 
   return (
     <div

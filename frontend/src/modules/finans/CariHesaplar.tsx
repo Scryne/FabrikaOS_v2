@@ -7,8 +7,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card, Checkbox, Drawer, Empty, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import dayjs from 'dayjs';
 
+import { tarihMetni } from '@/i18n/tarih';
 import { satirAc } from '@/components/satirAc';
 import { DetayIstatSira } from '@/components/DetayOgeleri';
 import { kolonlardanSutunlar } from '@/components/disaAktar';
@@ -21,18 +21,12 @@ import { type CariEkstre, type CariHesap, paraBicim, useCariler, useEkstre } fro
 
 type Hareket = CariEkstre['hareketler'][number];
 
-function bakiyeRengi(b: number): string | undefined {
-  if (b > 0) return 'var(--basari)';
-  if (b < 0) return 'var(--uyari)';
-  return undefined;
-}
-
 export function CariHesaplar() {
   const { t } = useTranslation();
   const [param, paramDegistir] = useSayfaParam();
-  const [firmaId, setFirmaId] = useState<number | null>(null);
+  const [secili, setSecili] = useState<CariHesap | null>(null);
   const { data, isPending, isError } = useCariler(param);
-  const ekstre = useEkstre(firmaId ?? 0);
+  const ekstre = useEkstre(secili?.firma_id ?? 0, secili?.para_birimi ?? 'TRY');
 
   const kolonlar: ColumnsType<CariHesap> = [
     {
@@ -55,9 +49,7 @@ export function CariHesaplar() {
       align: 'right',
       render: (v: number, c) => (
         <span>
-          <span className="sayisal" style={{ color: bakiyeRengi(v) }}>
-            {paraBicim(Math.abs(v), c.para_birimi)}
-          </span>
+          <span className="sayisal">{paraBicim(Math.abs(v), c.para_birimi)}</span>
           <span className="varlik-alt" style={{ display: 'block' }}>
             {v > 0 ? t('finans.alacagimiz') : v < 0 ? t('finans.borcumuz') : t('finans.kapali')}
           </span>
@@ -77,7 +69,7 @@ export function CariHesaplar() {
       key: 'vadesi_gecen',
       align: 'right',
       render: (v: number, c) => (
-        <span className="sayisal" style={{ color: v > 0 ? 'var(--hata-metin)' : undefined }}>
+        <span className="sayisal" style={{ color: v > 0 ? 'var(--hata)' : undefined }}>
           {v > 0 ? paraBicim(v, c.para_birimi) : '—'}
         </span>
       ),
@@ -86,18 +78,18 @@ export function CariHesaplar() {
       title: t('finans.son_hareket'),
       dataIndex: 'son_hareket',
       key: 'son_hareket',
-      render: (v: string | null) => (
-        <span className="sayisal">{v ? dayjs(v).format('DD.MM.YYYY') : '—'}</span>
-      ),
+      render: (v: string | null) => <span className="sayisal">{v ? tarihMetni(v) : '—'}</span>,
     },
   ];
 
+  const e = ekstre.data;
+  const para = secili?.para_birimi ?? 'TRY';
   const hareketKolon: ColumnsType<Hareket> = [
     {
       title: t('finans.tarih'),
       dataIndex: 'tarih',
       key: 'tarih',
-      render: (v: string) => <span className="sayisal">{dayjs(v).format('DD.MM.YYYY')}</span>,
+      render: (v: string) => <span className="sayisal">{tarihMetni(v)}</span>,
     },
     {
       title: t('finans.aciklama'),
@@ -117,29 +109,24 @@ export function CariHesaplar() {
       dataIndex: 'borc',
       key: 'borc',
       align: 'right',
-      render: (v: number) => <span className="sayisal">{v ? paraBicim(v) : ''}</span>,
+      render: (v: number) => <span className="sayisal">{v ? paraBicim(v, para) : ''}</span>,
     },
     {
       title: t('finans.alacak'),
       dataIndex: 'alacak',
       key: 'alacak',
       align: 'right',
-      render: (v: number) => <span className="sayisal">{v ? paraBicim(v) : ''}</span>,
+      render: (v: number) => <span className="sayisal">{v ? paraBicim(v, para) : ''}</span>,
     },
     {
       title: t('finans.bakiye'),
       dataIndex: 'bakiye_sonrasi',
       key: 'bakiye_sonrasi',
       align: 'right',
-      render: (v: number) => (
-        <span className="sayisal" style={{ color: bakiyeRengi(v) }}>
-          {paraBicim(v)}
-        </span>
-      ),
+      render: (v: number) => <span className="sayisal">{paraBicim(v, para)}</span>,
     },
   ];
 
-  const e = ekstre.data;
   return (
     <SayfaKapsayici>
       <SayfaBaslik baslik={t('menu.cari_hesaplar')} alt={t('finans.cari_alt')} />
@@ -156,7 +143,7 @@ export function CariHesaplar() {
           yukleniyor={isPending}
           param={param}
           paramDegistir={paramDegistir}
-          rowKey="firma_id"
+          rowKey="id"
           aramaYer={t('finans.firma_ara')}
           bosMetin={isError ? t('ortak.hata_baslik') : t('finans.cari_bos')}
           araclar={
@@ -169,13 +156,13 @@ export function CariHesaplar() {
               {t('finans.yalniz_bakiyeli')}
             </Checkbox>
           }
-          onRow={(c) => satirAc(() => setFirmaId(c.firma_id))}
+          onRow={(c) => satirAc(() => setSecili(c))}
         />
       </Card>
 
       <Drawer
-        open={firmaId != null}
-        onClose={() => setFirmaId(null)}
+        open={secili != null}
+        onClose={() => setSecili(null)}
         size={760}
         title={e ? t('finans.ekstre_baslik', { firma: e.firma_ad }) : t('finans.ekstre')}
       >
@@ -186,13 +173,12 @@ export function CariHesaplar() {
                 {
                   anahtar: 'acilis',
                   etiket: t('finans.acilis'),
-                  deger: paraBicim(e.acilis_bakiyesi),
+                  deger: paraBicim(e.acilis_bakiyesi, para),
                 },
                 {
                   anahtar: 'bakiye',
                   etiket: t('finans.guncel_bakiye'),
-                  deger: paraBicim(e.bakiye),
-                  ton: bakiyeRengi(e.bakiye),
+                  deger: paraBicim(e.bakiye, para),
                 },
                 {
                   anahtar: 'adet',

@@ -15,7 +15,13 @@ açıksa ardından kimlik doğrulama uygulamanızdaki 6 haneli kodu girersiniz. 
 kaybettiyseniz 2FA kurulumunda size bir kez gösterilen kurtarma kodlarından birini kullanın;
 her kod bir kez geçer.
 
-**2FA'yı kendiniz açmak:** sağ üst menü › Güvenlik › İki aşamalı doğrulama › QR kodu
+**Parolanızı unuttuysanız** giriş ekranındaki "Parolamı unuttum" bağlantısını kullanın; kurulumunuzda e-posta
+kapalıysa yöneticiniz size yeni bir parola bağlantısı verir.
+
+**Tema ve dil:** üst çubuktaki düğmelerle açık ya da koyu temayı, Türkçe ya da İngilizceyi seçersiniz; seçiminiz
+hatırlanır.
+
+**2FA'yı kendiniz açmak:** Yönetim › Güvenlik › İki aşamalı doğrulama › QR kodu
 uygulamanızla (Google Authenticator, Microsoft Authenticator, 1Password …) okutun, gösterilen
 kodu girin. Kurtarma kodlarını o ekranda kaydedin; tekrar gösterilmez.
 

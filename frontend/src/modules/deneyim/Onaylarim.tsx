@@ -12,20 +12,12 @@ import { Alert, Button, Card, Empty, Grid, Input, Modal, Segmented, Space, Table
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 
+import { zamanMetni } from '@/i18n/tarih';
 import { OzetSerit } from '@/components/OzetSerit';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
 import { SayfaKapsayici } from '@/components/SayfaKapsayici';
 
 import { type OnayKalemi, useOnayEylemi, useOnayKutusu } from './hooks';
-
-// Etiket metni koyu zeminde AA kontrastlı açık tonlar (antd'nin hazır mor/mavi etiketleri 3.4:1).
-const TUR_RENK: Record<string, string> = {
-  satinalma_talebi: '#7fa2fb',
-  izin_talebi: '#b49cf7',
-  fazla_mesai: '#f6b84b',
-  sayim: '#67cdf9',
-  fatura: '#bef264',
-};
 
 export function Onaylarim() {
   const { t } = useTranslation();
@@ -84,15 +76,7 @@ export function Onaylarim() {
       key: 'is',
       render: (_v, k) => (
         <span>
-          <Tag
-            variant="filled"
-            style={{
-              color: TUR_RENK[k.tur],
-              background: `color-mix(in srgb, ${TUR_RENK[k.tur]} 14%, transparent)`,
-            }}
-          >
-            {t(`onay.tur_${k.tur}`)}
-          </Tag>
+          <Tag variant="filled">{t(`onay.tur_${k.tur}`)}</Tag>
           <Link to={k.detay_yolu} className="varlik-ad">
             {k.baslik}
           </Link>
@@ -117,7 +101,7 @@ export function Onaylarim() {
       dataIndex: 'tarih',
       responsive: ['sm'],
       render: (v: string) => (
-        <span className="sayisal" title={dayjs(v).format('DD.MM.YYYY HH:mm')}>
+        <span className="sayisal" title={zamanMetni(v)}>
           {t('onay.gun', { gun: Math.max(dayjs().diff(dayjs(v), 'day'), 0) })}
         </span>
       ),
@@ -126,7 +110,7 @@ export function Onaylarim() {
       ? []
       : [
           {
-            title: '',
+            title: <span className="gorunmez">{t('ortak.islemler')}</span>,
             key: 'eylem',
             align: 'right' as const,
             render: (_v: unknown, k: OnayKalemi) => eylemler(k),

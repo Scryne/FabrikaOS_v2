@@ -9,6 +9,7 @@ import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, DatePicker, Form, Input, InputNumber, Modal, Select } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 
+import { baslat } from '@/components/baslat';
 import { useAcilistaDoldur } from '@/components/useAcilistaDoldur';
 import { useFirmaSecenekleri } from '@/modules/kimlik/hooks';
 import { useMakineSecenekleri } from '@/modules/uretim/hooks';
@@ -98,7 +99,7 @@ export function SiparisFormu({
     <Modal
       open={acik}
       onCancel={kapat}
-      onOk={() => void gonder()}
+      onOk={() => baslat(gonder())}
       title={duzenlenen ? t('satis.duzenle_baslik', { kod: duzenlenen.kod }) : t('satis.yeni')}
       okText={t('satis.taslak_kaydet')}
       cancelText={t('ortak.iptal')}

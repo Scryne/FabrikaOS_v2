@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { CheckCircleFilled, LoginOutlined, LogoutOutlined } from '@ant-design/icons';
 import { Alert, Button, Checkbox, Empty, Progress, Select, Space, Table, Tag } from 'antd';
 
+import { tarihMetni } from '@/i18n/tarih';
 import { useAuthStore } from '@/store/authStore';
 
 import type { Personel } from './hooks';
@@ -22,7 +23,7 @@ import {
 } from './olgunlukHooks';
 import { OkunduysaBos } from '@/components/OkunduysaBos';
 
-const tarih = (v: string | null | undefined) => (v ? new Date(v).toLocaleDateString('tr-TR') : '—');
+const tarih = (v: string | null | undefined) => (v ? tarihMetni(v) : '—');
 
 export function IzinBakiyesiSekmesi({ personel }: { personel: Personel }) {
   const { t } = useTranslation();
@@ -136,7 +137,7 @@ function ListeKarti({ liste, personelId }: { liste: KontrolListesi; personelId: 
           {liste.tur === 'giris' ? <LoginOutlined /> : <LogoutOutlined />}
           <strong>{t(`ik26.liste_${liste.tur}`)}</strong>
           {liste.durum === 'tamamlandi' && (
-            <Tag color="green" icon={<CheckCircleFilled />}>
+            <Tag color="success" icon={<CheckCircleFilled />}>
               {t('ik26.tamamlandi')} · {tarih(liste.tamamlanma_tarihi)}
             </Tag>
           )}

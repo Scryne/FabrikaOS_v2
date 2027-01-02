@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DatePicker, Form, Input, InputNumber, Modal, Select } from 'antd';
 
+import { baslat } from '@/components/baslat';
 import { KayitSecici } from '@/components/KayitSecici';
 import { usePersonelSecenekleri } from '@/modules/ik/olgunlukHooks';
 import { useMakineSecenekleri } from '@/modules/uretim/hooks';
@@ -45,7 +46,7 @@ export function KazaFormu({ acik, kapat }: { acik: boolean; kapat: () => void })
     <Modal
       open={acik}
       onCancel={kapat}
-      onOk={() => void gonder()}
+      onOk={() => baslat(gonder())}
       title={t('isg.kaza_yeni')}
       okText={t('ortak.kaydet')}
       cancelText={t('ortak.iptal')}

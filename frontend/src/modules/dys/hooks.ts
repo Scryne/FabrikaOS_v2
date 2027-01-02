@@ -13,6 +13,7 @@ import type { components } from '@/api/types.gen';
 import { useSayfaliSorgu } from '@/modules/ortak/useSayfaliSorgu';
 
 export type Belge = components['schemas']['BelgeCevapDTO'];
+export type BelgeGuncelle = components['schemas']['BelgeGuncelleDTO'];
 export type BelgeOlustur = components['schemas']['BelgeOlusturDTO'];
 export type BelgeSurumu = components['schemas']['BelgeSurumuCevapDTO'];
 export type DysOzet = components['schemas']['DysOzetDTO'];
@@ -121,4 +122,21 @@ export async function surumuIndir(
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
+}
+
+export function useBelgeGuncelle() {
+  const qc = useQueryClient();
+  const { message } = App.useApp();
+  const { t } = useTranslation();
+  const hataGoster = useHataGoster();
+  return useMutation({
+    mutationFn: ({ id, govde }: { id: number; govde: BelgeGuncelle }) =>
+      istek<Belge>('PATCH', `${PREFIX}/belgeler/${id}`, govde),
+    onSuccess: (_v, { id }) => {
+      void qc.invalidateQueries({ queryKey: DYS_ANAHTAR.liste });
+      void qc.invalidateQueries({ queryKey: DYS_ANAHTAR.detay(id) });
+      message.success(t('dys.belge_guncellendi'));
+    },
+    onError: hataGoster,
+  });
 }

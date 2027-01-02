@@ -1,54 +1,14 @@
 /**
- * Sayfa kapsayıcısı — standart genişlik (``enGenis``, vars. 1320) + üstte modül hat şeridi.
- * Hat rengi rotadan otomatik çözülür (``yolKimlik``); router dışı render'da (test) sakin
- * varsayılana düşer. Ekranlar bunu en dış sarmalayıcı olarak kullanır (SayfaBaslik'ten önce).
+ * Sayfa kapsayıcısı: ekranların en dış sarmalayıcısı. Varsayılan olarak kabuğun verdiği
+ * genişliği doldurur; okunur satır isteyen ekran ``enGenis`` verir.
  */
 
-import type { CSSProperties, ReactNode } from 'react';
-import { useInRouterContext, useLocation } from 'react-router-dom';
+import type { ReactNode } from 'react';
 
-import { yolKimlik } from '@/tema/modulKimlik';
-
-function Govde({
-  children,
-  enGenis,
-  renk,
-}: {
-  children: ReactNode;
-  enGenis: number;
-  renk: string;
-}) {
+export function SayfaKapsayici({ children, enGenis }: { children: ReactNode; enGenis?: number }) {
   return (
-    <div style={{ maxWidth: enGenis }}>
-      <div className="hat-serit" style={{ '--hat': renk, marginBottom: 18 } as CSSProperties} />
+    <div className="sayfa" style={enGenis ? { maxWidth: enGenis } : undefined}>
       {children}
     </div>
   );
-}
-
-function RotaliGovde({ children, enGenis }: { children: ReactNode; enGenis: number }) {
-  const konum = useLocation();
-  return (
-    <Govde enGenis={enGenis} renk={yolKimlik(konum.pathname).renk}>
-      {children}
-    </Govde>
-  );
-}
-
-export function SayfaKapsayici({
-  children,
-  enGenis = 1320,
-}: {
-  children: ReactNode;
-  enGenis?: number;
-}) {
-  const routerIcinde = useInRouterContext();
-  if (!routerIcinde) {
-    return (
-      <Govde enGenis={enGenis} renk={yolKimlik('/').renk}>
-        {children}
-      </Govde>
-    );
-  }
-  return <RotaliGovde enGenis={enGenis}>{children}</RotaliGovde>;
 }

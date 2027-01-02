@@ -3,6 +3,8 @@
  * Dönem seçici (7/30/90 gün) tüm bloğu yeniden sorgular. ``analitik:oku`` korumalı (rota kapısı).
  */
 
+import { tarihMetni } from '@/i18n/tarih';
+import { sayiMetni, yuzdeMetni } from '@/i18n/sayi';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -11,7 +13,7 @@ import {
   FileDoneOutlined,
   LineChartOutlined,
   MedicineBoxOutlined,
-  RobotOutlined,
+  ControlOutlined,
   SafetyCertificateOutlined,
   ToolOutlined,
 } from '@ant-design/icons';
@@ -29,7 +31,7 @@ import { type KpiCevap, useKpi, useTrend } from './hooks';
 const DONEMLER = [7, 30, 90] as const;
 
 function yuzde(oran: number | undefined): string {
-  return oran === undefined ? '—' : `%${Math.round(oran * 100)}`;
+  return oran === undefined ? '—' : yuzdeMetni(oran * 100);
 }
 
 type EnerjiSatiri = KpiCevap['enerji']['kirilim'][number];
@@ -54,17 +56,17 @@ export function AnalitikPano() {
       align: 'right',
       render: (v: number, kayit) => (
         <span className="sayisal">
-          {v.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} {kayit.birim}
+          {sayiMetni(v, 1)} {kayit.birim}
         </span>
       ),
     },
   ];
 
   const oeeSerisi = (trend ?? []).map((n) => ({
-    zaman: n.gun,
+    zaman: tarihMetni(n.gun),
     deger: Math.round(n.oee * 1000) / 10,
   }));
-  const adetSerisi = (trend ?? []).map((n) => ({ zaman: n.gun, deger: n.toplam_adet }));
+  const adetSerisi = (trend ?? []).map((n) => ({ zaman: tarihMetni(n.gun), deger: n.toplam_adet }));
 
   return (
     <SayfaKapsayici>
@@ -85,7 +87,7 @@ export function AnalitikPano() {
         <Col xs={12} md={8} lg={6}>
           <KpiKart
             baslik={t('analitik.donem_oee')}
-            renk="var(--hat-zeka)"
+            renk="var(--vurgu)"
             deger={yuzde(kpi?.uretim.oee)}
             ikon={<DashboardOutlined />}
             altMetin={t('analitik.oee_bilesen', {
@@ -98,8 +100,8 @@ export function AnalitikPano() {
         <Col xs={12} md={8} lg={6}>
           <KpiKart
             baslik={t('analitik.toplam_uretim')}
-            renk="var(--hat-uretim)"
-            deger={kpi?.uretim.toplam_adet.toLocaleString('tr-TR') ?? '—'}
+            renk="var(--vurgu)"
+            deger={sayiMetni(kpi?.uretim.toplam_adet) ?? '—'}
             ikon={<LineChartOutlined />}
             altMetin={t('analitik.fire_n', { oran: yuzde(kpi?.uretim.fire_orani) })}
           />
@@ -107,9 +109,9 @@ export function AnalitikPano() {
         <Col xs={12} md={8} lg={6}>
           <KpiKart
             baslik={t('analitik.makineler')}
-            renk="var(--cyan)"
+            renk="var(--bilgi)"
             deger={kpi ? `${kpi.makine.durumlar['calisiyor'] ?? 0}/${kpi.makine.toplam}` : '—'}
-            ikon={<RobotOutlined />}
+            ikon={<ControlOutlined />}
             altMetin={t('analitik.arizali_n', {
               n: kpi ? (kpi.makine.durumlar['ariza'] ?? 0) : '—',
             })}
@@ -118,15 +120,13 @@ export function AnalitikPano() {
         <Col xs={12} md={8} lg={6}>
           <KpiKart
             baslik={t('analitik.acik_isemri')}
-            renk="var(--mavi)"
+            renk="var(--vurgu)"
             deger={String(kpi?.isemri.acik ?? '—')}
             ikon={<FileDoneOutlined />}
             altMetin={
               kpi?.isemri.ortalama_kapanma_saat != null
                 ? t('analitik.ort_kapanma', {
-                    saat: kpi.isemri.ortalama_kapanma_saat.toLocaleString('tr-TR', {
-                      maximumFractionDigits: 1,
-                    }),
+                    saat: sayiMetni(kpi.isemri.ortalama_kapanma_saat, 1),
                   })
                 : t('analitik.kapanan_n', { n: kpi?.isemri.kapanan ?? '—' })
             }
@@ -144,7 +144,7 @@ export function AnalitikPano() {
         <Col xs={12} md={8} lg={6}>
           <KpiKart
             baslik={t('analitik.kalite_gecme')}
-            renk="var(--hat-kalite)"
+            renk="var(--vurgu)"
             deger={kpi?.kalite.gecme_orani != null ? yuzde(kpi.kalite.gecme_orani) : '—'}
             ikon={<SafetyCertificateOutlined />}
             altMetin={t('analitik.acik_uygunsuzluk_n', { n: kpi?.kalite.acik_uygunsuzluk ?? '—' })}
@@ -153,7 +153,7 @@ export function AnalitikPano() {
         <Col xs={12} md={8} lg={6}>
           <KpiKart
             baslik={t('analitik.isg_olay')}
-            renk="var(--hat-isg)"
+            renk="var(--vurgu)"
             deger={String(kpi?.isg.olay_sayisi ?? '—')}
             ikon={<MedicineBoxOutlined />}
             altMetin={t('analitik.kaza_n', { n: kpi?.isg.kaza_sayisi ?? '—' })}

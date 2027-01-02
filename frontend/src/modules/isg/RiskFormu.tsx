@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DatePicker, Form, Input, Modal, Select, Space } from 'antd';
 
+import { baslat } from '@/components/baslat';
 import { useRiskOlustur } from './hooks';
 import { riskSeviyesi, riskSkoru } from './riskMatris';
 import { RiskSeviyeEtiketi } from './rozetler';
@@ -41,7 +42,7 @@ export function RiskFormu({ acik, kapat }: { acik: boolean; kapat: () => void })
     <Modal
       open={acik}
       onCancel={kapat}
-      onOk={() => void gonder()}
+      onOk={() => baslat(gonder())}
       title={t('isg.risk_yeni')}
       okText={t('ortak.kaydet')}
       cancelText={t('ortak.iptal')}

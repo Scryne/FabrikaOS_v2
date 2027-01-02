@@ -6,6 +6,7 @@
  * yalnız olay bağlama işi yapsın.
  */
 
+import { yuzdeMetni } from '@/i18n/sayi';
 import type { components } from '@/api/types.gen';
 
 export type IkizDurumCevap = components['schemas']['IkizDurumCevapDTO'];
@@ -54,7 +55,7 @@ export function svgKonum(x: number, y: number): { sx: number; sy: number } {
 
 /** OEE oranını yüzde etiketi yapar (pencere verisi yoksa uzun tire). */
 export function oeeEtiket(oee: number | null | undefined): string {
-  return oee == null ? '—' : `%${Math.round(oee * 100)}`;
+  return yuzdeMetni(oee == null ? null : oee * 100);
 }
 
 /** Durum ucundaki düğümleri PUT gövdesi düğümlerine indirger (taslak başlangıcı). */

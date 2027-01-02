@@ -8,15 +8,15 @@ const DURUM_RENK: Record<string, string> = {
   kok_neden: 'processing',
   aksiyon_plani: 'processing',
   uygulama: 'warning',
-  dogrulama: 'cyan',
+  dogrulama: 'processing',
   kapandi: 'success',
   iptal: 'default',
 };
 
 const ONEM_RENK: Record<string, string> = {
   dusuk: 'default',
-  orta: 'blue',
-  yuksek: 'orange',
+  orta: 'default',
+  yuksek: 'warning',
   kritik: 'error',
 };
 

@@ -7,9 +7,10 @@ Yaşam döngüsü::
       │  └─> iptal*  ├──> taslak    └──> iptal*   (yalnız hiç ödeme/tahsilat yoksa)
       └──────────────┘    (iade: düzeltilip yeniden gönderilir)
 
-``*`` terminal. ``kesildi`` cari hesaba işler; ``kapandi`` ödenen/tahsil edilen tutar genel toplama
-ulaşınca kendiliğinden olur (elle geçilmez). ``kesildi`` ve iade çağıran katmanda ``finans:onay``
-ister ve faturayı hazırlayan kişi kesemez (görev ayrımı).
+``*`` terminal (``kapandi`` yalnız bağlı ödeme iptal edilince ``kesildi``ye döner). ``kesildi``
+cari hesaba işler; ``kapandi`` ödenen/tahsil edilen tutar genel toplama ulaşınca kendiliğinden olur
+(elle geçilmez). ``kesildi`` ve iade çağıran katmanda ``finans:onay`` ister ve faturayı hazırlayan
+kişi kesemez (görev ayrımı).
 """
 
 from __future__ import annotations

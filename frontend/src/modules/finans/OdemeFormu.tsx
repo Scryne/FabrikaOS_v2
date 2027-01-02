@@ -9,12 +9,13 @@ import { useTranslation } from 'react-i18next';
 import { DatePicker, Form, Input, InputNumber, Modal, Segmented, Select } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 
+import { baslat } from '@/components/baslat';
 import { useAcilistaDoldur } from '@/components/useAcilistaDoldur';
 import { yeniAnahtar } from '@/api/client';
 import { useFirmaSecenekleri } from '@/modules/kimlik/hooks';
 import { useAuthStore } from '@/store/authStore';
 
-import { type Fatura, paraBicim, useFaturalar, useOdemeOlustur } from './hooks';
+import { type Fatura, PARA_BIRIMLERI, paraBicim, useFaturalar, useOdemeOlustur } from './hooks';
 
 const YONTEMLER = ['havale', 'nakit', 'kredi_karti', 'cek', 'senet'];
 
@@ -23,6 +24,7 @@ type FormDeger = {
   firma_id?: number;
   fatura_id?: number;
   tutar?: number;
+  para_birimi?: string;
   tarih: Dayjs;
   yontem: string;
   aciklama?: string;
@@ -44,6 +46,7 @@ export function OdemeFormu({
   const olustur = useOdemeOlustur();
   const onayli = useAuthStore((s) => s.izinVar('finans:onay'));
   const tur = Form.useWatch('tur', form) ?? varsayilanTur;
+  const faturaId = Form.useWatch('fatura_id', form);
   const firmaId = Form.useWatch('firma_id', form);
   // Pencere başına tek anahtar: aynı formun tekrar gönderimi aynı ödemeyi döndürür.
   const anahtar = useMemo(() => (acik ? yeniAnahtar() : ''), [acik]);
@@ -62,6 +65,7 @@ export function OdemeFormu({
     value: f.id,
     label: `${f.kod} · ${t('finans.acik')} ${paraBicim(f.acik_tutar, f.para_birimi)}`,
     acik: f.acik_tutar,
+    para: f.para_birimi,
   }));
 
   useAcilistaDoldur(acik ? (fatura?.id ?? varsayilanTur) : null, () => {
@@ -72,6 +76,7 @@ export function OdemeFormu({
         firma_id: fatura.firma_id,
         fatura_id: fatura.id,
         tutar: fatura.acik_tutar,
+        para_birimi: fatura.para_birimi,
       });
     } else {
       form.setFieldsValue({ tur: varsayilanTur });
@@ -87,6 +92,7 @@ export function OdemeFormu({
         firma_id: v.firma_id!,
         fatura_id: v.fatura_id ?? null,
         tutar: String(v.tutar),
+        para_birimi: v.para_birimi,
         tarih: v.tarih.format('YYYY-MM-DD'),
         yontem: v.yontem,
         aciklama: v.aciklama ?? '',
@@ -99,7 +105,7 @@ export function OdemeFormu({
     <Modal
       open={acik}
       onCancel={kapat}
-      onOk={() => void gonder()}
+      onOk={() => baslat(gonder())}
       title={tur === 'tahsilat' ? t('finans.yeni_tahsilat') : t('finans.yeni_odeme')}
       okText={t('ortak.kaydet')}
       cancelText={t('ortak.iptal')}
@@ -111,9 +117,9 @@ export function OdemeFormu({
         form={form}
         layout="vertical"
         requiredMark="optional"
-        initialValues={{ tur: varsayilanTur, tarih: dayjs(), yontem: 'havale' }}
+        initialValues={{ tur: varsayilanTur, tarih: dayjs(), para_birimi: 'TRY', yontem: 'havale' }}
       >
-        <Form.Item name="tur" label={t('finans.odeme_turu')}>
+        <Form.Item name="tur" label={t('finans.odeme_turu')} required>
           <Segmented
             disabled={!!fatura}
             options={[
@@ -144,25 +150,36 @@ export function OdemeFormu({
             options={faturaSecenek}
             onChange={(id?: number) => {
               const secilen = faturaSecenek.find((s) => s.value === id);
-              if (secilen) form.setFieldValue('tutar', secilen.acik);
+              if (secilen) form.setFieldsValue({ tutar: secilen.acik, para_birimi: secilen.para });
             }}
             aria-label={t('finans.bagli_fatura')}
           />
         </Form.Item>
-        <div style={{ display: 'flex', gap: 12 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: 12 }}>
           <Form.Item
             name="tutar"
             label={t('finans.tutar')}
             rules={[{ required: true }]}
-            style={{ flex: 1 }}
+            style={{ flex: '1 1 140px' }}
           >
-            <InputNumber min={0.01} step={0.01} style={{ width: '100%' }} suffix="₺" />
+            <InputNumber min={0.01} step={0.01} style={{ width: '100%' }} />
+          </Form.Item>
+          <Form.Item
+            name="para_birimi"
+            label={t('finans.para_birimi')}
+            required
+            style={{ width: 110 }}
+          >
+            <Select
+              disabled={faturaId != null}
+              options={PARA_BIRIMLERI.map((p) => ({ value: p, label: p }))}
+            />
           </Form.Item>
           <Form.Item name="tarih" label={t('finans.tarih')} rules={[{ required: true }]}>
             <DatePicker format="DD.MM.YYYY" />
           </Form.Item>
         </div>
-        <Form.Item name="yontem" label={t('finans.yontem')}>
+        <Form.Item name="yontem" label={t('finans.yontem')} required>
           <Select options={YONTEMLER.map((y) => ({ value: y, label: t(`finans.yontem_${y}`) }))} />
         </Form.Item>
         <Form.Item name="aciklama" label={t('finans.not')}>

@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Col, Form, InputNumber, Modal, Row, Select } from 'antd';
 
+import { baslat } from '@/components/baslat';
 import { useMakineSecenekleri, useUretimGiris } from './hooks';
 
 type Alanlar = {
@@ -54,7 +55,7 @@ export function UretimGirisFormu({
       okText={t('ortak.kaydet')}
       cancelText={t('ortak.iptal')}
       confirmLoading={giris.isPending}
-      onOk={() => void gonder()}
+      onOk={() => baslat(gonder())}
       onCancel={() => {
         form.resetFields();
         kapat();

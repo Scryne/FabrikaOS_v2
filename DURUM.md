@@ -9,6 +9,15 @@
 en doğru şekilde, kurumsal; tüm ekranların mantıklı akışı") · Belge ✅ · Kapı ✅ · Dış: pilot, UAT, GA. Bundan sonra bulunan
 "v2 fikirleri"ne girer.
 
+## 2027-01-02: arayüz baştan kuruldu
+
+- Yeni görsel yön (`DESIGN.md`): nötr zemin, tek kobalt vurgu, açık ve koyu tema. Bütün sayfalar ve işlevler korundu;
+  tanıtım, giriş, kiosk, dijital ikiz ve platform yüzeyi aynı dile geçti.
+- Yeni işlevler: kullanıcı daveti ve parola sıfırlama, makine/personel/belge/duyuru düzenleme, çok para birimli cari ve ödeme
+  iptali (ters kayıt), tema seçimi.
+- **Ölçüm:** arka uç 976 test, ön yüz 342 test, E2E 6/6, axe 180 durum × iki tema, 61 sayfa okuma arızasıyla denendi, 390, 820,
+  1100 ve 1440 genişlikte taşma yok.
+
 ## 2027-01-01: kod denetimi
 
 - 53 bulgu düzeltildi; liste, sonuç ve açık sorular: `docs/denetim-2026-12-30.md`. Ekran, rol, alan ve uç dökümü:

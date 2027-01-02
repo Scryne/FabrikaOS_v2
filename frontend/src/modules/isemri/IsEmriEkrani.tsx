@@ -15,16 +15,15 @@ import {
 } from '@ant-design/icons';
 import { Button, Card, Col, Row, Space } from 'antd';
 
+import { HalkaGrafik } from '@/components/grafik/HalkaGrafik';
 import { useDerinKayit } from '@/modules/ortak/useDerinKayit';
-import { EGrafik } from '@/components/grafik/EGrafik';
-import { donutSecenek } from '@/components/grafik/grafikSecenek';
+
 import { GorunumGecis, type Gorunum } from '@/components/GorunumGecis';
 import { OzetSerit, type OzetMetrik } from '@/components/OzetSerit';
 import { PanelKart } from '@/components/PanelKart';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
 import { SayfaKapsayici } from '@/components/SayfaKapsayici';
 import { useAuthStore } from '@/store/authStore';
-import { BOLUM_RENGI } from '@/tema/modulKimlik';
 import { RENKLER } from '@/tema/tema';
 
 import { DURUMLAR, ONCELIKLER } from './durum';
@@ -34,20 +33,19 @@ import { IsEmriFormu } from './IsEmriFormu';
 import { IsEmriKanban } from './IsEmriKanban';
 import { IsEmriListesi } from './IsEmriListesi';
 
-const HAT = BOLUM_RENGI['menu.bolum_uretim'];
-
+// Büyük yüzeyde kobalt ve griler; kırmızı yalnız kritik öncelikte (DESIGN.md).
 const DURUM_RENK: Record<string, string> = {
-  acik: RENKLER.metinSoluk,
-  atandi: RENKLER.cyan,
-  devam_ediyor: RENKLER.mavi,
-  kapandi: RENKLER.basari,
-  iptal: '#4b4b52',
+  acik: 'var(--grafik-4)',
+  atandi: 'var(--grafik-2)',
+  devam_ediyor: 'var(--grafik-1)',
+  kapandi: 'var(--grafik-3)',
+  iptal: 'var(--ince)',
 };
 const ONCELIK_RENK: Record<string, string> = {
-  dusuk: RENKLER.metinSoluk,
-  orta: RENKLER.mavi,
-  yuksek: RENKLER.uyari,
-  kritik: RENKLER.hata,
+  dusuk: 'var(--grafik-4)',
+  orta: 'var(--grafik-2)',
+  yuksek: 'var(--grafik-1)',
+  kritik: 'var(--lamba-ariza)',
 };
 
 export function IsEmriEkrani() {
@@ -127,7 +125,7 @@ export function IsEmriEkrani() {
         }
       />
 
-      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={panoYukleniyor} veriYok={!pano} />
+      <OzetSerit metrikler={metrikler} yukleniyor={panoYukleniyor} veriYok={!pano} />
 
       <div style={{ height: 20 }} />
 
@@ -140,13 +138,13 @@ export function IsEmriEkrani() {
       {gorunum === 'analiz' && (
         <Row gutter={[16, 16]}>
           <Col xs={24} lg={12}>
-            <PanelKart baslik={t('isemri.analiz_durum')} renk={HAT}>
-              <EGrafik secenek={donutSecenek(durumDonut)} yukseklik={300} />
+            <PanelKart baslik={t('isemri.analiz_durum')}>
+              <HalkaGrafik segmentler={durumDonut} etiket={t('isemri.analiz_durum')} />
             </PanelKart>
           </Col>
           <Col xs={24} lg={12}>
-            <PanelKart baslik={t('isemri.analiz_oncelik')} renk={HAT}>
-              <EGrafik secenek={donutSecenek(oncelikDonut)} yukseklik={300} />
+            <PanelKart baslik={t('isemri.analiz_oncelik')}>
+              <HalkaGrafik segmentler={oncelikDonut} etiket={t('isemri.analiz_oncelik')} />
             </PanelKart>
           </Col>
         </Row>

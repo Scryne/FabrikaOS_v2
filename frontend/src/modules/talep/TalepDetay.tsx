@@ -12,6 +12,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Descriptions, Drawer, InputNumber, Select, Space } from 'antd';
 
+import { baslat } from '@/components/baslat';
 import { DetayBekliyor } from '@/components/DetayBekliyor';
 import { DetayIstatSira, DurumZamanCizelgesi } from '@/components/DetayOgeleri';
 import { useFirma } from '@/modules/crm/hooks';
@@ -26,7 +27,7 @@ import { TalepDurumEtiketi } from './rozetler';
 const CIZELGE = ['acik', 'inceleniyor', 'cozuldu', 'kapandi'];
 const ONCELIK_RENK: Record<string, string> = {
   dusuk: RENKLER.metinSoluk,
-  orta: RENKLER.mavi,
+  orta: RENKLER.vurgu,
   yuksek: RENKLER.uyari,
 };
 
@@ -75,7 +76,7 @@ export function TalepDetay({ id, kapat }: { id: number | null; kapat: () => void
       <DetayBekliyor sorgu={kayitSorgu} />
       {talep && (
         <>
-          <h3 style={{ margin: '0 0 16px', fontWeight: 600 }}>{talep.baslik}</h3>
+          <h2 className="detay-baslik">{talep.baslik}</h2>
 
           <DetayIstatSira
             ogeler={[
@@ -145,7 +146,7 @@ export function TalepDetay({ id, kapat }: { id: number | null; kapat: () => void
               )}
               <Button
                 loading={guncelle.isPending}
-                onClick={() => void ata()}
+                onClick={() => baslat(ata())}
                 disabled={atanan == null}
               >
                 {t('talep.ata')}
@@ -161,7 +162,7 @@ export function TalepDetay({ id, kapat }: { id: number | null; kapat: () => void
                   type={h === 'cozuldu' || h === 'kapandi' ? 'primary' : 'default'}
                   danger={h === 'iptal'}
                   loading={durumMut.isPending}
-                  onClick={() => void durumMut.mutateAsync({ id: talep.id, durum: h })}
+                  onClick={() => durumMut.mutate({ id: talep.id, durum: h })}
                 >
                   {t(`talep.durum_${h}`)}
                 </Button>

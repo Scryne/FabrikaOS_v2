@@ -21,6 +21,7 @@ import {
 } from 'antd';
 import dayjs from 'dayjs';
 
+import { zamanMetni } from '@/i18n/tarih';
 import { DetayBekliyor } from '@/components/DetayBekliyor';
 import { DurumZamanCizelgesi } from '@/components/DetayOgeleri';
 import { MiniBar } from '@/components/MiniBar';
@@ -36,7 +37,7 @@ import { DurumEtiketi, OncelikRozet } from './rozetler';
 const CIZELGE = ['acik', 'atandi', 'devam_ediyor', 'kapandi'];
 
 function tarih(v?: string | null): string {
-  return v ? dayjs(v).format('DD.MM.YYYY HH:mm') : '—';
+  return v ? zamanMetni(v) : '—';
 }
 
 export function IsEmriDetay({ id, kapat }: { id: number | null; kapat: () => void }) {
@@ -83,7 +84,7 @@ export function IsEmriDetay({ id, kapat }: { id: number | null; kapat: () => voi
             <span className="sayisal">{isEmri.kod}</span>
             <DurumEtiketi durum={isEmri.durum} />
             {isEmri.bakim_plani_id != null && (
-              <Tag color="cyan" style={{ marginInlineEnd: 0 }}>
+              <Tag color="processing" style={{ marginInlineEnd: 0 }}>
                 {t('isemri.otomatik_bakim')}
               </Tag>
             )}
@@ -97,9 +98,7 @@ export function IsEmriDetay({ id, kapat }: { id: number | null; kapat: () => voi
         <DetayBekliyor sorgu={kayitSorgu} />
       ) : (
         <>
-          <Typography.Title level={4} style={{ marginTop: 0 }}>
-            {isEmri.baslik}
-          </Typography.Title>
+          <h2 className="detay-baslik">{isEmri.baslik}</h2>
 
           {yazabilir && (
             <div style={{ marginBottom: 16 }}>
@@ -196,21 +195,21 @@ export function IsEmriDetay({ id, kapat }: { id: number | null; kapat: () => voi
                             borderRadius: 10,
                           }}
                         >
-                          <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 600 }}>
+                          <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 600 }}>
                             {o.ad_soyad}
                             <span
                               style={{
                                 marginLeft: 8,
                                 fontWeight: 400,
-                                fontSize: 12,
+                                fontSize: 13.5,
                                 color: 'var(--metin-soluk)',
                               }}
                             >
                               {[o.departman, o.unvan].filter(Boolean).join(' · ')}
                             </span>
                           </span>
-                          <MiniBar deger={o.skor} enBuyuk={1} renk="var(--mavi)" />
-                          <span className="sayisal" style={{ fontSize: 12, width: 34 }}>
+                          <MiniBar deger={o.skor} enBuyuk={1} renk="var(--vurgu)" />
+                          <span className="sayisal" style={{ fontSize: 13.5, width: 34 }}>
                             {(o.skor * 100).toFixed(0)}
                           </span>
                         </div>
@@ -253,8 +252,8 @@ export function IsEmriDetay({ id, kapat }: { id: number | null; kapat: () => voi
                       marginBottom: 4,
                     }}
                   >
-                    <span style={{ fontSize: 12, fontWeight: 600 }}>{y.yazan_eposta ?? '—'}</span>
-                    <span className="sayisal" style={{ fontSize: 11, color: 'var(--metin-soluk)' }}>
+                    <span style={{ fontSize: 13.5, fontWeight: 600 }}>{y.yazan_eposta ?? '—'}</span>
+                    <span className="sayisal" style={{ fontSize: 13, color: 'var(--metin-soluk)' }}>
                       {tarih(y.olusturma_tarihi)}
                     </span>
                   </div>

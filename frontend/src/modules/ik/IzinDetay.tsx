@@ -9,6 +9,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Descriptions, Drawer, Input, Modal, Space } from 'antd';
 
+import { tarihMetni } from '@/i18n/tarih';
+import { baslat } from '@/components/baslat';
 import { DetayBekliyor } from '@/components/DetayBekliyor';
 import { DetayIstatSira, DurumZamanCizelgesi } from '@/components/DetayOgeleri';
 import { useAuthStore } from '@/store/authStore';
@@ -105,10 +107,10 @@ export function IzinDetay({ id, kapat }: { id: number | null; kapat: () => void 
               <IzinTuruEtiketi tur={izin.izin_turu} />
             </Descriptions.Item>
             <Descriptions.Item label={t('ik.baslangic')}>
-              <span className="sayisal">{izin.baslangic_tarihi}</span>
+              <span className="sayisal">{tarihMetni(izin.baslangic_tarihi)}</span>
             </Descriptions.Item>
             <Descriptions.Item label={t('ik.bitis')}>
-              <span className="sayisal">{izin.bitis_tarihi}</span>
+              <span className="sayisal">{tarihMetni(izin.bitis_tarihi)}</span>
             </Descriptions.Item>
             {izin.aciklama && (
               <Descriptions.Item label={t('ik.aciklama')}>{izin.aciklama}</Descriptions.Item>
@@ -143,7 +145,7 @@ export function IzinDetay({ id, kapat }: { id: number | null; kapat: () => void 
           <Modal
             open={redAcik}
             onCancel={() => setRedAcik(false)}
-            onOk={() => void redGonder()}
+            onOk={() => baslat(redGonder())}
             title={t('ik.red_baslik')}
             okText={t('ortak.kaydet')}
             cancelText={t('ortak.iptal')}

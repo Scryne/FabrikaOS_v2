@@ -14,6 +14,7 @@ import type { components } from '@/api/types.gen';
 import { useSayfaliSorgu } from '@/modules/ortak/useSayfaliSorgu';
 
 export type Makine = components['schemas']['MakineCevapDTO'];
+export type MakineGuncelle = components['schemas']['MakineGuncelleDTO'];
 export type MakineOlustur = components['schemas']['MakineOlusturDTO'];
 export type UretimVerisi = components['schemas']['UretimVerisiCevapDTO'];
 export type UretimGiris = components['schemas']['UretimGirisDTO'];
@@ -127,6 +128,25 @@ export function useMakineOlustur() {
       void qc.invalidateQueries({ queryKey: URETIM_ANAHTAR.oeeOzet });
       void qc.invalidateQueries({ queryKey: URETIM_ANAHTAR.uretimOzet });
       message.success(t('uretim.makine_eklendi'));
+    },
+    onError: hataGoster,
+  });
+}
+
+export function useMakineGuncelle() {
+  const qc = useQueryClient();
+  const { message } = App.useApp();
+  const { t } = useTranslation();
+  const hataGoster = useHataGoster();
+  return useMutation({
+    mutationFn: ({ id, govde }: { id: number; govde: MakineGuncelle }) =>
+      istek<Makine>('PATCH', `${PREFIX}/makineler/${id}`, govde),
+    onSuccess: (_v, { id }) => {
+      void qc.invalidateQueries({ queryKey: URETIM_ANAHTAR.makine(id) });
+      void qc.invalidateQueries({ queryKey: URETIM_ANAHTAR.makineler });
+      void qc.invalidateQueries({ queryKey: URETIM_ANAHTAR.oeeOzet });
+      void qc.invalidateQueries({ queryKey: URETIM_ANAHTAR.uretimOzet });
+      message.success(t('uretim.makine_guncellendi'));
     },
     onError: hataGoster,
   });

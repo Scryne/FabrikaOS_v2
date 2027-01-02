@@ -4,6 +4,8 @@
  * zaman) + sonuç filtresi. Denetim kayıtları salt-liste.
  */
 
+import { zamanMetni } from '@/i18n/tarih';
+import { yuzdeMetni } from '@/i18n/sayi';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -15,7 +17,6 @@ import {
 } from '@ant-design/icons';
 import { Button, Card, Select } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import dayjs from 'dayjs';
 
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { pimUret } from '@/components/DurumPim';
@@ -25,13 +26,11 @@ import { SayfaKapsayici } from '@/components/SayfaKapsayici';
 import { SunucuTablo } from '@/components/SunucuTablo';
 import { useSayfaParam } from '@/modules/ortak/useSayfaParam';
 import { useAuthStore } from '@/store/authStore';
-import { BOLUM_RENGI } from '@/tema/modulKimlik';
 import { RENKLER } from '@/tema/tema';
 
 import { type KaliteKontrol, useKaliteKontroller, useKaliteOzet } from './hooks';
 import { KaliteKontrolFormu } from './KaliteKontrolFormu';
 
-const HAT = BOLUM_RENGI['menu.bolum_kalite'];
 const SONUCLAR = ['gecti', 'kaldi', 'sartli'];
 
 const SONUC_RENK: Record<string, string> = {
@@ -55,7 +54,7 @@ export function KaliteKontrolListesi() {
           anahtar: 'oran',
           baslik: t('kalite.kpi_gecti_orani'),
           // Ürünün geri kalanıyla aynı Türkçe yazım: "%77" (birim sonek olunca "77 %" çıkıyordu).
-          deger: `%${Math.round(ozet.gecti_orani * 100)}`,
+          deger: yuzdeMetni(ozet.gecti_orani * 100),
           ikon: <PercentageOutlined />,
         },
         {
@@ -119,7 +118,7 @@ export function KaliteKontrolListesi() {
       dataIndex: 'zaman',
       key: 'zaman',
       sorter: true,
-      render: (v: string) => <span className="sayisal">{dayjs(v).format('DD.MM.YYYY HH:mm')}</span>,
+      render: (v: string) => <span className="sayisal">{zamanMetni(v)}</span>,
     },
   ];
 
@@ -137,7 +136,7 @@ export function KaliteKontrolListesi() {
         }
       />
 
-      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
+      <OzetSerit metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
 
       <div style={{ height: 20 }} />
 

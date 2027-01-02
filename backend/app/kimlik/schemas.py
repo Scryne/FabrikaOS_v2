@@ -103,6 +103,39 @@ class ParolaDegistirDTO(BaseModel):
     refresh_token: str | None = Field(default=None, max_length=4096)
 
 
+class ParolaSifirlamaIsteDTO(BaseModel):
+    eposta: str = Field(min_length=3, max_length=255)
+
+
+class ParolaSifirlamaDurumDTO(BaseModel):
+    """E-posta kanalı açık mı: kapalıysa giriş ekranı kişiyi yöneticisine yönlendirir."""
+
+    eposta_acik: bool
+
+
+class ParolaBaglantisiSorguDTO(BaseModel):
+    belirtec: str = Field(min_length=20, max_length=200)
+
+
+class ParolaBaglantisiBilgiDTO(BaseModel):
+    tur: str  # sifirlama | davet
+    eposta: str
+    ad_soyad: str
+
+
+class ParolaBelirleDTO(ParolaBaglantisiSorguDTO):
+    yeni_parola: str = Field(min_length=8, max_length=128)
+
+
+class ParolaBaglantisiCevapDTO(BaseModel):
+    """Yöneticiye dönen bağlantı; yalnız bu yanıtta görünür, sonra yalnız özeti durur."""
+
+    yol: str
+    tur: str
+    bitis: datetime
+    eposta_gonderildi: bool
+
+
 class BenCevapDTO(BaseModel):
     id: int
     eposta: str
@@ -115,7 +148,8 @@ class BenCevapDTO(BaseModel):
 
 class KullaniciOlusturDTO(BaseModel):
     eposta: str = Field(min_length=3, max_length=255)
-    parola: str = Field(min_length=8, max_length=128)
+    # Boşsa hesap parolasız açılır; kişi davet bağlantısıyla parolasını kendisi belirler.
+    parola: str | None = Field(default=None, min_length=8, max_length=128)
     ad_soyad: str = Field(default="", max_length=200)
     roller: list[str] = Field(default_factory=list)
     # Dış portal (S18): dis-panel kullanıcısını CRM firmasına bağlar; iç kullanıcıda None.

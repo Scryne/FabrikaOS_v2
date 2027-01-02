@@ -4,21 +4,22 @@
  * indirme ``dys:oku`` (herkes okuyabilir).
  */
 
+import { sayiMetni } from '@/i18n/sayi';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { DownloadOutlined, UploadOutlined } from '@ant-design/icons';
+import { DownloadOutlined, EditOutlined, UploadOutlined } from '@ant-design/icons';
 import { App, Button, Descriptions, Drawer, Input, Space, Tag, Upload } from 'antd';
+import { RENKLER } from '@/tema/tema';
+import { baslat } from '@/components/baslat';
 import { DetayBekliyor } from '@/components/DetayBekliyor';
 import { SadeListe } from '@/components/SadeListe';
 import type { UploadFile } from 'antd';
 
 import { DetayIstatSira } from '@/components/DetayOgeleri';
 import { useAuthStore } from '@/store/authStore';
-import { BOLUM_RENGI } from '@/tema/modulKimlik';
 
+import { BelgeFormu } from './BelgeFormu';
 import { type BelgeSurumu, surumuIndir, useBelge, useSurumler, useSurumYukle } from './hooks';
-
-const HAT = BOLUM_RENGI['menu.bolum_dokuman'];
 
 export function BelgeDetay({ id, kapat }: { id: number | null; kapat: () => void }) {
   const { t } = useTranslation();
@@ -28,6 +29,7 @@ export function BelgeDetay({ id, kapat }: { id: number | null; kapat: () => void
   const { data: surumler } = useSurumler(id ?? 0);
   const yukle = useSurumYukle();
   const yazabilir = useAuthStore((s) => s.izinVar('dys:yaz'));
+  const [duzenle, setDuzenle] = useState(false);
   const [dosya, setDosya] = useState<File | null>(null);
   const [aciklama, setAciklama] = useState('');
   const [dosyaListe, setDosyaListe] = useState<UploadFile[]>([]);
@@ -50,17 +52,39 @@ export function BelgeDetay({ id, kapat }: { id: number | null; kapat: () => void
   };
 
   return (
-    <Drawer open={id != null} onClose={kapat} size={620} destroyOnHidden title={belge?.ad}>
+    <Drawer
+      open={id != null}
+      onClose={kapat}
+      size={620}
+      destroyOnHidden
+      title={
+        belge && (
+          <Space wrap>
+            {belge.ad}
+            {!belge.aktif && <Tag variant="filled">{t('dys.yururlukte_degil')}</Tag>}
+          </Space>
+        )
+      }
+      extra={
+        belge &&
+        yazabilir && (
+          <Button icon={<EditOutlined />} onClick={() => setDuzenle(true)}>
+            {t('ortak.duzenle')}
+          </Button>
+        )
+      }
+    >
       <DetayBekliyor sorgu={kayitSorgu} />
       {belge && (
         <>
+          <BelgeFormu acik={duzenle} kapat={() => setDuzenle(false)} duzenlenen={belge} />
           <DetayIstatSira
             ogeler={[
               {
                 anahtar: 'guncel',
                 deger: <span className="sayisal">v{belge.guncel_surum}</span>,
                 etiket: t('dys.guncel_surum'),
-                ton: HAT,
+                ton: RENKLER.vurgu,
               },
               { anahtar: 'sayi', deger: surumler?.length ?? 0, etiket: t('dys.surumler') },
               { anahtar: 'kategori', deger: belge.kategori || '—', etiket: t('dys.kategori') },
@@ -104,7 +128,7 @@ export function BelgeDetay({ id, kapat }: { id: number | null; kapat: () => void
                 type="primary"
                 disabled={!dosya}
                 loading={yukle.isPending}
-                onClick={() => void yukleGonder()}
+                onClick={() => baslat(yukleGonder())}
               >
                 {t('dys.surum_yukle')}
               </Button>
@@ -142,7 +166,7 @@ export function BelgeDetay({ id, kapat }: { id: number | null; kapat: () => void
                       )}
                     </Space>
                   }
-                  description={`${(s.boyut / 1024).toFixed(1)} KB${s.aciklama ? ` · ${s.aciklama}` : ''}`}
+                  description={`${sayiMetni(s.boyut / 1024, 1)} KB${s.aciklama ? ` · ${s.aciklama}` : ''}`}
                 />
               </SadeListe.Oge>
             )}

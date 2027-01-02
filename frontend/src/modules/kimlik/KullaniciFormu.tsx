@@ -2,6 +2,9 @@
  * Kullanıcı oluşturma + düzenleme formu (modal). Roller tenant rol kataloğundan
  * (``GET /roller``) çoklu seçilir; parola en az 8 karakterdir (backend kuralıyla uyumlu).
  *
+ * Parola boş bırakılırsa davet bağlantısı üretilir ve kişi parolasını kendisi belirler; düzenlemede
+ * aynı bağlantı "Parola bağlantısı oluştur" ile yenilenir.
+ *
  * Düzenleme modunda e-posta salt-okunur, parola alanı yoktur; aktiflik anahtarı
  * ve rol seçimi KENDİ hesabında kilitlidir (backend 422 korumasının UI yansıması).
  * Firma alanı (S18 dış portal bağlantısı) yalnız `crm:oku` izni + `crm` modülü
@@ -9,8 +12,10 @@
  */
 
 import { useTranslation } from 'react-i18next';
-import { Form, Input, Modal, Select, Switch } from 'antd';
+import { KeyOutlined } from '@ant-design/icons';
+import { Button, Form, Input, Modal, Select, Switch } from 'antd';
 
+import { baslat } from '@/components/baslat';
 import { useAcilistaDoldur } from '@/components/useAcilistaDoldur';
 import { useModulAcik } from '@/modules/abonelik/hooks';
 import { useAuthStore } from '@/store/authStore';
@@ -20,8 +25,10 @@ import {
   useFirmaSecenekleri,
   useKullaniciGuncelle,
   useKullaniciOlustur,
+  useParolaBaglantisi,
   useRoller,
 } from './hooks';
+import type { HazirBaglanti } from './ParolaBaglantisiPenceresi';
 
 type FormDegerleri = {
   eposta?: string;
@@ -36,11 +43,14 @@ export function KullaniciFormu({
   acik,
   kapat,
   duzenlenen,
+  baglantiHazir,
 }: {
   acik: boolean;
   kapat: () => void;
   /** Doluysa düzenleme modu; boşsa yeni kullanıcı oluşturma. */
   duzenlenen?: Kullanici | null;
+  /** Davet/sıfırlama bağlantısı üretildi; pencereyi çağıran gösterir. */
+  baglantiHazir?: (h: HazirBaglanti) => void;
 }) {
   const { t } = useTranslation();
   const [form] = Form.useForm<FormDegerleri>();
@@ -54,6 +64,15 @@ export function KullaniciFormu({
   const { data: firmalar } = useFirmaSecenekleri(acik && firmaAlaniVar);
   const olustur = useKullaniciOlustur();
   const guncelle = useKullaniciGuncelle();
+  const baglanti = useParolaBaglantisi();
+
+  const baglantiUret = (kullanici: Kullanici) =>
+    baglanti.mutate(kullanici.id, {
+      onSuccess: (sonuc) => {
+        baglantiHazir?.({ kullanici, baglanti: sonuc });
+        kapat();
+      },
+    });
 
   const duzenlemeModu = duzenlenen != null;
   const kendiHesabi = duzenlemeModu && duzenlenen.id === ben?.id;
@@ -86,13 +105,14 @@ export function KullaniciFormu({
         },
       });
     } else {
-      await olustur.mutateAsync({
+      const yeni = await olustur.mutateAsync({
         eposta: v.eposta ?? '',
-        parola: v.parola ?? '',
+        parola: v.parola || null,
         ad_soyad: v.ad_soyad ?? '',
         roller: v.roller ?? [],
         ...(firmaAlaniVar && v.firma_id != null ? { firma_id: v.firma_id } : {}),
       });
+      if (!v.parola) baglantiUret(yeni);
     }
     form.resetFields();
     kapat();
@@ -105,7 +125,7 @@ export function KullaniciFormu({
     <Modal
       open={acik}
       onCancel={kapat}
-      onOk={() => void gonder()}
+      onOk={() => baslat(gonder())}
       title={duzenlemeModu ? t('kullanici.duzenle') : t('kullanici.yeni')}
       okText={t('ortak.kaydet')}
       cancelText={t('ortak.iptal')}
@@ -132,9 +152,21 @@ export function KullaniciFormu({
           <Form.Item
             name="parola"
             label={t('kullanici.parola')}
-            rules={[{ required: true }, { min: 8, message: t('kullanici.parola_kisa') }]}
+            extra={t('kullanici.parola_bos_ipucu')}
+            rules={[{ min: 8, message: t('kullanici.parola_kisa') }]}
           >
             <Input.Password maxLength={128} autoComplete="new-password" />
+          </Form.Item>
+        )}
+        {duzenlemeModu && !kendiHesabi && duzenlenen.aktif && (
+          <Form.Item label={t('kullanici.parola')} extra={t('kullanici.baglanti_ipucu')}>
+            <Button
+              icon={<KeyOutlined />}
+              loading={baglanti.isPending}
+              onClick={() => baglantiUret(duzenlenen)}
+            >
+              {t('kullanici.baglanti_olustur')}
+            </Button>
           </Form.Item>
         )}
         <Form.Item name="roller" label={t('kullanici.roller')} extra={kilitAciklama}>

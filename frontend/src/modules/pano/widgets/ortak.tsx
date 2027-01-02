@@ -1,160 +1,111 @@
 /**
- * Persona panosu domain panelleri (widget) için paylaşılan primitifler.
- *
- * Her domain paneli ``WidgetKabuk`` ile sarılır: modül hat rengi + ikonu + başlık + sağda
- * "panele git" bağlantısı; yükleniyorken sakin skeleton, veri yoksa öğretici boş metin.
- * ``IstatSira`` widget içi kompakt KPI sırasıdır (büyük mono değer + soluk etiket). Tümü saf
- * sunum — veri, çağıran widget'ın ``use<Modul>Ozet()`` hook'undan gelir (Kontrol Odası deseni).
+ * Pano panellerinin ortak parçaları. Her panel ``WidgetKabuk`` ile sarılır: ikon çipi, başlık,
+ * tek cümlelik özet, sağda modül sayfasına giden ok; yüklenirken iskelet, veri yoksa açıklama.
  */
 
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { ArrowRightOutlined } from '@ant-design/icons';
 import { Skeleton } from 'antd';
 
-import { PanelKart } from '@/components/PanelKart';
-import { BOLUM_RENGI, MENU_IKONLARI } from '@/tema/modulKimlik';
+import { MENU_IKONLARI } from '@/tema/modulKimlik';
 
 export function WidgetKabuk({
-  bolum,
   ikonAnahtar,
   baslikAnahtari,
+  ozet,
   yol,
   yukleniyor,
   bos,
   bosMetin,
-  genis,
+  sag,
   children,
 }: {
-  /** Hat rengi kaynağı (ör. 'menu.bolum_uretim'). */
-  bolum: string;
   /** İkon anahtarı (tema/modulKimlik MENU_IKONLARI). */
   ikonAnahtar: string;
-  /** Başlık i18n anahtarı (ör. 'pano.widget_uretim'). */
   baslikAnahtari: string;
-  /** "Panele git" bağlantısı hedefi. */
-  yol: string;
+  /** Başlığın altındaki tek cümle; gövde okunamadıysa yazılmaz (0 sanılmasın). */
+  ozet?: ReactNode;
+  /** Sağdaki okun gittiği sayfa. */
+  yol?: string;
   yukleniyor?: boolean;
   bos?: boolean;
   bosMetin?: string;
-  /** İki iz kaplasın mı (grafik taşıyan geniş paneller). */
-  genis?: boolean;
+  /** Ok yerine gösterilecek ek. */
+  sag?: ReactNode;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
+  const baslik = t(baslikAnahtari);
   return (
-    <div className={genis ? 'genis' : undefined}>
-      <PanelKart
-        renk={BOLUM_RENGI[bolum]}
-        ikon={MENU_IKONLARI[ikonAnahtar]}
-        baslik={t(baslikAnahtari)}
-        sag={
-          <Link className="widget-link" to={yol}>
-            {t('pano.panele_git')}
-            <ArrowRightOutlined style={{ fontSize: 11 }} />
-          </Link>
-        }
-      >
-        {yukleniyor ? (
-          <Skeleton active paragraph={{ rows: 2 }} title={{ width: '42%' }} />
-        ) : bos ? (
-          <div className="widget-bos">{bosMetin}</div>
-        ) : (
-          children || <div className="widget-bos">{t('ortak.veri_okunamadi')}</div>
-        )}
-      </PanelKart>
-    </div>
+    <section className="panel" aria-label={baslik}>
+      <header>
+        <span className="panel-cip" aria-hidden="true">
+          {MENU_IKONLARI[ikonAnahtar]}
+        </span>
+        <div>
+          <h2>{baslik}</h2>
+          {ozet && children && !yukleniyor && !bos && <p>{ozet}</p>}
+        </div>
+        {sag ??
+          (yol && (
+            <Link className="panel-git" to={yol} aria-label={`${baslik}: ${t('pano.panele_git')}`}>
+              <ArrowRightOutlined />
+            </Link>
+          ))}
+      </header>
+      {yukleniyor ? (
+        <Skeleton active paragraph={{ rows: 3 }} title={{ width: '42%' }} />
+      ) : bos ? (
+        <p className="panel-bos">{bosMetin}</p>
+      ) : (
+        children || <p className="panel-bos">{t('ortak.veri_okunamadi')}</p>
+      )}
+    </section>
   );
 }
 
-export type Istat = {
-  anahtar: string;
-  deger: ReactNode;
-  etiket: string;
-  /** Değer tonu (semantik renk; ör. var(--hata) kritik sayaç). Verilmezse nötr metin. */
-  ton?: string;
-};
+export type Istat = { anahtar: string; deger: ReactNode; etiket: string; sorun?: boolean };
 
-/** Widget içi kompakt KPI sırası — büyük mono değer + soluk etiket. */
+/** Panelin altındaki yan yana sayılar. */
 export function IstatSira({ ogeler }: { ogeler: Istat[] }) {
   return (
-    <div className="pano-istat-sira">
+    <dl className="panel-istat">
       {ogeler.map((o) => (
-        <div key={o.anahtar} className="pano-istat">
-          <span
-            className="deger sayisal"
-            style={o.ton ? ({ '--istat-renk': o.ton } as CSSProperties) : undefined}
-          >
-            {o.deger}
-          </span>
-          <span className="etiket">{o.etiket}</span>
+        <div key={o.anahtar} className={o.sorun ? 'sorun' : undefined}>
+          <dd>{o.deger}</dd>
+          <dt>{o.etiket}</dt>
         </div>
       ))}
-    </div>
+    </dl>
   );
 }
 
-/** Widget içi ikincil bölüm etiketi (ör. "Kritik malzemeler", "Makine OEE"). */
-export function AltBaslik({ children }: { children: ReactNode }) {
+/** Küçük panel gövdesi: tek büyük sayı, altında ikincil bilgiler. */
+export function KucukGovde({
+  deger,
+  etiket,
+  satirlar,
+}: {
+  deger: ReactNode;
+  etiket: string;
+  satirlar: Istat[];
+}) {
   return (
-    <div
-      style={{
-        fontSize: 12,
-        fontWeight: 600,
-        color: 'var(--metin-soluk)',
-        marginBottom: 6,
-        letterSpacing: '0.01em',
-      }}
-    >
-      {children}
-    </div>
-  );
-}
-
-export type Segment = { anahtar: string; ad: string; deger: number; renk: string };
-
-/** Yatay orantı barı + lejant — kategorik yaşam-döngüsü dağılımı (ör. uygunsuzluk durumu). */
-export function SegmentBar({ segmentler }: { segmentler: Segment[] }) {
-  const toplam = segmentler.reduce((a, s) => a + s.deger, 0) || 1;
-  return (
-    <div>
-      <div
-        style={{
-          display: 'flex',
-          height: 8,
-          borderRadius: 4,
-          overflow: 'hidden',
-          background: 'rgba(255,255,255,0.06)',
-        }}
-        aria-hidden="true"
-      >
-        {segmentler
-          .filter((s) => s.deger > 0)
-          .map((s) => (
-            <div
-              key={s.anahtar}
-              style={{ width: `${(s.deger / toplam) * 100}%`, background: s.renk }}
-            />
-          ))}
-      </div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '7px 16px', marginTop: 10 }}>
-        {segmentler.map((s) => (
-          <span
-            key={s.anahtar}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12 }}
-          >
-            <span
-              style={{ width: 8, height: 8, borderRadius: 2, background: s.renk }}
-              aria-hidden="true"
-            />
-            <span style={{ color: 'var(--metin-soluk)' }}>{s.ad}</span>
-            <span className="sayisal" style={{ color: 'var(--metin)', fontWeight: 600 }}>
-              {s.deger}
-            </span>
-          </span>
+    <div className="kucuk-govde">
+      <p>
+        <strong>{deger}</strong>
+        <span>{etiket}</span>
+      </p>
+      <dl>
+        {satirlar.map((s) => (
+          <div key={s.anahtar} className={s.sorun ? 'sorun' : undefined}>
+            <dt>{s.etiket}</dt>
+            <dd>{s.deger}</dd>
+          </div>
         ))}
-      </div>
+      </dl>
     </div>
   );
 }

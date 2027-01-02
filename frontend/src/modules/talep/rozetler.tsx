@@ -4,24 +4,24 @@ import { useTranslation } from 'react-i18next';
 import { Tag } from 'antd';
 
 const DURUM_RENK: Record<string, string> = {
-  acik: 'blue',
+  acik: 'default',
   inceleniyor: 'processing',
-  cozuldu: 'cyan',
+  cozuldu: 'processing',
   kapandi: 'success',
   iptal: 'default',
 };
 
 const ONCELIK_RENK: Record<string, string> = {
   dusuk: 'default',
-  orta: 'blue',
-  yuksek: 'orange',
+  orta: 'default',
+  yuksek: 'warning',
 };
 
 export function TalepDurumEtiketi({ durum }: { durum: string }) {
   const { t } = useTranslation();
   return (
     <Tag color={DURUM_RENK[durum] ?? 'default'} variant="filled">
-      {t(`talep.durum_${durum}`)}
+      {t(`talep.asama_${durum}`)}
     </Tag>
   );
 }

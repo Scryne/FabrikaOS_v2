@@ -8,14 +8,16 @@ import trTR from 'antd/es/locale/tr_TR';
 
 import { App } from './App';
 import { BosTablo } from './components/BosTablo';
-import { tema } from './tema/tema';
+import { TEMALAR } from './tema/tema';
+import { useTemaDeposu } from './tema/temaDeposu';
 
 /** antd'nin kendi metinleri (sayfalama, takvim, doğrulama) de seçili dile uyar. */
 export function Kok() {
   const { i18n } = useTranslation();
+  const tema = useTemaDeposu((s) => s.tema);
   return (
     <ConfigProvider
-      theme={tema}
+      theme={TEMALAR[tema]}
       locale={i18n.language === 'en' ? enUS : trTR}
       renderEmpty={() => <BosTablo />}
     >

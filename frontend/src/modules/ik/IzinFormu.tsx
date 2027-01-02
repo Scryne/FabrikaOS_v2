@@ -10,6 +10,7 @@ import { Alert, DatePicker, Form, Input, Modal, Select } from 'antd';
 import type { FormInstance } from 'antd';
 import type { Dayjs } from 'dayjs';
 
+import { baslat } from '@/components/baslat';
 import { useIzinOlustur } from './hooks';
 import { useIzinBakiyesi, usePersonelSecenekleri } from './olgunlukHooks';
 
@@ -93,7 +94,7 @@ export function IzinFormu({
     <Modal
       open={acik}
       onCancel={kapat}
-      onOk={() => void gonder()}
+      onOk={() => baslat(gonder())}
       title={t('ik.izin_yeni')}
       okText={t('ortak.kaydet')}
       cancelText={t('ortak.iptal')}

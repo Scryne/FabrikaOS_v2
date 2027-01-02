@@ -3,6 +3,7 @@
 import { useTranslation } from 'react-i18next';
 import { Form, Input, Modal, Select, Switch } from 'antd';
 
+import { baslat } from '@/components/baslat';
 import { useAcilistaDoldur } from '@/components/useAcilistaDoldur';
 import { type Firma, useFirmaGuncelle, useFirmaOlustur } from './hooks';
 
@@ -40,7 +41,7 @@ export function FirmaFormu({
     <Modal
       open={acik}
       onCancel={kapat}
-      onOk={() => void gonder()}
+      onOk={() => baslat(gonder())}
       title={duzenleme ? t('crm.firma_duzenle') : t('crm.yeni_firma')}
       okText={t('ortak.kaydet')}
       cancelText={t('ortak.iptal')}

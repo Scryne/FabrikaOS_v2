@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Form, Input, Modal, Switch } from 'antd';
 
+import { baslat } from '@/components/baslat';
 import { useOrtakOlustur } from './hooks';
 
 export function OrtakFormu({
@@ -34,7 +35,7 @@ export function OrtakFormu({
     <Modal
       open={acik}
       onCancel={kapat}
-      onOk={() => void gonder()}
+      onOk={() => baslat(gonder())}
       title={t('crm.yeni_ortak')}
       okText={t('ortak.kaydet')}
       cancelText={t('ortak.iptal')}

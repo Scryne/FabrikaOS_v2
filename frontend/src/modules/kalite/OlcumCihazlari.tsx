@@ -10,6 +10,7 @@ import { PlusOutlined } from '@ant-design/icons';
 import { App, Button, Card, Form, Input, InputNumber, Modal, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
+import { tarihMetni } from '@/i18n/tarih';
 import { satirAc } from '@/components/satirAc';
 import { OkunduysaBos } from '@/components/OkunduysaBos';
 import { BosDurum } from '@/components/BosDurum';
@@ -68,7 +69,7 @@ export function OlcumCihazlari() {
       render: (v: string | null, c) =>
         v ? (
           <span className="sayisal">
-            {new Date(v).toLocaleDateString('tr-TR')}
+            {tarihMetni(v)}
             {c.kalan_gun !== null && (
               <span className="varlik-alt" style={{ display: 'block' }}>
                 {c.kalan_gun < 0

@@ -4,6 +4,7 @@
  * Backend `modules/rapor/birimler.py` beyaz-listesinin aynasıdır.
  */
 
+import { sayiMetni } from '@/i18n/sayi';
 import type { components } from '@/api/types.gen';
 
 export type Rapor = components['schemas']['RaporCevapDTO'];
@@ -32,7 +33,6 @@ export function indirilebilir(durum: string): boolean {
 export function boyutMetni(bayt: number): string {
   if (bayt <= 0) return '—';
   if (bayt < 1024) return `${bayt} B`;
-  if (bayt < 1024 * 1024)
-    return `${(bayt / 1024).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} KB`;
-  return `${(bayt / (1024 * 1024)).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} MB`;
+  if (bayt < 1024 * 1024) return `${sayiMetni(bayt / 1024, 1)} KB`;
+  return `${sayiMetni(bayt / (1024 * 1024), 1)} MB`;
 }

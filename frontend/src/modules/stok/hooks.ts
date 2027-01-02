@@ -36,10 +36,11 @@ export const STOK_ANAHTAR = {
 };
 
 /** Stok KPI özeti (OzetSerit + kritik dağılımı). */
-export function useStokOzet() {
+export function useStokOzet(etkin = true) {
   return useQuery({
     queryKey: STOK_ANAHTAR.stokOzet,
     queryFn: () => istek<StokOzet>('GET', `${PREFIX}/stok/ozet`),
+    enabled: etkin,
   });
 }
 

@@ -3,19 +3,23 @@
  * yayınla/kaldır (``duyuru:yaz``).
  */
 
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { EditOutlined } from '@ant-design/icons';
 import { Button, Drawer, Space } from 'antd';
 
+import { zamanMetni } from '@/i18n/tarih';
 import { DetayBekliyor } from '@/components/DetayBekliyor';
 import { DetayIstatSira } from '@/components/DetayOgeleri';
 import { useAuthStore } from '@/store/authStore';
 import { RENKLER } from '@/tema/tema';
 
+import { DuyuruFormu } from './DuyuruFormu';
 import { useDuyuru, useDuyuruYayin } from './hooks';
 import { DuyuruOnemEtiketi } from './rozetler';
 
 const ONEM_RENK: Record<string, string> = {
-  bilgi: RENKLER.mavi,
+  bilgi: RENKLER.vurgu,
   uyari: RENKLER.uyari,
   kritik: RENKLER.hata,
 };
@@ -25,6 +29,7 @@ export function DuyuruDetay({ id, kapat }: { id: number | null; kapat: () => voi
   const kayitSorgu = useDuyuru(id ?? 0);
   const duyuru = kayitSorgu.data;
   const yayinMut = useDuyuruYayin();
+  const [duzenle, setDuzenle] = useState(false);
   const yazabilir = useAuthStore((s) => s.izinVar('duyuru:yaz'));
 
   return (
@@ -81,26 +86,37 @@ export function DuyuruDetay({ id, kapat }: { id: number | null; kapat: () => voi
             {duyuru.icerik || '—'}
           </div>
 
+          {duyuru.bitis_tarihi && (
+            <p className="varlik-alt">
+              {t('duyuru.bitis_tarihi')}:{' '}
+              <span className="sayisal">{zamanMetni(duyuru.bitis_tarihi)}</span>
+            </p>
+          )}
+
           {yazabilir && (
             <Space style={{ marginTop: 20 }}>
+              <Button icon={<EditOutlined />} onClick={() => setDuzenle(true)}>
+                {t('ortak.duzenle')}
+              </Button>
               {!duyuru.yayinda ? (
                 <Button
                   type="primary"
                   loading={yayinMut.isPending}
-                  onClick={() => void yayinMut.mutateAsync({ id: duyuru.id, aksiyon: 'yayinla' })}
+                  onClick={() => yayinMut.mutate({ id: duyuru.id, aksiyon: 'yayinla' })}
                 >
                   {t('duyuru.yayinla')}
                 </Button>
               ) : (
                 <Button
                   loading={yayinMut.isPending}
-                  onClick={() => void yayinMut.mutateAsync({ id: duyuru.id, aksiyon: 'kaldir' })}
+                  onClick={() => yayinMut.mutate({ id: duyuru.id, aksiyon: 'kaldir' })}
                 >
                   {t('duyuru.kaldir')}
                 </Button>
               )}
             </Space>
           )}
+          <DuyuruFormu acik={duzenle} kapat={() => setDuzenle(false)} duzenlenen={duyuru} />
         </>
       )}
     </Drawer>

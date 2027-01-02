@@ -28,6 +28,8 @@ import {
   Tag,
   Tooltip,
 } from 'antd';
+import { tarihMetni } from '@/i18n/tarih';
+import { baslat } from '@/components/baslat';
 import { satirAc } from '@/components/satirAc';
 import { OkunduysaBos } from '@/components/OkunduysaBos';
 import { SadeListe } from '@/components/SadeListe';
@@ -56,14 +58,14 @@ import {
 } from './olgunlukHooks';
 
 const DURUM_RENK: Record<string, string> = {
-  gecerli: 'green',
-  yaklasiyor: 'gold',
-  gecmis: 'red',
-  eksik: 'red',
+  gecerli: 'success',
+  yaklasiyor: 'warning',
+  gecmis: 'error',
+  eksik: 'error',
   gerekmez: 'default',
 };
 const GECERLILIK_SECENEK = [0, 12, 24, 36];
-const tarih = (v: string | null | undefined) => (v ? dayjs(v).format('DD.MM.YYYY') : '—');
+const tarih = (v: string | null | undefined) => (v ? tarihMetni(v) : '—');
 
 function useKonuEtiketi() {
   const { t, i18n } = useTranslation();
@@ -116,7 +118,7 @@ function EgitimFormu({ acik, kapat }: { acik: boolean; kapat: () => void }) {
       okText={t('ortak.kaydet')}
       cancelText={t('ortak.iptal')}
       onCancel={kapat}
-      onOk={() => void gonder()}
+      onOk={() => baslat(gonder())}
       confirmLoading={olustur.isPending}
       destroyOnHidden
       mask={{ closable: false }}
@@ -461,7 +463,7 @@ function KkdSekmesi({ departman }: { departman?: string }) {
             render: (_v, s) => (
               <Space size={[4, 4]} wrap>
                 {s.gerekli.map((k) => (
-                  <Tag key={k} color={s.eksik.includes(k) ? 'red' : 'green'} variant="filled">
+                  <Tag key={k} color={s.eksik.includes(k) ? 'error' : 'success'} variant="filled">
                     {k}
                   </Tag>
                 ))}

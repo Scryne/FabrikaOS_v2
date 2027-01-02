@@ -5,14 +5,14 @@ import { Tag } from 'antd';
 
 const ONCELIK_RENK: Record<string, string> = {
   dusuk: 'default',
-  orta: 'blue',
-  yuksek: 'gold',
-  kritik: 'red',
+  orta: 'default',
+  yuksek: 'warning',
+  kritik: 'error',
 };
 
 const DURUM_RENK: Record<string, string> = {
   acik: 'default',
-  atandi: 'cyan',
+  atandi: 'processing',
   devam_ediyor: 'processing',
   kapandi: 'success',
   iptal: 'default',

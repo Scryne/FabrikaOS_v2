@@ -9,7 +9,7 @@ import type { CSSProperties } from 'react';
 export function MiniBar({
   deger,
   enBuyuk = 100,
-  renk = 'var(--mavi)',
+  renk = 'var(--vurgu)',
   genislik = 72,
 }: {
   deger: number;

@@ -52,6 +52,7 @@ export function SpcKarti() {
     const siralar = k.noktalar.map((n) => n.sira);
     return {
       xbar: kontrolKartiSecenek({
+        yukseklik: 225,
         siralar,
         degerler: k.noktalar.map((n) => n.xbar),
         cl: k.limitler.xbar_cl,
@@ -62,6 +63,7 @@ export function SpcKarti() {
         etiketler: { cl: 'X̿', ucl: 'ÜKL', lcl: 'AKL', alt: 'ASL', ust: 'ÜSL' },
       }),
       r: kontrolKartiSecenek({
+        yukseklik: 165,
         siralar,
         degerler: k.noktalar.map((n) => n.r),
         cl: k.limitler.r_cl,
@@ -159,7 +161,7 @@ export function SpcKarti() {
               </Button>
             </Popconfirm>
           ) : k?.limitler_sabit ? (
-            <Tag color="green" icon={<LockOutlined />}>
+            <Tag color="success" icon={<LockOutlined />}>
               {t('spc.limitler_sabit')}
             </Tag>
           ) : null
@@ -257,7 +259,7 @@ export function SpcKarti() {
                     key: 'kural',
                     render: (_v, i) => (
                       <span>
-                        <Tag color={i.kart === 'xbar' ? 'red' : 'orange'}>
+                        <Tag color={i.kart === 'xbar' ? 'error' : 'warning'}>
                           {i.kart === 'xbar' ? 'X̄' : 'R'} · {i.kural}
                         </Tag>
                         <span className="varlik-alt" style={{ display: 'block', marginTop: 2 }}>

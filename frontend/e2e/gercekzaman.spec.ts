@@ -32,8 +32,8 @@ async function girisYap(page: Page): Promise<void> {
 
 test('başka istemcinin makine durum değişikliği listede canlı görünür', async ({ page }) => {
   await girisYap(page);
-  // Menüden gezin (tam reload yok → oturum/WS korunur).
-  await page.getByRole('menuitem', { name: 'Makineler' }).click();
+  // Menüden gidilir (tam reload yok → oturum/WS korunur).
+  await page.getByRole('link', { name: 'Makineler', exact: true }).click();
   await page.waitForURL((u) => new URL(u).pathname === '/makineler');
 
   // Seed'deki makine kodlarına bağlanmamak için listede görünen ilk makine kullanılır.
@@ -54,11 +54,16 @@ test('başka istemcinin makine durum değişikliği listede canlı görünür', 
   const makine = cevap.data as { id: number; durum: string };
   const hedef = makine.durum === 'calisiyor' ? 'ariza' : 'calisiyor';
 
-  await rc.patch(`${API}/makineler/${makine.id}/durum`, { data: { durum: hedef }, headers: auth });
-  await rc.dispose();
+  const durumYaz = (durum: string) =>
+    rc.patch(`${API}/makineler/${makine.id}/durum`, { data: { durum }, headers: auth });
+  await durumYaz(hedef);
 
   // Manuel yenileme YOK — WS olayı listeyi tazeler ve satır yeni durumu gösterir.
   await expect(
     page.locator(`tr[data-row-key="${makineId}"]`).getByText(ETIKET[hedef]!),
   ).toBeVisible();
+
+  // Demo verisi bulunduğu hâlde bırakılır.
+  await durumYaz(makine.durum);
+  await rc.dispose();
 });

@@ -17,6 +17,13 @@ export function sayiMetni(v: number | string | null | undefined, enCokBasamak = 
   return n.toLocaleString(yerel, { maximumFractionDigits: enCokBasamak });
 }
 
+/** 0-100 arası yüzde: "%77,3" · EN "77.3%"; boş değer "—". */
+export function yuzdeMetni(v: number | null | undefined, enCokBasamak = 0): string {
+  if (v == null) return '—';
+  const n = sayiMetni(v, enCokBasamak);
+  return i18n.language === 'en' ? `${n}%` : `%${n}`;
+}
+
 /** Sabit ondalıklı ölçüm değeri (SPC limitleri, Cp/Cpk): "25,000" · EN "25.000". */
 export function sayiSabit(v: number, basamak: number): string {
   const yerel = i18n.language === 'en' ? 'en-US' : 'tr-TR';

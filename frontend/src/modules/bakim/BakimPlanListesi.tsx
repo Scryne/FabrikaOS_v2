@@ -19,6 +19,7 @@ import {
 import { Button, Card, Segmented, Select, Space, Switch, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
+import { tarihMetni } from '@/i18n/tarih';
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { OzetSerit, type OzetMetrik } from '@/components/OzetSerit';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
@@ -28,7 +29,6 @@ import { useSayfaParam } from '@/modules/ortak/useSayfaParam';
 import { useSimdi } from '@/modules/ortak/useSimdi';
 import { useMakineSecenekleri } from '@/modules/uretim/hooks';
 import { useAuthStore } from '@/store/authStore';
-import { BOLUM_RENGI } from '@/tema/modulKimlik';
 
 import { BakimPlaniFormu } from './BakimPlaniFormu';
 import { BakimTakvimi } from './BakimTakvimi';
@@ -40,11 +40,10 @@ import {
   useVadeTara,
 } from './hooks';
 
-const HAT = BOLUM_RENGI['menu.bolum_uretim'];
 const TIP_RENK: Record<string, string> = {
-  onleyici: 'blue',
-  kestirimci: 'purple',
-  periyodik: 'cyan',
+  onleyici: 'default',
+  kestirimci: 'default',
+  periyodik: 'processing',
 };
 
 export function BakimPlanListesi() {
@@ -127,7 +126,7 @@ export function BakimPlanListesi() {
       key: 'son_bakim_tarihi',
       render: (v: string | null) =>
         v ? (
-          <span className="sayisal">{new Date(v).toLocaleDateString()}</span>
+          <span className="sayisal">{tarihMetni(v)}</span>
         ) : (
           <span style={{ color: 'var(--metin-soluk)' }}>—</span>
         ),
@@ -142,8 +141,8 @@ export function BakimPlanListesi() {
         const gecikti = kayit.aktif && new Date(v).getTime() < simdi;
         return (
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-            <span className="sayisal">{new Date(v).toLocaleDateString()}</span>
-            {gecikti && <Tag color="red">{t('bakim.gecikti')}</Tag>}
+            <span className="sayisal">{tarihMetni(v)}</span>
+            {gecikti && <Tag color="error">{t('bakim.gecikti')}</Tag>}
           </span>
         );
       },
@@ -162,7 +161,7 @@ export function BakimPlanListesi() {
             aria-label={t('bakim.durum')}
           />
         ) : (
-          <Tag color={aktif ? 'green' : 'default'}>
+          <Tag color={aktif ? 'success' : 'default'}>
             {aktif ? t('bakim.aktif') : t('bakim.pasif')}
           </Tag>
         ),
@@ -202,7 +201,7 @@ export function BakimPlanListesi() {
           </Space>
         }
       />
-      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
+      <OzetSerit metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
       <div style={{ height: 20 }} />
       {gorunum === 'takvim' ? (
         <Card styles={{ body: { padding: 18 } }}>

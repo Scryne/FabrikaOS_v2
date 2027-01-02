@@ -7,6 +7,7 @@
  * sırası tablosu. Çubuk tıklanınca/Enter ile plan girdisi çekmecesi açılır.
  */
 
+import { yuzdeMetni } from '@/i18n/sayi';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -46,12 +47,10 @@ import { DurumEtiketi, OncelikRozet } from '@/modules/isemri/rozetler';
 import { useSimdi } from '@/modules/ortak/useSimdi';
 import { useMakineSecenekleri } from '@/modules/uretim/hooks';
 import { useAuthStore } from '@/store/authStore';
-import { BOLUM_RENGI } from '@/tema/modulKimlik';
 
 import { type CizelgeIsi, type MakineCizelgesi, useCizelge, usePlanGirdisi } from './hooks';
 import { isDurumu, sureMetni, yerlestir, yukOrani, yukTonu, type IsDurumu } from './zamanCizelgesi';
 
-const HAT = BOLUM_RENGI['menu.bolum_uretim'];
 const UFUKLAR = [3, 7, 14] as const;
 const DURUM_RENK: Record<IsDurumu, string> = {
   zamaninda: 'success',
@@ -146,7 +145,7 @@ export function UretimPlani() {
           {s.sure_kaynagi !== 'tahmin' && (
             <Tag
               variant="filled"
-              color={s.sure_kaynagi === 'varsayilan' ? 'warning' : 'blue'}
+              color={s.sure_kaynagi === 'varsayilan' ? 'warning' : 'default'}
               style={{ marginLeft: 6, marginRight: 0 }}
             >
               {t(`planlama.kaynak_${s.sure_kaynagi}`)}
@@ -224,7 +223,6 @@ export function UretimPlani() {
         }
       />
       <OzetSerit
-        renk={HAT}
         yukleniyor={cizelge.isPending}
         veriYok={!cizelge.data}
         metrikler={
@@ -325,7 +323,7 @@ export function UretimPlani() {
                     </div>
                     <div
                       className="gantt-iz"
-                      role="list"
+                      role="group"
                       aria-label={t('planlama.makine_isleri', { makine: `${m.kod} ${m.ad}` })}
                     >
                       {veri.pencereler.map((p) => {
@@ -389,7 +387,6 @@ export function UretimPlani() {
                             >
                               <button
                                 type="button"
-                                role="listitem"
                                 className={`gantt-cubuk durum-${d}${pi > 0 ? ' devam' : ''}`}
                                 style={{ left: `${y.sol}%`, width: `${y.genislik}%` }}
                                 aria-label={ozet}
@@ -451,7 +448,7 @@ export function UretimPlani() {
                               }
                             >
                               <span className="sayisal">
-                                {oran === null ? '—' : `%${Math.round(oran * 100)}`}
+                                {oran === null ? '—' : yuzdeMetni(oran * 100)}
                               </span>
                             </td>
                           );

@@ -29,8 +29,9 @@ import {
   Tooltip,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import dayjs from 'dayjs';
 
+import { tarihMetni } from '@/i18n/tarih';
+import { sayiMetni } from '@/i18n/sayi';
 import { DetayIstatSira, DurumZamanCizelgesi } from '@/components/DetayOgeleri';
 import { paraBicim } from '@/modules/finans/hooks';
 import { useMakineSecenekleri } from '@/modules/uretim/hooks';
@@ -50,7 +51,7 @@ import { SiparisPim } from './SiparisPim';
 type Kalem = Siparis['kalemler'][number];
 type Ihtiyac = Mrp['ihtiyaclar'][number];
 
-const sayi = (v: number) => v.toLocaleString('tr-TR', { maximumFractionDigits: 3 });
+const sayi = (v: number) => sayiMetni(v, 3);
 
 export function SiparisDetay({ id, kapat }: { id: number | null; kapat: () => void }) {
   const { t } = useTranslation();
@@ -155,7 +156,7 @@ export function SiparisDetay({ id, kapat }: { id: number | null; kapat: () => vo
             <span className="sayisal">{sayi(v)}</span>
           </Tag>
         ) : (
-          <span className="sayisal" style={{ opacity: 0.5 }}>
+          <span className="sayisal" style={{ color: 'var(--metin-soluk)' }}>
             0
           </span>
         ),
@@ -190,8 +191,8 @@ export function SiparisDetay({ id, kapat }: { id: number | null; kapat: () => vo
         <>
           <p className="varlik-alt" style={{ marginTop: 0 }}>
             {s.firma_ad} · {t('satis.teslim')}{' '}
-            <span style={{ color: s.gecikti ? 'var(--hata-metin)' : undefined }}>
-              {dayjs(s.teslim_tarihi).format('DD.MM.YYYY')}
+            <span style={{ color: s.gecikti ? 'var(--hata)' : undefined }}>
+              {tarihMetni(s.teslim_tarihi)}
             </span>
             {s.makine_kod && (
               <>
@@ -228,7 +229,7 @@ export function SiparisDetay({ id, kapat }: { id: number | null; kapat: () => vo
                 anahtar: 'eksik',
                 etiket: t('satis.eksik_malzeme'),
                 deger: m ? String(m.eksik_sayisi) : '…',
-                ton: m && m.eksik_sayisi > 0 ? 'var(--hata-metin)' : undefined,
+                ton: m && m.eksik_sayisi > 0 ? 'var(--hata)' : undefined,
               },
             ]}
           />
@@ -296,7 +297,7 @@ export function SiparisDetay({ id, kapat }: { id: number | null; kapat: () => vo
             )}
           </Space>
 
-          <h3 className="bolum-baslik">{t('satis.kalemler')}</h3>
+          <h2 className="detay-bolum-baslik">{t('satis.kalemler')}</h2>
           <Table<Kalem>
             rowKey="id"
             size="small"
@@ -306,9 +307,9 @@ export function SiparisDetay({ id, kapat }: { id: number | null; kapat: () => vo
             scroll={{ x: 480 }}
           />
 
-          <h3 className="bolum-baslik" style={{ marginTop: 24 }}>
+          <h2 className="detay-bolum-baslik" style={{ marginTop: 24 }}>
             {t('satis.mrp')}
-          </h3>
+          </h2>
           {m && m.recetesiz_urunler.length > 0 && (
             <Alert
               type="warning"
@@ -336,9 +337,9 @@ export function SiparisDetay({ id, kapat }: { id: number | null; kapat: () => vo
             {t('satis.mrp_aciklama')}
           </p>
 
-          <h3 className="bolum-baslik" style={{ marginTop: 24 }}>
+          <h2 className="detay-bolum-baslik" style={{ marginTop: 24 }}>
             {t('satis.tetikler')}
-          </h3>
+          </h2>
           {s.tetikler.length === 0 ? (
             <p className="varlik-alt">
               {s.durum === 'taslak' ? t('satis.tetik_yok_taslak') : t('satis.tetik_yok')}

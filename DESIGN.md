@@ -1,157 +1,144 @@
 ---
 version: alpha
 name: FabrikaOS
-description: Çok kiracılı MES+ERP için koyu kontrol odası arayüzü — nötr antrasit zemin, mavi yalnızca vurgu, modül kimliği hat renkleriyle.
+description: Çok kiracılı MES+ERP için sade, kurumsal arayüz. Gri-beyaz (koyuda antrasit) zemin, tek kobalt vurgu; kırmızı yalnız soruna ayrılır.
 colors:
-  zemin: "#0e0e0f"
-  yuzey: "#161617"
-  yuzey-2: "#0b0b0c"
-  yuzey-ust: "#1d1d1f"
-  kenarlik: "#262628"
-  kenarlik-parlak: "#34343a"
-  metin: "#f4f4f6"
-  metin-soluk: "#8c8c92"
-  mavi: "#3b6ef6"
-  mavi-metin: "#6b8ff8"
-  mavi-koyu: "#315fd6"
-  cyan: "#38bdf8"
-  basari: "#22c55e"
-  uyari: "#f59e0b"
-  hata: "#ef4444"
-  hata-metin: "#f26b6b"
-  mor: "#8b5cf6"
-  hat-genel: "#3b6ef6"
-  hat-uretim: "#38bdf8"
-  hat-stok: "#2dd4bf"
-  hat-kalite: "#8b5cf6"
-  hat-isg-ik: "#f59e0b"
-  hat-ticari: "#34d399"
-  hat-finans: "#a3e635"
-  hat-dokuman: "#f472b6"
-  hat-zeka: "#d946ef"
-  hat-yonetim: "#94a3b8"
+  zemin: "#f6f6f7"
+  yuzey: "#ffffff"
+  yuzey-2: "#f1f2f3"
+  hover: "#e9eaec"
+  kenarlik: "#e6e7ea"
+  metin: "#17181a"
+  metin-soluk: "#63666c"
+  secim: "#e8edfb"
+  primary: "#2b5cd9"
+  vurgu-koyu: "#1f48b3"
+  vurgu-ustu: "#ffffff"
+  basari: "#2a7549"
+  uyari: "#885808"
+  hata: "#bd2c25"
+  lamba-calisiyor: "#3f9a68"
+  lamba-bakimda: "#c98a1b"
+  lamba-ariza: "#d0342c"
+  lamba-durdu: "#a3a7ae"
+  koyu-zemin: "#0e0f10"
+  koyu-yuzey: "#17181a"
+  koyu-kenarlik: "#26282b"
+  koyu-metin: "#ededee"
+  koyu-metin-soluk: "#9b9ea4"
+  koyu-secim: "#232833"
+  koyu-vurgu: "#86a9ff"
+  koyu-vurgu-ustu: "#0c1214"
+  koyu-hata: "#f07f78"
 typography:
   govde:
-    fontFamily: Inter Variable
-    fontSize: 14px
-  sayisal:
-    fontFamily: JetBrains Mono Variable
-    letterSpacing: 0.01em
-  kpi-deger:
-    fontFamily: JetBrains Mono Variable
-    fontSize: 28px
-    fontWeight: 700
-    lineHeight: 1.1
-    letterSpacing: -0.02em
+    fontFamily: Geist Variable
+    fontSize: 14.5px
+  sayfa-basligi:
+    fontFamily: Geist Variable
+    fontSize: 30px
+    fontWeight: 600
+    lineHeight: 1.2
 rounded:
-  borderRadius: 10px
-  borderRadiusLG: 16px
+  kontrol: 9px
+  kart: 14px
 components:
   kart:
     backgroundColor: "{colors.yuzey}"
-    rounded: "{rounded.borderRadiusLG}"
+    textColor: "{colors.metin}"
+    rounded: "{rounded.kart}"
     padding: 20px
-  girdi:
-    backgroundColor: "{colors.yuzey-ust}"
-    rounded: "{rounded.borderRadius}"
-    height: 38px
-  buton:
-    rounded: "{rounded.borderRadius}"
-    height: 40px
+  kart-koyu:
+    backgroundColor: "{colors.koyu-yuzey}"
+    textColor: "{colors.koyu-metin}"
+    rounded: "{rounded.kart}"
   buton-birincil:
-    backgroundColor: "{colors.mavi}"
-    rounded: "{rounded.borderRadius}"
-    height: 40px
-  ust-bar:
-    backgroundColor: "{colors.zemin}"
-    height: 64px
-  kenar-cubugu:
-    backgroundColor: "{colors.yuzey-2}"
-  menu-ogesi:
-    textColor: "{colors.metin-soluk}"
-    rounded: "{rounded.borderRadius}"
-    height: 40px
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.vurgu-ustu}"
+    rounded: "{rounded.kontrol}"
+    height: 38px
+  buton-birincil-koyu:
+    backgroundColor: "{colors.koyu-vurgu}"
+    textColor: "{colors.koyu-vurgu-ustu}"
+    rounded: "{rounded.kontrol}"
+  secili-sayfa:
+    backgroundColor: "{colors.secim}"
+    textColor: "{colors.metin}"
+    rounded: "{rounded.kontrol}"
+  secili-sayfa-koyu:
+    backgroundColor: "{colors.koyu-secim}"
+    textColor: "{colors.koyu-metin}"
 ---
 
 ## Overview
 
-FabrikaOS, KOBİ üreticiler için çok kiracılı bir MES+ERP platformudur: saha operatörü bir
-olayı saniyeler içinde görüp aksiyona dönüştürür, yönetici dağınık tablolar yerine tek
-panodan tesisi yönetir. Görsel yön bir **kontrol odası panosu**: sakin, nötr koyu zemin;
-renk ve hareket yalnızca durum ve aksiyon taşır, dekorasyon değildir. Kişilik: kontrollü,
-kesin, uyanık. Yalnız koyu tema vardır — fabrika zemini ve uzun bakış için.
+FabrikaOS, üreticinin bütün fabrikasını tek yerden yönettiği MES+ERP'dir. Yönetici panoyu açınca
+"ne oldu, neye bakmalıyım" sorusunun cevabını tablo okumadan alır; operatör ve depo görevlisi aynı
+ekranı gün boyu kullanır. Ton kurumsal, sade ve işe dönüktür.
+
+**İmza: cümle kuran pano.** Ekran önce durumu söyler ("12 makinenin 9'u çalışıyor, PRES-1 arızalı"),
+sonra karar bekleyenleri sıralar, sonra modülleri gösterir. Sorunlu parça cümlenin içinde kırmızıdır.
+
+Yön 2027-01-02'de ürün sahibi tarafından seçildi: kobalt vurgu, açık ve koyu tema.
 
 ## Colors
 
-- Zemin rampası **nötr antrasittir** (R=G=B); maviye/laciverte kaydırılmaz.
-- `mavi` yalnızca aksiyon, aktif ve seçim içindir; yüzeyin küçük bir kısmını kaplar.
-  Birincil buton, aktif menü ve odak halkası mavidir; başlık, kart veya zemin değildir.
-- Semantik renkler (`basari`, `uyari`, `hata`, `cyan`) yalnız durum bildirir. Durum hiçbir
-  zaman yalnız renkle anlatılmaz: nokta + etiket birlikte (`DurumPim`), renk körlüğü için.
-- **Hat renkleri** endüstriyel hat/boru renk kodlaması metaforudur: her menü bölümünün bir
-  hattı vardır. Kullanım yüzeyi bilinçli olarak küçüktür — sayfa başlığı ikon plakası, kenar
-  çubuğu grup noktası, KPI ikon plakası, modül hat şeridi ve komut paletindeki satır noktası.
-  Hat rengi kimlik sinyalidir; zemin veya büyük yüzey boyamak için kullanılmaz.
-- Grafiklerde kategorik çok renk (mavi/yeşil/amber/mor/cyan) yalnızca veri serilerini ayırmak
-  içindir.
-- Kontrast hedefi WCAG 2.1 AA: gövde metni ve `metin-soluk` koyu zemin üzerinde AA geçer;
-  birincil butonda metin beyazdır.
+- Zemin ve yüzeyler nötrdür. **Kobalt yalnız etkin, seçili ve önemli olanı gösterir**; süs değildir.
+- **Kırmızı yalnız sorundur:** arıza, gecikme, kritik stok, vadesi geçen tutar, başarısız işlem.
+- Yeşil ve sarı yalnız küçük durum noktalarında görünür; büyük yüzey boyamaz. Etiketler nötr
+  zeminde renkli nokta taşır.
+- Durum renginin iki tonu vardır: metin için `basari`/`uyari`/`hata`, nokta ve çubuk için `lamba-*`.
+- Durum hiçbir yerde yalnız renkle anlatılmaz; yanında yazı vardır.
+- Modüller renkle ayrılmaz. Platform düzleminde vurgu kobalt değil mürekkeptir; yanlış düzlemde
+  işlem yapılmasını önler.
+- Değerlerin tamamı `frontend/src/tema/palet.ts`'tedir; `palet.test.ts` bunun `index.css` ile
+  eşitliğini sınar. Hedef WCAG 2.1 AA, iki temada da.
+
+## Themes
+
+- Açık ve koyu tema eşdeğerdir; her ekran ikisinde de tasarlanır ve denenir. Seçim hatırlanır.
+- Kiosk uzaktan ve loş alanda okunduğu için seçimden bağımsız hep koyudur.
 
 ## Typography
 
-- Tek UI ailesi `govde` (Inter); ürün arayüzü display/body eşleşmesine ihtiyaç duymaz.
-- Her sayısal değer — KPI, OEE, sayaç, kod, zaman — `sayisal` ölçeğiyle ve tabular rakamla
-  yazılır ki sütunlarda hizalı okunsun. Büyük göstergeler `kpi-deger` ölçeğini kullanır.
-- Ölçek sabittir (akışkan tipografi yok); tek istisna kiosk büyük ekranının KPI değeridir.
+- Tek aile: Geist. Hiyerarşi ağırlık ve boyutla kurulur; büyük harfli etiket kullanılmaz.
+- Rakamlar eşit genişliklidir. Sayı, tarih ve para `i18n/sayi.ts` ile `i18n/tarih.ts`'ten geçer.
+- Birim sayıdan küçük ve soluktur. Kod, tarih ve sayı satır ortasından bölünmez.
 
 ## Layout
 
-- Kabuk: bölümlü sol kenar çubuğu (hat noktalı grup başlıkları, aktif öğe mavi hap, altta
-  tenant/çalışma alanı kartı) + üst bar (komut paleti tetiği, saat, canlı bağlantı rozeti, dil,
-  bildirim, kullanıcı/rol çipi) + içerik.
-- `lg` altında kenar çubuğu çekmeceye çöker ve içeriğin üstüne katman olarak açılır; tetiği
-  üst barın içindedir. Dar ekranda üst bar yalnız işlev taşır (saat, ayraç, kullanıcı adı ve
-  kısayol ipucu gizlenir); sayfa hiçbir genişlikte yatay kaymaz.
-- Her modül ekranı aynı iskeleti izler: `SayfaKapsayici` (üstte modül hat şeridi) →
-  `SayfaBaslik` (hat renkli ikon plakası + bölüm kırıntısı + başlık + alt metin + sağ aksiyon)
-  → `OzetSerit` (3-4 KPI, modülün `/ozet` ucundan) → `GorunumGecis` (Liste / Pano / Analiz;
-  pano yalnız durum odaklı modüllerde) → içerik.
-- KPI, grafik ve tablo AntD Row/Col ızgarasıyla yeniden dizilir; pano mozaiği görünür
-  genişliğe göre sütun sayısı seçer.
+- Solda bölümlere ayrılmış menü (etkin bölüm açık), üstte arama, canlı bağlantı, dil, tema, bildirim.
+  Dar ekranda menü çekmeceye iner.
+- Sayfa: başlık ve eylemler → gerekiyorsa özet kartları → içerik. Ayrıntı çekmecede açılır.
+- Sayfa hiçbir genişlikte yatay kaymaz; geniş tablo ve yerleşim planı kendi içinde kayar.
 
 ## Elevation & Depth
 
-- Koyu zeminde derinlik gölgeyle değil ışık kenarıyla kurulur: kartlar ince düşük kontrastlı
-  `kenarlik` taşır, `PanelKart` üstte iç ışık çizgisi taşır.
-- Yalnızca açılır katmanlar (dropdown, popover, modal, tooltip) karartı gölgesi + 1px ışık
-  halkası alır.
+- Kart bir piksel çizgi ve çok hafif gölge taşır. Belirgin gölge yalnız açılan katmandadır.
+- **Kartın üstüne gelince kenarı renklenmez.** Tıklanabilir kartın yalnız zemini hafifçe değişir.
 
 ## Shapes
 
-- Kontroller `borderRadius`, kartlar ve paneller daha yumuşak `borderRadiusLG` kullanır.
+- Kontrol `kontrol`, kart `kart` köşesini kullanır. Hap biçimi yalnız sayaç ve küçük etikettedir.
+
+## Motion
+
+- Canlı noktası hafifçe nabız atar, çubuklar ilk açılışta yükselir. Başka süs hareketi yoktur.
+- `prefers-reduced-motion` açıksa ikisi de durur.
 
 ## Components
 
-- **Tek kelime hazinesi, ekran-ekran aynı.** Yeni ekran önce paylaşılan primitiflerden kurulur:
-  `OzetSerit`/`KpiKart`, `PanelKart`, `DurumPim`, `MiniBar`, `KanbanPano`/`VeriKart`,
-  `RiskMatrisi`, `UyariKarti`, `AktiviteAkisi`, `KomutPaleti`, varlık hücresi, `BosDurum`.
-  Modül-yerel alternatif yazılmaz.
-- Durum gösterimi AntD `Tag` yerine `DurumPim` ile yapılır; dijital ikiz ve kiosk LED'leri aynı
-  durum sözlüğünü kullanır.
-- Uyarılar önem renginde hafif tint + eş renk yumuşak kenar + renkli ikon taşır (yan şerit değil).
-- Tablolar `SunucuTablo` üzerinden gelir: kayıt sayacı çipi + arama + filtre araç çubuğu; boş
-  durum `BosDurum` ile ne yapılacağını öğretir (ikon + başlık + açıklama + isteğe bağlı CTA).
-- Grafikler `grafikSecenek` üreticilerinden gelir (tema renkleri, koyu ipucu, kategori ekseninde
-  sığmayan etiketler otomatik seyreltilir; tam ad ipucundadır).
-- Giriş ekranının imzası sol marka panelindeki animasyonlu üretim hattı şemasıdır.
-- Her etkileşimli bileşen varsayılandan hataya tüm durumları taşır; odak halkası her zaman
-  görünürdür.
+- Ortak parçalar: `SayfaBaslik`, `KpiKart`, `WidgetKabuk`, `DurumPim`, `DurumRozet`, `SunucuTablo`,
+  `KanbanPano`/`VeriKart`, `YerlesimPlani`, `UrunKaresi`, `BosDurum`, `DetayBekliyor`.
+- Okunamayan veri 0 gibi gösterilmez: kartta "—" ya da "Veri okunamadı", üstte "Tekrar dene".
+- Form hatası alanın altında, sunucu hatası bildirimde çıkar; düğme işi `baslat()` ile başlatılır.
+- Geri alınamaz işlem onay ister; yanlış ödeme silinmez, ters kayıtla iptal edilir.
+- Grafikler `grafikSecenek` üreticilerinden gelir. İlk seri kobalttır; taralı dolgu "gecikmiş" ya da
+  "kalan" demektir.
 
 ## Do's and Don'ts
 
-- Do: hareketi yalnız durum için kullan (içerik açılışı, sütun büyümesi); `transform` ile anime
-  et, layout özelliğini anime etme. Easing ease-out; sıçrama yok.
-- Do: her geçişin `prefers-reduced-motion` altında sakin bir karşılığı olsun.
-- Don't: genel "SaaS-cream/aydınlık pastel" panel görünümü, temasız varsayılan Ant Design,
-  tüketici uygulaması neşesi, dekoratif gradyan veya animasyon.
-- Don't: veriyi gömen düşük kontrast; kontrol odasında okunaksızlık kabul edilemez.
+- Do: her ekranda önce "ne oldu, ne yapmalıyım" sorusunu cevapla.
+- Do: metni işi yapan kişinin diliyle yaz. "Endpoint", "payload", "tenant" arayüzde geçmez.
+- Don't: kobaltı süs, kırmızıyı vurgu olarak kullanma.
+- Don't: izometrik çizim, makine illüstrasyonu ya da modül başına renk ekleme; denendi, reddedildi.

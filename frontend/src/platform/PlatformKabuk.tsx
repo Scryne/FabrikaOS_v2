@@ -1,12 +1,11 @@
 /**
- * Platform kabuğu — tenant kabuğundan AYRIK, sade control-plane düzeni: sol menü
- * (Tenantlar / Abonelikler / Sağlık) + üst barda kalıcı PLATFORM filigran çipi +
- * yönetici kimliği. Turuncu "platform" hattı yalnız bu düzlemde kullanılır.
+ * Platform kabuğu: kiracı kabuğundan ayrık yönetim düzeni. Aynı yerleşim, ama menünün başında
+ * kalıcı PLATFORM etiketi durur ve vurgu kobalt değil mürekkeptir; düzlemler karışmaz (ADR-0019).
  */
 
-import { Suspense, useMemo } from 'react';
+import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   ApartmentOutlined,
   CreditCardOutlined,
@@ -14,42 +13,33 @@ import {
   LogoutOutlined,
   PlusOutlined,
 } from '@ant-design/icons';
-import { Button, Layout, Menu } from 'antd';
-import type { MenuProps } from 'antd';
+import { Button } from 'antd';
 
-import { VeriDurumSeridi } from '@/components/VeriDurumSeridi';
+import { Marka } from '@/components/Marka';
 import { SayfaYukleniyor } from '@/components/SayfaYukleniyor';
-import { LogoIsareti } from '@/components/Marka';
+import { TemaDugmesi } from '@/components/TemaDugmesi';
+import { VeriDurumSeridi } from '@/components/VeriDurumSeridi';
 
 import { platformCikisYap } from './kimlik';
+import { PlatformTema } from './PlatformTema';
 import { usePlatformAuthStore } from './store';
+import '@/layouts/kabuk.css';
 import './platform.css';
 
-const HAT_PLATFORM = '#f97316';
+const SAYFALAR = [
+  ['/platform', 'platform.tenantlar', <ApartmentOutlined key="i" />],
+  ['/platform/abonelikler', 'platform.abonelikler', <CreditCardOutlined key="i" />],
+  ['/platform/saglik', 'platform.saglik', <HeartOutlined key="i" />],
+] as const;
 
 export function PlatformKabuk() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const konum = useLocation();
+  const { pathname } = useLocation();
   const yonetici = usePlatformAuthStore((s) => s.yonetici);
 
-  const menuOgeleri: MenuProps['items'] = useMemo(
-    () => [
-      { key: '/platform', icon: <ApartmentOutlined />, label: t('platform.tenantlar') },
-      {
-        key: '/platform/abonelikler',
-        icon: <CreditCardOutlined />,
-        label: t('platform.abonelikler'),
-      },
-      { key: '/platform/saglik', icon: <HeartOutlined />, label: t('platform.saglik') },
-    ],
-    [t],
-  );
-
-  // Detay rotaları (/platform/tenantlar/:id, /platform/yeni) listede "Tenantlar"ı seçili tutar.
-  const seciliAnahtar = menuOgeleri.some((o) => o?.key === konum.pathname)
-    ? konum.pathname
-    : '/platform';
+  // Detay rotaları (/platform/tenantlar/:id, /platform/yeni) "Kiracılar"ı seçili tutar.
+  const secili = SAYFALAR.some(([yol]) => yol === pathname) ? pathname : '/platform';
 
   async function cikis() {
     await platformCikisYap();
@@ -57,70 +47,57 @@ export function PlatformKabuk() {
   }
 
   return (
-    <Layout className="platform-kabuk">
-      <Layout.Sider width={230} style={{ borderRight: '1px solid var(--kenarlik)' }}>
-        <div className="platform-marka">
-          <LogoIsareti boyut={26} />
+    <PlatformTema>
+      <div className="kabuk platform-kabuk">
+        <a className="icerige-gec" href="#icerik">
+          {t('ortak.icerige_gec')}
+        </a>
+        <aside className="kabuk-yan">
+          <Link to="/platform" className="kabuk-marka" aria-label={t('platform.baslik')}>
+            <Marka />
+          </Link>
           <span className="platform-cip">{t('platform.filigran')}</span>
-        </div>
-        <Menu
-          mode="inline"
-          items={menuOgeleri}
-          selectedKeys={[seciliAnahtar]}
-          onClick={({ key }) => navigate(key)}
-          style={{ borderInlineEnd: 'none' }}
-        />
-        <div style={{ padding: '12px 16px' }}>
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            block
-            onClick={() => navigate('/platform/yeni')}
-          >
-            {t('platform.yeni_tenant')}
-          </Button>
-        </div>
-      </Layout.Sider>
-
-      <Layout>
-        <Layout.Header
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 16,
-            paddingInline: 24,
-            borderBottom: `1px solid var(--kenarlik)`,
-            background: 'transparent',
-          }}
-        >
-          <span style={{ fontWeight: 600, color: HAT_PLATFORM, letterSpacing: '0.02em' }}>
-            {t('platform.baslik')}
-          </span>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 14, minWidth: 0 }}>
-            <span
-              style={{
-                color: 'var(--metin-soluk)',
-                fontSize: 13,
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }}
+          <nav className="yan-kaydir" aria-label={t('ortak.sayfalar')}>
+            {SAYFALAR.map(([yol, ad, ikon]) => (
+              <Link
+                key={yol}
+                to={yol}
+                className="yan-oge"
+                aria-current={yol === secili ? 'page' : undefined}
+              >
+                <span className="yan-ikon" aria-hidden="true">
+                  {ikon}
+                </span>
+                <span>{t(ad)}</span>
+              </Link>
+            ))}
+          </nav>
+          <span className="platform-eposta">{yonetici?.eposta}</span>
+        </aside>
+        <div className="kabuk-govde">
+          <header className="kabuk-ust">
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => navigate('/platform/yeni')}
             >
-              {yonetici?.eposta}
-            </span>
-            <Button size="small" icon={<LogoutOutlined />} onClick={() => void cikis()}>
-              {t('ortak.cikis')}
+              {t('platform.yeni_tenant')}
             </Button>
-          </span>
-        </Layout.Header>
-        <Layout.Content style={{ padding: 24 }}>
-          <VeriDurumSeridi />
-          <Suspense fallback={<SayfaYukleniyor />}>
-            <Outlet />
-          </Suspense>
-        </Layout.Content>
-      </Layout>
-    </Layout>
+            <div className="kabuk-araclar">
+              <TemaDugmesi />
+              <Button icon={<LogoutOutlined />} onClick={() => void cikis()}>
+                {t('ortak.cikis')}
+              </Button>
+            </div>
+          </header>
+          <main className="icerik-alani" id="icerik" tabIndex={-1}>
+            <VeriDurumSeridi />
+            <Suspense fallback={<SayfaYukleniyor />}>
+              <Outlet />
+            </Suspense>
+          </main>
+        </div>
+      </div>
+    </PlatformTema>
   );
 }

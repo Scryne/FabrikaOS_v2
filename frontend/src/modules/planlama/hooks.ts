@@ -21,7 +21,7 @@ export const PLANLAMA_ANAHTAR = {
   cizelge: ['planlama-cizelge'] as const,
 };
 
-export function useCizelge(p: CizelgeParam) {
+export function useCizelge(p: CizelgeParam, etkin = true) {
   const q = new URLSearchParams({ baslangic: p.baslangic, gun: String(p.gun) });
   if (p.makineId) q.set('makine_id', String(p.makineId));
   return useQuery({
@@ -30,6 +30,7 @@ export function useCizelge(p: CizelgeParam) {
     placeholderData: keepPreviousData,
     // "Şimdi" çizgisi ve devam eden işler kayar: dakikada bir tazele.
     refetchInterval: 60_000,
+    enabled: etkin,
   });
 }
 

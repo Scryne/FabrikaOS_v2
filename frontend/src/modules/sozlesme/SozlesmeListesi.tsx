@@ -19,6 +19,8 @@ import type { ColumnsType } from 'antd/es/table';
 import type { TFunction } from 'i18next';
 import dayjs from 'dayjs';
 
+import { tarihMetni } from '@/i18n/tarih';
+import { paraBicim } from '@/modules/finans/hooks';
 import { satirAc } from '@/components/satirAc';
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { DurumPim, pimUret } from '@/components/DurumPim';
@@ -32,7 +34,6 @@ import { UyariKarti } from '@/components/UyariKarti';
 import { VeriKart } from '@/components/VeriKart';
 import { useSayfaParam } from '@/modules/ortak/useSayfaParam';
 import { useAuthStore } from '@/store/authStore';
-import { BOLUM_RENGI } from '@/tema/modulKimlik';
 import { RENKLER } from '@/tema/tema';
 import { useDerinKayit } from '@/modules/ortak/useDerinKayit';
 
@@ -46,24 +47,22 @@ import {
 import { SozlesmeDetay } from './SozlesmeDetay';
 import { SozlesmeFormu } from './SozlesmeFormu';
 
-const HAT = BOLUM_RENGI['menu.bolum_ticari'];
-
 const DURUM_RENK: Record<string, string> = {
   taslak: RENKLER.metinSoluk,
   aktif: RENKLER.basari,
-  sonlandi: RENKLER.mavi,
+  sonlandi: RENKLER.vurgu,
   feshedildi: RENKLER.hata,
-  iptal: '#4b4b52',
+  iptal: 'var(--lamba-durdu)',
 };
 const BOARD_DURUMLAR = ['taslak', 'aktif', 'sonlandi', 'feshedildi'];
-const SozlesmePim = pimUret(DURUM_RENK, 'sozlesme.durum_');
+const SozlesmePim = pimUret(DURUM_RENK, 'sozlesme.asama_');
 
 /** Bitişe kalan gün çipi (yalnız aktif + 30 gün içinde; 7/15/30 eşik renkleri). */
 function kalanGunCip(s: Sozlesme, t: TFunction): ReactNode {
   if (s.durum !== 'aktif') return null;
   const gun = dayjs(s.bitis_tarihi).diff(dayjs(), 'day');
   if (gun < 0 || gun > 30) return null;
-  const renk = gun <= 7 ? RENKLER.hata : gun <= 15 ? RENKLER.uyari : RENKLER.mavi;
+  const renk = gun <= 7 ? RENKLER.hata : gun <= 15 ? RENKLER.uyari : RENKLER.vurgu;
   return <DurumPim renk={renk} etiket={t('sozlesme.kalan_gun', { gun })} />;
 }
 
@@ -125,7 +124,7 @@ export function SozlesmeListesi() {
       sorter: true,
       render: (v: string, s) => (
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-          <span className="sayisal">{dayjs(v).format('DD.MM.YYYY')}</span>
+          <span className="sayisal">{tarihMetni(v)}</span>
           {kalanGunCip(s, t)}
         </span>
       ),
@@ -135,11 +134,7 @@ export function SozlesmeListesi() {
       dataIndex: 'tutar',
       key: 'tutar',
       align: 'right',
-      render: (v: number, k) => (
-        <span className="sayisal">
-          {v.toLocaleString('tr-TR')} {k.para_birimi}
-        </span>
-      ),
+      render: (v: number, k) => <span className="sayisal">{paraBicim(v, k.para_birimi)}</span>,
     },
     {
       title: t('sozlesme.durum'),
@@ -151,7 +146,7 @@ export function SozlesmeListesi() {
 
   const boardKolon: KanbanKolon[] = BOARD_DURUMLAR.map((d) => ({
     anahtar: d,
-    baslik: t(`sozlesme.durum_${d}`),
+    baslik: t(`sozlesme.asama_${d}`),
     renk: DURUM_RENK[d] ?? RENKLER.metinSoluk,
   }));
 
@@ -172,7 +167,7 @@ export function SozlesmeListesi() {
         }
       />
 
-      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
+      <OzetSerit metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
 
       {yaklasan && yaklasan.length > 0 && (
         <div style={{ marginTop: 16 }}>
@@ -225,7 +220,7 @@ export function SozlesmeListesi() {
               ustSol={x.kod}
               ustSag={kalanGunCip(x, t)}
               baslik={x.baslik}
-              meta={<span className="sayisal">{dayjs(x.bitis_tarihi).format('DD.MM.YYYY')}</span>}
+              meta={<span className="sayisal">{tarihMetni(x.bitis_tarihi)}</span>}
               onClick={() => setDetayId(x.id)}
             />
           )}

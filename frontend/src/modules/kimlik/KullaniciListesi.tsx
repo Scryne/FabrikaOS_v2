@@ -26,13 +26,11 @@ import { SayfaKapsayici } from '@/components/SayfaKapsayici';
 import { SunucuTablo } from '@/components/SunucuTablo';
 import { useSayfaParam } from '@/modules/ortak/useSayfaParam';
 import { useAuthStore } from '@/store/authStore';
-import { BOLUM_RENGI } from '@/tema/modulKimlik';
 import { RENKLER } from '@/tema/tema';
 
 import { type Kullanici, useKullaniciOzet, useKullanicilar } from './hooks';
 import { KullaniciFormu } from './KullaniciFormu';
-
-const HAT = BOLUM_RENGI['menu.bolum_yonetim'];
+import { type HazirBaglanti, ParolaBaglantisiPenceresi } from './ParolaBaglantisiPenceresi';
 
 function basHarf(ad: string, eposta: string): string {
   const kaynak = ad || eposta;
@@ -54,6 +52,7 @@ export function KullaniciListesi() {
   const { data, isPending, isError } = useKullanicilar(param);
   const { data: ozet, isPending: ozetYukleniyor } = useKullaniciOzet();
   const [formAcik, setFormAcik] = useState(false);
+  const [baglanti, setBaglanti] = useState<HazirBaglanti | null>(null);
   const [secili, setSecili] = useState<Kullanici | null>(null);
 
   const metrikler: OzetMetrik[] = ozet
@@ -94,8 +93,8 @@ export function KullaniciListesi() {
           <Avatar
             size={34}
             style={{
-              backgroundColor: 'rgba(148,163,184,0.18)',
-              color: HAT,
+              backgroundColor: 'var(--secim)',
+              color: RENKLER.vurgu,
               fontWeight: 600,
               flexShrink: 0,
             }}
@@ -143,7 +142,7 @@ export function KullaniciListesi() {
   ];
 
   return (
-    <SayfaKapsayici enGenis={1160}>
+    <SayfaKapsayici>
       <SayfaBaslik
         baslik={t('menu.kullanicilar')}
         alt={t('kullanici.alt')}
@@ -162,7 +161,7 @@ export function KullaniciListesi() {
           )
         }
       />
-      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
+      <OzetSerit metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
       <div style={{ height: 20 }} />
       <Card styles={{ body: { padding: 18 } }}>
         <SunucuTablo<Kullanici>
@@ -190,7 +189,13 @@ export function KullaniciListesi() {
           bosMetin={isError ? t('ortak.hata_baslik') : t('kullanici.bos')}
         />
       </Card>
-      <KullaniciFormu acik={formAcik} kapat={() => setFormAcik(false)} duzenlenen={secili} />
+      <KullaniciFormu
+        acik={formAcik}
+        kapat={() => setFormAcik(false)}
+        duzenlenen={secili}
+        baglantiHazir={setBaglanti}
+      />
+      <ParolaBaglantisiPenceresi hazir={baglanti} kapat={() => setBaglanti(null)} />
     </SayfaKapsayici>
   );
 }

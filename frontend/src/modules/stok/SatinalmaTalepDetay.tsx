@@ -24,6 +24,8 @@ import {
   Table,
 } from 'antd';
 
+import { paraBicim } from '@/modules/finans/hooks';
+import { baslat } from '@/components/baslat';
 import { DetayBekliyor } from '@/components/DetayBekliyor';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs, { type Dayjs } from 'dayjs';
@@ -146,7 +148,9 @@ export function SatinalmaTalepDetay({ id, kapat }: { id: number | null; kapat: (
           <Descriptions column={1} size="small" bordered>
             <Descriptions.Item label={t('satinalma.baslik')}>{talep.baslik}</Descriptions.Item>
             <Descriptions.Item label={t('satinalma.tahmini_toplam')}>
-              {talep.tahmini_toplam != null ? `${talep.tahmini_toplam} ${talep.para_birimi}` : '—'}
+              {talep.tahmini_toplam != null
+                ? paraBicim(Number(talep.tahmini_toplam), talep.para_birimi)
+                : '—'}
             </Descriptions.Item>
             {talep.red_nedeni && (
               <Descriptions.Item label={t('satinalma.red_nedeni')}>
@@ -274,7 +278,7 @@ export function SatinalmaTalepDetay({ id, kapat }: { id: number | null; kapat: (
           <Modal
             open={redAcik}
             onCancel={() => setRedAcik(false)}
-            onOk={() => void redGonder()}
+            onOk={() => baslat(redGonder())}
             title={t('satinalma.red_baslik')}
             okText={t('ortak.kaydet')}
             cancelText={t('ortak.iptal')}

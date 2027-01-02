@@ -10,6 +10,7 @@ import { PlusOutlined } from '@ant-design/icons';
 import { App, Button, Card, Form, Input, Modal, Select, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
+import { zamanMetni } from '@/i18n/tarih';
 import { satirAc } from '@/components/satirAc';
 import { OkunduysaBos } from '@/components/OkunduysaBos';
 import { BosDurum } from '@/components/BosDurum';
@@ -62,7 +63,7 @@ export function SayimListesi() {
     {
       title: t('sayim.tarih'),
       dataIndex: 'olusturma_tarihi',
-      render: (v: string | null) => (v ? new Date(v).toLocaleString('tr-TR') : '—'),
+      render: (v: string | null) => (v ? zamanMetni(v) : '—'),
     },
   ];
 

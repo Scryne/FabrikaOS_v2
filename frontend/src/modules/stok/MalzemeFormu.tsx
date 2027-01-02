@@ -6,6 +6,7 @@
 import { useTranslation } from 'react-i18next';
 import { Form, Input, InputNumber, Modal, Select } from 'antd';
 
+import { baslat } from '@/components/baslat';
 import { useAcilistaDoldur } from '@/components/useAcilistaDoldur';
 import { type Malzeme, useMalzemeGuncelle, useMalzemeOlustur } from './hooks';
 
@@ -54,7 +55,7 @@ export function MalzemeFormu({
     <Modal
       open={acik}
       onCancel={kapat}
-      onOk={() => void gonder()}
+      onOk={() => baslat(gonder())}
       title={duzenleme ? t('stok.duzenle') : t('stok.yeni')}
       okText={t('ortak.kaydet')}
       cancelText={t('ortak.iptal')}

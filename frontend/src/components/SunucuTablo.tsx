@@ -14,6 +14,7 @@ import { Input, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import type { SortOrder } from 'antd/es/table/interface';
 
+import { sayiMetni } from '@/i18n/sayi';
 import { type DisaAktarAyar, DisaAktarMenu } from '@/components/DisaAktarMenu';
 import type { SayfaMeta } from '@/api/client';
 import type { SayfaParam } from '@/api/sayfalama';
@@ -135,7 +136,7 @@ export function SunucuTablo<T extends object>({
             {baslik}
             {meta != null && (
               <span className="kayit-sayaci">
-                <strong className="sayisal">{meta.toplam.toLocaleString('tr-TR')}</strong>
+                <strong className="sayisal">{sayiMetni(meta.toplam)}</strong>
                 {t('tablo.kayit')}
               </span>
             )}

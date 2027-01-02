@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { DatePicker, Form, Input, InputNumber, Modal, Select } from 'antd';
 import type { Dayjs } from 'dayjs';
 
+import { baslat } from '@/components/baslat';
 import { useMakineSecenekleri } from '@/modules/uretim/hooks';
 import { useUrunSecenekleri } from '@/modules/urun/hooks';
 import { useAuthStore } from '@/store/authStore';
@@ -74,7 +75,7 @@ export function IsEmriFormu({
       okText={t('ortak.kaydet')}
       cancelText={t('ortak.iptal')}
       confirmLoading={olustur.isPending}
-      onOk={() => void gonder()}
+      onOk={() => baslat(gonder())}
       onCancel={() => {
         form.resetFields();
         kapat();

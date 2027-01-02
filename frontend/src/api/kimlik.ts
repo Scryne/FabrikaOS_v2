@@ -189,3 +189,35 @@ export async function parolaDegistir(eskiParola: string, yeniParola: string): Pr
     refresh_token: refreshOku(), // bu cihaz açık kalır, diğer oturumlar kapanır
   });
 }
+
+// --- Parola bağlantısı (sıfırlama / davet) ---
+export type ParolaBaglantisiBilgi = components['schemas']['ParolaBaglantisiBilgiDTO'];
+
+/** Sunucu parola e-postası gönderebiliyor mu (kapalıysa kişi yöneticisine yönlendirilir). */
+export async function parolaEpostasiAcik(): Promise<boolean> {
+  const cevap = await istek<components['schemas']['ParolaSifirlamaDurumDTO']>(
+    'GET',
+    `${PREFIX}/kimlik/parola-sifirlama/durum`,
+    undefined,
+    false,
+  );
+  return cevap.eposta_acik;
+}
+
+export async function parolaSifirlamaIste(firmaKodu: string | null, eposta: string): Promise<void> {
+  if (firmaKodu) tenantSakla(firmaKodu.trim().toLowerCase());
+  await istek('POST', `${PREFIX}/kimlik/parola-sifirlama/iste`, { eposta: eposta.trim() }, false);
+}
+
+export async function parolaBaglantisiSorgula(belirtec: string): Promise<ParolaBaglantisiBilgi> {
+  return istek('POST', `${PREFIX}/kimlik/parola-baglantisi`, { belirtec }, false);
+}
+
+export async function parolaBelirle(belirtec: string, yeniParola: string): Promise<void> {
+  await istek(
+    'POST',
+    `${PREFIX}/kimlik/parola-belirle`,
+    { belirtec, yeni_parola: yeniParola },
+    false,
+  );
+}

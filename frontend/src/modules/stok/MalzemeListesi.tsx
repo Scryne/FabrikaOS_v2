@@ -16,16 +16,15 @@ import {
   WarningOutlined,
 } from '@ant-design/icons';
 import { Button, Card, Col, Dropdown, Row, Space } from 'antd';
-import type { CSSProperties } from 'react';
 import type { ColumnsType } from 'antd/es/table';
 import type { MenuProps } from 'antd';
 
+import { HalkaGrafik } from '@/components/grafik/HalkaGrafik';
 import { satirAc } from '@/components/satirAc';
 import { sayiMetni } from '@/i18n/sayi';
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { DurumPim } from '@/components/DurumPim';
-import { EGrafik } from '@/components/grafik/EGrafik';
-import { donutSecenek } from '@/components/grafik/grafikSecenek';
+
 import { GorunumGecis, type Gorunum } from '@/components/GorunumGecis';
 import { MiniBar } from '@/components/MiniBar';
 import { OzetSerit, type OzetMetrik } from '@/components/OzetSerit';
@@ -35,14 +34,11 @@ import { SayfaKapsayici } from '@/components/SayfaKapsayici';
 import { SunucuTablo } from '@/components/SunucuTablo';
 import { useSayfaParam } from '@/modules/ortak/useSayfaParam';
 import { useAuthStore } from '@/store/authStore';
-import { BOLUM_RENGI } from '@/tema/modulKimlik';
 import { RENKLER } from '@/tema/tema';
 
 import { type Malzeme, useMalzemeler, useStokOzet } from './hooks';
 import { MalzemeFormu } from './MalzemeFormu';
 import { StokHareketFormu } from './StokHareketFormu';
-
-const HAT = BOLUM_RENGI['menu.bolum_stok'];
 
 /** Malzemenin stok seviyesi (renk + etiket): kritik altı / min altı / normal. */
 function seviye(m: Malzeme): { renk: string; etiket: string } {
@@ -114,13 +110,6 @@ export function MalzemeListesi() {
       sorter: true,
       render: (_v: unknown, m: Malzeme) => (
         <span className="varlik-hucre">
-          <span
-            className="ikon-plaka kucuk"
-            aria-hidden="true"
-            style={{ '--plaka-renk': HAT } as CSSProperties}
-          >
-            <GoldOutlined />
-          </span>
           <span>
             <span className="varlik-ad" style={{ display: 'block' }}>
               {m.ad}
@@ -148,7 +137,11 @@ export function MalzemeListesi() {
         const ref = m.max_stok ?? Math.max(m.min_stok * 2, m.kritik_stok * 2, m.mevcut_miktar, 1);
         return (
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-            <MiniBar deger={m.mevcut_miktar} enBuyuk={ref} renk={s.renk} />
+            <MiniBar
+              deger={m.mevcut_miktar}
+              enBuyuk={ref}
+              renk={s.etiket === 'normal' ? RENKLER.vurgu : s.renk}
+            />
             <DurumPim renk={s.renk} etiket={t(`stok.seviye_${s.etiket}`)} />
           </span>
         );
@@ -174,7 +167,7 @@ export function MalzemeListesi() {
       ),
     },
     {
-      title: '',
+      title: <span className="gorunmez">{t('ortak.islemler')}</span>,
       key: 'aksiyon',
       width: 48,
       render: (_v: unknown, m: Malzeme) => (
@@ -204,7 +197,7 @@ export function MalzemeListesi() {
   const donutVeri = [
     { ad: t('stok.seviye_kritik'), deger: kritik, renk: RENKLER.hata },
     { ad: t('stok.seviye_min'), deger: Math.max(0, minAlti - kritik), renk: RENKLER.uyari },
-    { ad: t('stok.seviye_normal'), deger: Math.max(0, toplam - minAlti), renk: RENKLER.basari },
+    { ad: t('stok.seviye_normal'), deger: Math.max(0, toplam - minAlti), renk: RENKLER.vurgu },
   ].filter((d) => d.deger > 0);
 
   return (
@@ -224,7 +217,7 @@ export function MalzemeListesi() {
         }
       />
 
-      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
+      <OzetSerit metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
 
       <div style={{ height: 20 }} />
 
@@ -251,8 +244,8 @@ export function MalzemeListesi() {
       ) : (
         <Row gutter={[16, 16]}>
           <Col xs={24} lg={12}>
-            <PanelKart baslik={t('stok.analiz_dagilim')} renk={HAT}>
-              <EGrafik secenek={donutSecenek(donutVeri)} yukseklik={300} />
+            <PanelKart baslik={t('stok.analiz_dagilim')}>
+              <HalkaGrafik segmentler={donutVeri} etiket={t('stok.analiz_dagilim')} />
             </PanelKart>
           </Col>
         </Row>

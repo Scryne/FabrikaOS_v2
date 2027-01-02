@@ -12,6 +12,7 @@ import { useSayfaliSorgu } from '@/modules/ortak/useSayfaliSorgu';
 export type Kullanici = components['schemas']['KullaniciCevapDTO'];
 export type KullaniciOlustur = components['schemas']['KullaniciOlusturDTO'];
 export type KullaniciGuncelle = components['schemas']['KullaniciGuncelleDTO'];
+export type ParolaBaglantisi = components['schemas']['ParolaBaglantisiCevapDTO'];
 export type Rol = components['schemas']['RolCevapDTO'];
 export type KullaniciOzet = components['schemas']['KullaniciOzetDTO'];
 
@@ -73,6 +74,16 @@ export function useKullaniciOlustur() {
       void qc.invalidateQueries({ queryKey: KULLANICI_ANAHTAR.ozet });
       message.success(t('kullanici.olusturuldu'));
     },
+    onError: hataGoster,
+  });
+}
+
+/** Davet / parola sıfırlama bağlantısı üretir; yenisi öncekini geçersiz kılar. */
+export function useParolaBaglantisi() {
+  const hataGoster = useHataGoster();
+  return useMutation({
+    mutationFn: (id: number) =>
+      istek<ParolaBaglantisi>('POST', `${PREFIX}/kullanicilar/${id}/parola-baglantisi`),
     onError: hataGoster,
   });
 }

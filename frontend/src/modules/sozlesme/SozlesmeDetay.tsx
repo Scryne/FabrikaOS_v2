@@ -10,11 +10,12 @@ import type { CSSProperties } from 'react';
 import { Button, Descriptions, Drawer, Space } from 'antd';
 import dayjs from 'dayjs';
 
+import { tarihMetni } from '@/i18n/tarih';
+import { paraBicim } from '@/modules/finans/hooks';
 import { DetayBekliyor } from '@/components/DetayBekliyor';
 import { DetayIstatSira, DurumZamanCizelgesi } from '@/components/DetayOgeleri';
 import { useFirma } from '@/modules/crm/hooks';
 import { useAuthStore } from '@/store/authStore';
-import { BOLUM_RENGI } from '@/tema/modulKimlik';
 import { RENKLER } from '@/tema/tema';
 
 import { gecerliHedefler } from './durum';
@@ -22,7 +23,6 @@ import { useSozlesme, useSozlesmeDurum } from './hooks';
 import { SozlesmeDurumEtiketi } from './rozetler';
 import { SozlesmeFormu } from './SozlesmeFormu';
 
-const HAT = BOLUM_RENGI['menu.bolum_ticari'];
 const CIZELGE = ['taslak', 'aktif', 'sonlandi'];
 
 export function SozlesmeDetay({ id, kapat }: { id: number | null; kapat: () => void }) {
@@ -66,20 +66,13 @@ export function SozlesmeDetay({ id, kapat }: { id: number | null; kapat: () => v
       <DetayBekliyor sorgu={kayitSorgu} />
       {sozlesme && (
         <>
-          <h3 style={{ margin: '0 0 16px', fontWeight: 600 }}>{sozlesme.baslik}</h3>
+          <h2 className="detay-baslik">{sozlesme.baslik}</h2>
 
           <DetayIstatSira
             ogeler={[
               {
                 anahtar: 'tutar',
-                deger: (
-                  <>
-                    {sozlesme.tutar.toLocaleString('tr-TR')}{' '}
-                    <span style={{ fontSize: 13, color: 'var(--metin-soluk)' }}>
-                      {sozlesme.para_birimi}
-                    </span>
-                  </>
-                ),
+                deger: paraBicim(sozlesme.tutar, sozlesme.para_birimi),
                 etiket: t('sozlesme.tutar'),
               },
               {
@@ -100,7 +93,7 @@ export function SozlesmeDetay({ id, kapat }: { id: number | null; kapat: () => v
             <div style={{ marginTop: 14 }}>
               <div
                 className="detay-ilerleme"
-                style={{ '--ilerleme-renk': HAT } as CSSProperties}
+                style={{ '--ilerleme-renk': RENKLER.vurgu } as CSSProperties}
                 role="progressbar"
                 aria-valuenow={Math.round(gecenOran * 100)}
                 aria-valuemin={0}
@@ -113,7 +106,7 @@ export function SozlesmeDetay({ id, kapat }: { id: number | null; kapat: () => v
                   display: 'flex',
                   justifyContent: 'space-between',
                   marginTop: 6,
-                  fontSize: 11.5,
+                  fontSize: 13,
                   color: 'var(--metin-soluk)',
                 }}
               >
@@ -132,12 +125,10 @@ export function SozlesmeDetay({ id, kapat }: { id: number | null; kapat: () => v
               {firmaSorgu.data?.ad ?? (firmaSorgu.isFetching ? '…' : `#${sozlesme.firma_id}`)}
             </Descriptions.Item>
             <Descriptions.Item label={t('sozlesme.baslangic')}>
-              <span className="sayisal">
-                {dayjs(sozlesme.baslangic_tarihi).format('DD.MM.YYYY')}
-              </span>
+              <span className="sayisal">{tarihMetni(sozlesme.baslangic_tarihi)}</span>
             </Descriptions.Item>
             <Descriptions.Item label={t('sozlesme.bitis')}>
-              <span className="sayisal">{dayjs(sozlesme.bitis_tarihi).format('DD.MM.YYYY')}</span>
+              <span className="sayisal">{tarihMetni(sozlesme.bitis_tarihi)}</span>
             </Descriptions.Item>
             {sozlesme.aciklama && (
               <Descriptions.Item label={t('sozlesme.aciklama')}>
@@ -164,7 +155,7 @@ export function SozlesmeDetay({ id, kapat }: { id: number | null; kapat: () => v
                   type={h === 'aktif' ? 'primary' : 'default'}
                   danger={h === 'feshedildi' || h === 'iptal'}
                   loading={durumMut.isPending}
-                  onClick={() => void durumMut.mutateAsync({ id: sozlesme.id, durum: h })}
+                  onClick={() => durumMut.mutate({ id: sozlesme.id, durum: h })}
                 >
                   {t(`sozlesme.durum_${h}`)}
                 </Button>

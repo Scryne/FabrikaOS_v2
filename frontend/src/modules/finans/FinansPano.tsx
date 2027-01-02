@@ -17,8 +17,9 @@ import {
 } from '@ant-design/icons';
 import { Alert, Card, Col, Empty, Row, Segmented, Skeleton, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import dayjs from 'dayjs';
 
+import { tarihMetni } from '@/i18n/tarih';
+import { sayiMetni } from '@/i18n/sayi';
 import { satirAc } from '@/components/satirAc';
 import { OkunduysaBos } from '@/components/OkunduysaBos';
 import { EGrafik } from '@/components/grafik/EGrafik';
@@ -26,11 +27,11 @@ import { yiginCubukSecenek } from '@/components/grafik/grafikSecenek';
 import { OzetSerit } from '@/components/OzetSerit';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
 import { SayfaKapsayici } from '@/components/SayfaKapsayici';
-import { BOLUM_RENGI } from '@/tema/modulKimlik';
 import { RENKLER } from '@/tema/tema';
 
 import {
   type IsEmriMaliyeti,
+  ozetBirimleri,
   paraBicim,
   paraKisa,
   useFinansOzet,
@@ -39,14 +40,13 @@ import {
   type Yaslandirma,
 } from './hooks';
 
-const HAT = BOLUM_RENGI['menu.bolum_finans'];
-// Yaşa göre sıralı renk: vadesi gelmemiş nötr-olumlu → 90+ gün kırmızı.
+// Vadesi gelmeyen kobalt; gecikme büyüdükçe kırmızı koyulaşır.
 const KOVALAR = [
-  { anahtar: 'vadesi_gelmemis', renk: RENKLER.basari },
-  { anahtar: 'gun_0_30', renk: RENKLER.cyan },
-  { anahtar: 'gun_31_60', renk: RENKLER.uyari },
-  { anahtar: 'gun_61_90', renk: '#f97316' },
-  { anahtar: 'gun_90_ustu', renk: RENKLER.hata },
+  { anahtar: 'vadesi_gelmemis', renk: RENKLER.vurgu },
+  { anahtar: 'gun_0_30', renk: 'var(--gecikme-1)' },
+  { anahtar: 'gun_31_60', renk: 'var(--gecikme-2)' },
+  { anahtar: 'gun_61_90', renk: 'var(--gecikme-3)' },
+  { anahtar: 'gun_90_ustu', renk: 'var(--gecikme-4)' },
 ] as const;
 
 type Kova = (typeof KOVALAR)[number]['anahtar'];
@@ -58,9 +58,11 @@ export function FinansPano() {
   const navigate = useNavigate();
   const [gun, setGun] = useState(30);
   const ozet = useFinansOzet();
-  const yas = useYaslandirma();
+  const [para, setPara] = useState('TRY');
+  const yas = useYaslandirma(para);
   const maliyet = useMaliyet(gun);
-  const o = ozet.data;
+  const birimler = ozet.data ? ozetBirimleri(ozet.data) : [];
+  const o = birimler.find((b) => b.para_birimi === para) ?? birimler[0];
   const y = yas.data;
 
   const secenek = y
@@ -86,8 +88,8 @@ export function FinansPano() {
   }
 
   const tutarHucre = (v: number) => (
-    <span className="sayisal" style={{ opacity: v > 0 ? 1 : 0.35 }}>
-      {v > 0 ? paraBicim(v) : '—'}
+    <span className="sayisal" style={{ color: v > 0 ? undefined : 'var(--metin-soluk)' }}>
+      {v > 0 ? paraBicim(v, para) : '—'}
     </span>
   );
   // Dar kartta beş kova sığmaz: vadesi gelmemiş / vadesi geçen / 90+ / toplam.
@@ -118,7 +120,7 @@ export function FinansPano() {
       dataIndex: 'toplam',
       key: 'toplam',
       align: 'right',
-      render: (v: number) => <strong className="sayisal">{paraBicim(v)}</strong>,
+      render: (v: number) => <strong className="sayisal">{paraBicim(v, para)}</strong>,
     },
   ];
 
@@ -140,9 +142,7 @@ export function FinansPano() {
       title: t('finans.kapanis'),
       dataIndex: 'kapanis_tarihi',
       key: 'kapanis_tarihi',
-      render: (v: string | null) => (
-        <span className="sayisal">{v ? dayjs(v).format('DD.MM.YYYY') : '—'}</span>
-      ),
+      render: (v: string | null) => <span className="sayisal">{v ? tarihMetni(v) : '—'}</span>,
     },
     {
       title: t('finans.miktar'),
@@ -150,7 +150,7 @@ export function FinansPano() {
       key: 'miktar',
       align: 'right',
       render: (v: number | null) => (
-        <span className="sayisal">{v != null ? v.toLocaleString('tr-TR') : '—'}</span>
+        <span className="sayisal">{v != null ? sayiMetni(v) : '—'}</span>
       ),
     },
     {
@@ -197,7 +197,7 @@ export function FinansPano() {
       dataIndex: 'miktar',
       key: 'miktar',
       align: 'right',
-      render: (v: number) => <span className="sayisal">{v.toLocaleString('tr-TR')}</span>,
+      render: (v: number) => <span className="sayisal">{sayiMetni(v)}</span>,
     },
     {
       title: t('finans.birim_fiyat'),
@@ -230,9 +230,21 @@ export function FinansPano() {
 
   return (
     <SayfaKapsayici>
-      <SayfaBaslik baslik={t('menu.finans_ozet')} alt={t('finans.pano_alt')} />
+      <SayfaBaslik
+        baslik={t('menu.finans_ozet')}
+        alt={t('finans.pano_alt')}
+        sag={
+          birimler.length > 1 && (
+            <Segmented
+              aria-label={t('finans.para_birimi')}
+              value={para}
+              onChange={setPara}
+              options={birimler.map((b) => b.para_birimi)}
+            />
+          )
+        }
+      />
       <OzetSerit
-        renk={HAT}
         yukleniyor={ozet.isPending}
         veriYok={!ozet.data}
         metrikler={
@@ -241,38 +253,38 @@ export function FinansPano() {
                 {
                   anahtar: 'alacak',
                   baslik: t('finans.acik_alacak'),
-                  deger: paraKisa(o.acik_alacak),
+                  deger: paraKisa(o.acik_alacak, para),
                   ikon: <RiseOutlined />,
                 },
                 {
                   anahtar: 'borc',
                   baslik: t('finans.acik_borc'),
-                  deger: paraKisa(o.acik_borc),
+                  deger: paraKisa(o.acik_borc, para),
                   ikon: <FallOutlined />,
                 },
                 {
                   anahtar: 'vadesi',
                   baslik: t('finans.vadesi_gecen'),
-                  deger: paraKisa(o.vadesi_gecen_alacak),
+                  deger: paraKisa(o.vadesi_gecen_alacak, para),
                   ikon: <ClockCircleOutlined />,
                   olumlu: o.vadesi_gecen_alacak === 0,
                 },
                 {
                   anahtar: 'satis',
                   baslik: t('finans.bu_ay_satis'),
-                  deger: paraKisa(o.bu_ay_satis),
+                  deger: paraKisa(o.bu_ay_satis, para),
                   ikon: <DollarOutlined />,
                 },
                 {
                   anahtar: 'tahsilat',
                   baslik: t('finans.bu_ay_tahsilat'),
-                  deger: paraKisa(o.bu_ay_tahsilat),
+                  deger: paraKisa(o.bu_ay_tahsilat, para),
                   ikon: <WalletOutlined />,
                 },
                 {
                   anahtar: 'onay',
                   baslik: t('finans.onay_bekleyen'),
-                  deger: String(o.onay_bekleyen),
+                  deger: String(ozet.data?.onay_bekleyen ?? 0),
                   ikon: <FileSearchOutlined />,
                 },
               ]
@@ -295,8 +307,8 @@ export function FinansPano() {
                   secenek={secenek}
                   yukseklik={300}
                   etiket={t('finans.yaslandirma_etiket', {
-                    alacak: paraBicim(y.alacak.toplam),
-                    borc: paraBicim(y.borc.toplam),
+                    alacak: paraBicim(y.alacak.toplam, para),
+                    borc: paraBicim(y.borc.toplam, para),
                   })}
                 />
               )
@@ -356,6 +368,7 @@ export function FinansPano() {
               pagination={{ pageSize: 10, hideOnSinglePage: true }}
               scroll={{ x: 640 }}
               expandable={{
+                columnTitle: <span className="gorunmez">{t('ortak.detay')}</span>,
                 expandedRowRender: (m) => (
                   <Table<MaliyetKalemi>
                     rowKey="malzeme_id"

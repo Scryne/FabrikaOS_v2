@@ -14,8 +14,8 @@ import {
 } from '@ant-design/icons';
 import { Button, Card, Select } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import dayjs from 'dayjs';
 
+import { zamanMetni } from '@/i18n/tarih';
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { pimUret } from '@/components/DurumPim';
 import { OzetSerit, type OzetMetrik } from '@/components/OzetSerit';
@@ -24,14 +24,12 @@ import { SayfaKapsayici } from '@/components/SayfaKapsayici';
 import { SunucuTablo } from '@/components/SunucuTablo';
 import { useSayfaParam } from '@/modules/ortak/useSayfaParam';
 import { useAuthStore } from '@/store/authStore';
-import { BOLUM_RENGI } from '@/tema/modulKimlik';
 import { RENKLER } from '@/tema/tema';
 
 import { type IsKazasi, useIsgOzet, useKazalar } from './hooks';
 import { KazaCapaHucre } from './KazaCapaHucre';
 import { KazaFormu } from './KazaFormu';
 
-const HAT = BOLUM_RENGI['menu.bolum_isg_ik'];
 const TURLER = ['kaza', 'ramak_kala', 'meslek_hastaligi'];
 
 const TUR_RENK: Record<string, string> = {
@@ -41,7 +39,7 @@ const TUR_RENK: Record<string, string> = {
 };
 const AGIRLIK_RENK: Record<string, string> = {
   hafif: RENKLER.metinSoluk,
-  orta: RENKLER.mavi,
+  orta: RENKLER.vurgu,
   agir: RENKLER.uyari,
   olumcul: RENKLER.hata,
 };
@@ -113,7 +111,7 @@ export function KazaListesi() {
       dataIndex: 'olay_tarihi',
       key: 'olay_tarihi',
       sorter: true,
-      render: (v: string) => <span className="sayisal">{dayjs(v).format('DD.MM.YYYY HH:mm')}</span>,
+      render: (v: string) => <span className="sayisal">{zamanMetni(v)}</span>,
     },
     {
       title: t('isg.kaybedilen_gun'),
@@ -143,7 +141,7 @@ export function KazaListesi() {
         }
       />
 
-      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
+      <OzetSerit metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
 
       <div style={{ height: 20 }} />
 

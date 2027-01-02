@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { Tag } from 'antd';
 
 const TIP_RENK: Record<string, string> = {
-  musteri: 'blue',
-  tedarikci: 'gold',
-  her_ikisi: 'geekblue',
+  musteri: 'default',
+  tedarikci: 'default',
+  her_ikisi: 'default',
 };
 
 export function FirmaTipEtiketi({ tip }: { tip: string }) {

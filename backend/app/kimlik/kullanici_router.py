@@ -7,6 +7,7 @@ referans/test yüzeyidir.
 
 from __future__ import annotations
 
+import secrets
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends
@@ -21,13 +22,14 @@ from app.core.deps import izin_gerekli, tenant_cozumle
 from app.core.exceptions import CakismaHatasi, DogrulamaHatasi, KaynakBulunamadi
 from app.core.responses import Zarf, basari, sayfali
 from app.core.security.parola import parola_ozetle
-from app.kimlik import service
+from app.kimlik import parola_baglantisi, service
 from app.kimlik.models import Kullanici, Rol
 from app.kimlik.schemas import (
     KullaniciCevapDTO,
     KullaniciGuncelleDTO,
     KullaniciOlusturDTO,
     KullaniciOzetDTO,
+    ParolaBaglantisiCevapDTO,
     RolCevapDTO,
     RolSayiDTO,
 )
@@ -130,7 +132,8 @@ async def olustur(
 ) -> dict[str, Any]:
     await service.koltuk_kontrol(db, tenant)
     # Tenant parola politikası (S23): yeni kullanıcı parolası da kurala tabidir.
-    service.parola_politikasi_uygula(tenant, govde.parola)
+    if govde.parola is not None:
+        service.parola_politikasi_uygula(tenant, govde.parola)
 
     var = await db.scalar(
         select(func.count())
@@ -146,7 +149,8 @@ async def olustur(
 
     yeni = Kullanici(
         eposta=govde.eposta,
-        parola_ozet=parola_ozetle(govde.parola),
+        # Parolasız hesap: kimsenin bilmediği rastgele değer; davet bağlantısıyla değişir.
+        parola_ozet=parola_ozetle(govde.parola or secrets.token_urlsafe(32)),
         ad_soyad=govde.ad_soyad,
         aktif=True,
         roller=roller,
@@ -218,6 +222,32 @@ async def guncelle(
         detay={"eposta": hedef.eposta, "degisenler": sorted(degisenler)},
     )
     return basari(_cevap(hedef), mesaj="Kullanıcı güncellendi")
+
+
+@router.post(
+    "/{kullanici_id}/parola-baglantisi",
+    response_model=Zarf[ParolaBaglantisiCevapDTO],
+    status_code=201,
+    summary="Davet ya da parola sıfırlama bağlantısı üret",
+)
+async def parola_baglantisi_uret(
+    kullanici_id: int,
+    kullanici: Annotated[Kullanici, Depends(izin_gerekli("kullanici:yaz"))],
+    tenant: Annotated[Tenant, Depends(tenant_cozumle)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
+) -> dict[str, Any]:
+    hedef = await db.scalar(select(Kullanici).where(Kullanici.id == kullanici_id))
+    if hedef is None:
+        raise KaynakBulunamadi("Kullanıcı bulunamadı")
+    yol, bitis, tur, gitti = await parola_baglantisi.yonetici_uret(
+        db, tenant, hedef=hedef, yapan=kullanici
+    )
+    return basari(
+        ParolaBaglantisiCevapDTO(
+            yol=yol, bitis=bitis, tur=tur, eposta_gonderildi=gitti
+        ).model_dump(),
+        mesaj="Bağlantı hazır",
+    )
 
 
 @rol_router.get("", response_model=Zarf[list[RolCevapDTO]], summary="Rolleri listele")

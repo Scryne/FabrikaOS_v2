@@ -1,91 +1,81 @@
-/**
- * Stok bölümü domain panelleri (persona panosu) — Stok (kritik malzeme önizlemesi) + Satınalma.
- * Depo persona'sının çekirdek panelleri: depo kullanıcısı yalnız bunları görür (tüm fabrikayı değil).
- */
+/** Stok bölümünün pano panelleri: kritik malzemeler ve satınalma talepleri. */
 
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 
-import { MiniBar } from '@/components/MiniBar';
 import { sayiMetni } from '@/i18n/sayi';
-import { UyariKarti } from '@/components/UyariKarti';
 import { useKritikStok, useSatinalmaOzet, useStokOzet } from '@/modules/stok/hooks';
 
-import { AltBaslik, IstatSira, WidgetKabuk } from './ortak';
+import { IstatSira, WidgetKabuk } from './ortak';
 
 export function StokPaneli() {
   const { t } = useTranslation();
-  const ozet = useStokOzet();
-  const kritik = useKritikStok();
-  const data = ozet.data;
-  const kritikListe = (kritik.data ?? []).slice(0, 5);
+  const { data, isPending } = useStokOzet();
+  const { data: kritik } = useKritikStok();
+  const liste = (kritik ?? []).slice(0, 4);
 
   return (
     <WidgetKabuk
-      bolum="menu.bolum_stok"
       ikonAnahtar="malzemeler"
       baslikAnahtari="pano.widget_stok"
+      ozet={
+        data &&
+        (data.kritik_alti > 0
+          ? t('pano.stok_ozet', { count: data.kritik_alti })
+          : t('pano.kritik_yok'))
+      }
       yol="/malzemeler"
-      yukleniyor={ozet.isPending}
+      yukleniyor={isPending}
       bos={data ? data.toplam_malzeme === 0 : false}
       bosMetin={t('pano.stok_bos')}
-      genis
     >
       {data && (
-        <>
+        <div className="panel-dikey">
+          {liste.length > 0 && (
+            <ul className="stok-seviye">
+              {liste.map((m) => {
+                const ust = Math.max(
+                  Number(m.max_stok ?? 0),
+                  Number(m.min_stok) * 1.5,
+                  Number(m.kritik_stok) * 2,
+                  Number(m.mevcut_miktar),
+                  1,
+                );
+                return (
+                  <li key={m.id}>
+                    <div>
+                      <Link to={`/malzemeler/${m.id}`} title={m.ad}>
+                        {m.ad}
+                      </Link>
+                      <span className={m.kritik ? 'sorun' : undefined}>
+                        {sayiMetni(m.mevcut_miktar)}{' '}
+                        <small>
+                          / {sayiMetni(m.kritik_stok)} {m.birim}
+                        </small>
+                      </span>
+                    </div>
+                    <div className={m.kritik ? 'seviye kritik' : 'seviye'} aria-hidden="true">
+                      <i style={{ width: `${(Number(m.mevcut_miktar) / ust) * 100}%` }} />
+                      <u style={{ left: `${(Number(m.kritik_stok) / ust) * 100}%` }} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
           <IstatSira
             ogeler={[
-              { anahtar: 'aktif', deger: data.aktif_malzeme, etiket: t('pano.st_aktif_malzeme') },
               {
                 anahtar: 'kritik',
                 deger: data.kritik_alti,
                 etiket: t('pano.st_kritik_alti'),
-                ton: data.kritik_alti > 0 ? 'var(--hata)' : undefined,
+                sorun: data.kritik_alti > 0,
               },
+              { anahtar: 'aktif', deger: data.aktif_malzeme, etiket: t('pano.st_aktif_malzeme') },
               { anahtar: 'hareket', deger: data.bugun_hareket, etiket: t('pano.st_bugun_hareket') },
             ]}
           />
-          <div style={{ marginTop: 18 }}>
-            <AltBaslik>{t('pano.kritik_malzemeler')}</AltBaslik>
-            {kritikListe.length === 0 ? (
-              <div className="widget-bos">{t('pano.kritik_yok')}</div>
-            ) : (
-              kritikListe.map((m) => {
-                const kritikMi = m.mevcut_miktar <= m.kritik_stok;
-                const enBuyuk = Math.max(m.min_stok, m.kritik_stok, m.mevcut_miktar, 1);
-                return (
-                  <div key={m.id} className="widget-satir">
-                    <div style={{ minWidth: 0 }}>
-                      <div className="widget-satir-ad">{m.ad}</div>
-                      <div
-                        className="sayisal"
-                        style={{ fontSize: 12, color: 'var(--metin-soluk)' }}
-                      >
-                        {m.kod}
-                      </div>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 11, flexShrink: 0 }}>
-                      <span
-                        className="sayisal"
-                        style={{ fontSize: 12.5, color: 'var(--metin-soluk)' }}
-                      >
-                        <span style={{ color: kritikMi ? 'var(--hata)' : 'var(--metin)' }}>
-                          {sayiMetni(m.mevcut_miktar)}
-                        </span>{' '}
-                        / {sayiMetni(m.kritik_stok)} {m.birim}
-                      </span>
-                      <MiniBar
-                        deger={m.mevcut_miktar}
-                        enBuyuk={enBuyuk}
-                        renk={kritikMi ? 'var(--hata)' : 'var(--uyari)'}
-                        genislik={56}
-                      />
-                    </div>
-                  </div>
-                );
-              })
-            )}
-          </div>
-        </>
+        </div>
       )}
     </WidgetKabuk>
   );
@@ -94,46 +84,37 @@ export function StokPaneli() {
 export function SatinalmaPaneli() {
   const { t } = useTranslation();
   const { data, isPending } = useSatinalmaOzet();
-
   return (
     <WidgetKabuk
-      bolum="menu.bolum_stok"
       ikonAnahtar="satinalma"
       baslikAnahtari="pano.widget_satinalma"
+      ozet={
+        data &&
+        (data.onay_bekleyen > 0
+          ? t('pano.satinalma_bekleyen_baslik', { count: data.onay_bekleyen })
+          : t('pano.satinalma_ozet', { count: data.toplam }))
+      }
       yol="/satinalma-talepleri"
       yukleniyor={isPending}
       bos={data ? data.toplam === 0 : false}
       bosMetin={t('pano.satinalma_bos')}
     >
       {data && (
-        <>
-          <IstatSira
-            ogeler={[
-              {
-                anahtar: 'bekleyen',
-                deger: data.onay_bekleyen,
-                etiket: t('pano.st_onay_bekleyen'),
-                ton: data.onay_bekleyen > 0 ? 'var(--uyari)' : undefined,
-              },
-              { anahtar: 'taslak', deger: data.taslak, etiket: t('pano.st_taslak') },
-              {
-                anahtar: 'onaylandi',
-                deger: data.onaylandi,
-                etiket: t('pano.st_onaylandi'),
-                ton: 'var(--basari)',
-              },
-            ]}
-          />
-          {data.onay_bekleyen > 0 && (
-            <div style={{ marginTop: 14 }}>
-              <UyariKarti
-                onem="uyari"
-                baslik={t('pano.satinalma_bekleyen_baslik', { adet: data.onay_bekleyen })}
-                aciklama={t('pano.satinalma_bekleyen_alt')}
-              />
+        <dl className="asamalar">
+          {(
+            [
+              ['taslak', data.taslak],
+              ['onay_bekleyen', data.onay_bekleyen],
+              ['onaylandi', data.onaylandi],
+              ['reddedildi', data.reddedildi],
+            ] as const
+          ).map(([ad, adet]) => (
+            <div key={ad} className={ad === 'onay_bekleyen' && adet > 0 ? 'etkin' : undefined}>
+              <dd>{adet}</dd>
+              <dt>{t(`pano.st_${ad}`)}</dt>
             </div>
-          )}
-        </>
+          ))}
+        </dl>
       )}
     </WidgetKabuk>
   );

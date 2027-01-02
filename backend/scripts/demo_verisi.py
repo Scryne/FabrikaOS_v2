@@ -763,12 +763,12 @@ def crm(c: Istemci, admin_id: int) -> None:
 
 def dys(c: Istemci) -> None:
     belgeler = [
-        ("Kalite El Kitabı", "kalite", 2),
-        ("İSG Acil Durum Prosedürü", "isg", 1),
-        ("CNC-1 Bakım Talimatı", "bakim", 2),
-        ("Müşteri Sözleşme Şablonu", "sozlesme", 1),
+        ("Kalite El Kitabı", "Kalite", "kalite-el-kitabi", 2),
+        ("İSG Acil Durum Prosedürü", "İSG", "isg-acil-durum", 1),
+        ("CNC-1 Bakım Talimatı", "Bakım", "cnc-1-bakim", 2),
+        ("Müşteri Sözleşme Şablonu", "Sözleşme", "sozlesme-sablonu", 1),
     ]
-    for ad, kategori, surum_sayisi in belgeler:
+    for ad, kategori, dosya, surum_sayisi in belgeler:
         b = c.post("/api/v1/belgeler", {"ad": ad, "kategori": kategori, "aciklama": "Demo belgesi"})
         for s in range(1, surum_sayisi + 1):
             icerik = f"%PDF-1.4\n% FabrikaOS demo belgesi: {ad} v{s}\n".encode() + bytes(
@@ -776,7 +776,7 @@ def dys(c: Istemci) -> None:
             )
             r = c.http.post(
                 f"/api/v1/belgeler/{b['id']}/surumler",
-                files={"dosya": (f"{kategori}-v{s}.pdf", icerik, "application/pdf")},
+                files={"dosya": (f"{dosya}-v{s}.pdf", icerik, "application/pdf")},
                 data={"aciklama": f"Sürüm {s}"},
                 headers=c._basliklar(),
             )

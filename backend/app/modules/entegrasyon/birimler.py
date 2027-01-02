@@ -23,6 +23,7 @@ OLAY_TURU_KATALOGU: dict[str, str] = {
     "fatura.kesildi": "Fatura kesildi",
     "odeme.alindi": "Tahsilat alındı",
     "odeme.yapildi": "Firmaya ödeme yapıldı",
+    "odeme.iptal": "Tahsilat ya da ödeme iptal edildi",
     "satis.siparis_onaylandi": "Satış siparişi onaylandı",
     "mrp.tetiklendi": "MRP üretim/satınalma tetiği açtı",
 }

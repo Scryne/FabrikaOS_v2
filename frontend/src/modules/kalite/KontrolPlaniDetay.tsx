@@ -52,9 +52,9 @@ export function KontrolPlaniDetay() {
       key: 'durum',
       render: (_v, k) =>
         k.son_ihlal ? (
-          <Tag color="red">{t('spc.son_noktada_ihlal')}</Tag>
+          <Tag color="error">{t('spc.son_noktada_ihlal')}</Tag>
         ) : k.limitler_sabit ? (
-          <Tag color="green">{t('spc.limitler_sabit')}</Tag>
+          <Tag color="success">{t('spc.limitler_sabit')}</Tag>
         ) : (
           <Tag>{t('spc.faz1')}</Tag>
         ),

@@ -34,7 +34,9 @@ import {
 import type { ColumnsType } from 'antd/es/table';
 import type { Dayjs } from 'dayjs';
 
-import { sayiMetni } from '@/i18n/sayi';
+import { zamanMetni } from '@/i18n/tarih';
+import { baslat } from '@/components/baslat';
+import { sayiMetni, yuzdeMetni } from '@/i18n/sayi';
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { EGrafik } from '@/components/grafik/EGrafik';
 import { paretoSecenek } from '@/components/grafik/grafikSecenek';
@@ -45,7 +47,6 @@ import { SunucuTablo } from '@/components/SunucuTablo';
 import { useSayfaParam } from '@/modules/ortak/useSayfaParam';
 import { useMakineSecenekleri } from '@/modules/uretim/hooks';
 import { useAuthStore } from '@/store/authStore';
-import { BOLUM_RENGI } from '@/tema/modulKimlik';
 
 import { DurusKaydiFormu } from './DurusKaydiFormu';
 import {
@@ -63,8 +64,6 @@ import {
   useVardiyalar,
   useVardiyaOlustur,
 } from './hooks';
-
-const HAT = BOLUM_RENGI['menu.bolum_uretim'];
 
 type Gorunum = 'kayitlar' | 'pareto' | 'nedenler' | 'vardiyalar';
 
@@ -88,7 +87,7 @@ function NedenFormu({ acik, kapat }: { acik: boolean; kapat: () => void }) {
       okText={t('ortak.kaydet')}
       cancelText={t('ortak.iptal')}
       confirmLoading={olustur.isPending}
-      onOk={() => void gonder()}
+      onOk={() => baslat(gonder())}
       onCancel={() => {
         form.resetFields();
         kapat();
@@ -139,7 +138,7 @@ function VardiyaFormu({ acik, kapat }: { acik: boolean; kapat: () => void }) {
       okText={t('ortak.kaydet')}
       cancelText={t('ortak.iptal')}
       confirmLoading={olustur.isPending}
-      onOk={() => void gonder()}
+      onOk={() => baslat(gonder())}
       onCancel={() => {
         form.resetFields();
         kapat();
@@ -197,13 +196,14 @@ export function DurusEkrani({ baslangicGorunum = 'kayitlar' }: { baslangicGorunu
     {
       anahtar: 'toplam',
       baslik: t('durus.kpi_toplam', { gun: paretoGun }),
-      deger: `${Math.round(toplamDk)} dk`,
+      deger: sayiMetni(toplamDk, 0),
+      birim: t('pano.birim_dk'),
       ikon: <FieldTimeOutlined />,
     },
     {
       anahtar: 'plansiz',
       baslik: t('durus.kpi_plansiz'),
-      deger: toplamDk > 0 ? `%${Math.round((plansizDk / toplamDk) * 100)}` : '—',
+      deger: toplamDk > 0 ? yuzdeMetni((plansizDk / toplamDk) * 100) : '—',
       ikon: <WarningOutlined />,
     },
     {
@@ -240,7 +240,9 @@ export function DurusEkrani({ baslangicGorunum = 'kayitlar' }: { baslangicGorunu
         return (
           <Space size={8}>
             <span>{n.ad}</span>
-            <Tag color={n.sinif === 'plansiz' ? 'red' : 'blue'}>{t(`durus.sinif_${n.sinif}`)}</Tag>
+            <Tag color={n.sinif === 'plansiz' ? 'error' : 'default'}>
+              {t(`durus.sinif_${n.sinif}`)}
+            </Tag>
           </Space>
         );
       },
@@ -249,13 +251,13 @@ export function DurusEkrani({ baslangicGorunum = 'kayitlar' }: { baslangicGorunu
       title: t('durus.baslangic'),
       dataIndex: 'baslangic',
       key: 'baslangic',
-      render: (v: string) => <span className="sayisal">{new Date(v).toLocaleString()}</span>,
+      render: (v: string) => <span className="sayisal">{zamanMetni(v)}</span>,
     },
     {
       title: t('durus.bitis'),
       dataIndex: 'bitis',
       key: 'bitis',
-      render: (v: string) => <span className="sayisal">{new Date(v).toLocaleString()}</span>,
+      render: (v: string) => <span className="sayisal">{zamanMetni(v)}</span>,
     },
     {
       title: t('durus.sure_dk'),
@@ -274,7 +276,7 @@ export function DurusEkrani({ baslangicGorunum = 'kayitlar' }: { baslangicGorunu
       dataIndex: 'sinif',
       key: 'sinif',
       render: (v: string) => (
-        <Tag color={v === 'plansiz' ? 'red' : 'blue'}>{t(`durus.sinif_${v}`)}</Tag>
+        <Tag color={v === 'plansiz' ? 'error' : 'default'}>{t(`durus.sinif_${v}`)}</Tag>
       ),
     },
     {
@@ -291,7 +293,7 @@ export function DurusEkrani({ baslangicGorunum = 'kayitlar' }: { baslangicGorunu
             aria-label={t('durus.aktif')}
           />
         ) : (
-          <Tag color={aktif ? 'green' : 'default'}>
+          <Tag color={aktif ? 'success' : 'default'}>
             {aktif ? t('durus.aktif') : t('durus.pasif')}
           </Tag>
         ),
@@ -324,7 +326,7 @@ export function DurusEkrani({ baslangicGorunum = 'kayitlar' }: { baslangicGorunu
             aria-label={t('durus.aktif')}
           />
         ) : (
-          <Tag color={aktif ? 'green' : 'default'}>
+          <Tag color={aktif ? 'success' : 'default'}>
             {aktif ? t('durus.aktif') : t('durus.pasif')}
           </Tag>
         ),
@@ -376,7 +378,7 @@ export function DurusEkrani({ baslangicGorunum = 'kayitlar' }: { baslangicGorunu
           </Space>
         }
       />
-      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={paretoYukleniyor} veriYok={!pareto} />
+      <OzetSerit metrikler={metrikler} yukleniyor={paretoYukleniyor} veriYok={!pareto} />
       <div style={{ height: 20 }} />
 
       {gorunum === 'kayitlar' && (
@@ -467,7 +469,9 @@ export function DurusEkrani({ baslangicGorunum = 'kayitlar' }: { baslangicGorunu
                     dataIndex: 'sinif',
                     key: 'sinif',
                     render: (v: string) => (
-                      <Tag color={v === 'plansiz' ? 'red' : 'blue'}>{t(`durus.sinif_${v}`)}</Tag>
+                      <Tag color={v === 'plansiz' ? 'error' : 'default'}>
+                        {t(`durus.sinif_${v}`)}
+                      </Tag>
                     ),
                   },
                   {
@@ -482,14 +486,14 @@ export function DurusEkrani({ baslangicGorunum = 'kayitlar' }: { baslangicGorunu
                     dataIndex: 'yuzde',
                     key: 'yuzde',
                     align: 'right',
-                    render: (v: number) => <span className="sayisal">%{v.toFixed(1)}</span>,
+                    render: (v: number) => <span className="sayisal">{yuzdeMetni(v, 1)}</span>,
                   },
                   {
                     title: t('durus.kumulatif'),
                     dataIndex: 'kumulatif_yuzde',
                     key: 'kumulatif_yuzde',
                     align: 'right',
-                    render: (v: number) => <span className="sayisal">%{v.toFixed(1)}</span>,
+                    render: (v: number) => <span className="sayisal">{yuzdeMetni(v, 1)}</span>,
                   },
                 ]}
               />

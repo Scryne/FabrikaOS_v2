@@ -3,10 +3,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons';
-import { Button, Card, Segmented, Space } from 'antd';
+import { Button, Card, Segmented, Space, Tag, Tooltip } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import dayjs from 'dayjs';
 
+import { tarihMetni } from '@/i18n/tarih';
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
 import { SayfaKapsayici } from '@/components/SayfaKapsayici';
@@ -17,6 +17,7 @@ import { useAuthStore } from '@/store/authStore';
 import { OdemeTurPim } from './FaturaPim';
 import { type Odeme, paraBicim, useOdemeler } from './hooks';
 import { OdemeFormu } from './OdemeFormu';
+import { OdemeIptal } from './OdemeIptal';
 
 export function Odemeler() {
   const { t } = useTranslation();
@@ -24,6 +25,7 @@ export function Odemeler() {
   const onay = useAuthStore((s) => s.izinVar('finans:onay'));
   const [param, paramDegistir] = useSayfaParam();
   const [form, setForm] = useState<'tahsilat' | 'odeme' | null>(null);
+  const [iptalEdilecek, setIptalEdilecek] = useState<Odeme | null>(null);
   const { data, isPending, isError } = useOdemeler(param);
 
   const kolonlar: ColumnsType<Odeme> = [
@@ -50,7 +52,7 @@ export function Odemeler() {
       title: t('finans.tarih'),
       dataIndex: 'tarih',
       key: 'tarih',
-      render: (v: string) => <span className="sayisal">{dayjs(v).format('DD.MM.YYYY')}</span>,
+      render: (v: string) => <span className="sayisal">{tarihMetni(v)}</span>,
     },
     {
       title: t('finans.yontem'),
@@ -63,9 +65,47 @@ export function Odemeler() {
       dataIndex: 'tutar',
       key: 'tutar',
       align: 'right',
-      render: (v: number) => <span className="sayisal">{paraBicim(v)}</span>,
+      render: (v: number, o) =>
+        o.iptal_tarihi ? (
+          <span>
+            <del className="sayisal" style={{ color: 'var(--metin-soluk)' }}>
+              {paraBicim(v, o.para_birimi)}
+            </del>
+            <Tooltip title={o.iptal_nedeni}>
+              <Tag variant="filled" tabIndex={0} style={{ marginInline: '8px 0' }}>
+                {t('finans.durum_iptal')}
+              </Tag>
+            </Tooltip>
+          </span>
+        ) : (
+          <span className="sayisal">{paraBicim(v, o.para_birimi)}</span>
+        ),
     },
   ];
+  // Dışa aktarılan sütunlara düğme girmez.
+  const tabloKolonlari: ColumnsType<Odeme> = onay
+    ? [
+        ...kolonlar,
+        {
+          title: <span className="gorunmez">{t('ortak.islemler')}</span>,
+          key: 'islem',
+          align: 'right',
+          width: 110,
+          render: (_v, o) =>
+            !o.iptal_tarihi && (
+              <Button
+                type="text"
+                danger
+                size="small"
+                aria-label={`${t('finans.iptal_et')}: ${o.kod}`}
+                onClick={() => setIptalEdilecek(o)}
+              >
+                {t('finans.iptal_et')}
+              </Button>
+            ),
+        },
+      ]
+    : kolonlar;
 
   return (
     <SayfaKapsayici>
@@ -98,7 +138,7 @@ export function Odemeler() {
             dosya: 'odemeler',
             sutunlar: kolonlardanSutunlar(kolonlar),
           }}
-          kolonlar={kolonlar}
+          kolonlar={tabloKolonlari}
           veri={data?.veri ?? []}
           meta={data?.meta}
           yukleniyor={isPending}
@@ -123,6 +163,7 @@ export function Odemeler() {
           }
         />
       </Card>
+      {iptalEdilecek && <OdemeIptal odeme={iptalEdilecek} kapat={() => setIptalEdilecek(null)} />}
       <OdemeFormu
         acik={form != null}
         kapat={() => setForm(null)}

@@ -15,8 +15,8 @@ import {
 } from '@ant-design/icons';
 import { Button, Card, Checkbox, Segmented, Select, Space, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import dayjs from 'dayjs';
 
+import { tarihMetni } from '@/i18n/tarih';
 import { satirAc } from '@/components/satirAc';
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { OzetSerit } from '@/components/OzetSerit';
@@ -27,15 +27,31 @@ import { useFirma } from '@/modules/crm/hooks';
 import { useDerinKayit } from '@/modules/ortak/useDerinKayit';
 import { useSayfaParam } from '@/modules/ortak/useSayfaParam';
 import { useAuthStore } from '@/store/authStore';
-import { BOLUM_RENGI } from '@/tema/modulKimlik';
 
 import { FaturaDetay } from './FaturaDetay';
 import { FaturaFormu } from './FaturaFormu';
 import { FaturaPim } from './FaturaPim';
-import { type Fatura, paraBicim, paraKisa, useFaturalar, useFinansOzet } from './hooks';
+import {
+  type Fatura,
+  type FinansOzetBirim,
+  paraBicim,
+  paraKisa,
+  useFaturalar,
+  useFinansOzet,
+} from './hooks';
 
-const HAT = BOLUM_RENGI['menu.bolum_finans'];
 const DURUMLAR = ['taslak', 'onay_bekliyor', 'kesildi', 'kapandi', 'iptal'];
+
+/** TRY dışındaki tutarlar kartın altında ayrı yazılır; kur bilinmeden toplanmaz. */
+function dovizMetni(
+  dovizler: FinansOzetBirim[],
+  alan: 'acik_alacak' | 'acik_borc' | 'vadesi_gecen_alacak',
+): string | undefined {
+  const dolu = dovizler.filter((d) => d[alan] > 0);
+  return dolu.length
+    ? dolu.map((d) => `+ ${paraKisa(d[alan], d.para_birimi)}`).join('  ')
+    : undefined;
+}
 
 export function FaturaListesi() {
   const { t } = useTranslation();
@@ -97,7 +113,7 @@ export function FaturaListesi() {
       dataIndex: 'fatura_tarihi',
       key: 'fatura_tarihi',
       sorter: true,
-      render: (v: string) => <span className="sayisal">{dayjs(v).format('DD.MM.YYYY')}</span>,
+      render: (v: string) => <span className="sayisal">{tarihMetni(v)}</span>,
     },
     {
       title: t('finans.vade'),
@@ -105,11 +121,8 @@ export function FaturaListesi() {
       key: 'vade_tarihi',
       sorter: true,
       render: (v: string, f) => (
-        <span
-          className="sayisal"
-          style={{ color: f.vadesi_gecti ? 'var(--hata-metin)' : undefined }}
-        >
-          {dayjs(v).format('DD.MM.YYYY')}
+        <span className="sayisal" style={{ color: f.vadesi_gecti ? 'var(--hata)' : undefined }}>
+          {tarihMetni(v)}
         </span>
       ),
     },
@@ -127,7 +140,7 @@ export function FaturaListesi() {
       key: 'acik_tutar',
       align: 'right',
       render: (v: number, f) => (
-        <span className="sayisal" style={{ opacity: v > 0 ? 1 : 0.5 }}>
+        <span className="sayisal" style={{ color: v > 0 ? undefined : 'var(--metin-soluk)' }}>
           {paraBicim(v, f.para_birimi)}
         </span>
       ),
@@ -149,7 +162,6 @@ export function FaturaListesi() {
         }
       />
       <OzetSerit
-        renk={HAT}
         yukleniyor={ozet.isPending}
         veriYok={!ozet.data}
         metrikler={
@@ -159,20 +171,23 @@ export function FaturaListesi() {
                   anahtar: 'alacak',
                   baslik: t('finans.acik_alacak'),
                   deger: paraKisa(o.acik_alacak),
+                  altMetin: dovizMetni(o.dovizler, 'acik_alacak'),
                   ikon: <RiseOutlined />,
                 },
                 {
                   anahtar: 'borc',
                   baslik: t('finans.acik_borc'),
                   deger: paraKisa(o.acik_borc),
+                  altMetin: dovizMetni(o.dovizler, 'acik_borc'),
                   ikon: <FallOutlined />,
                 },
                 {
                   anahtar: 'vadesi',
                   baslik: t('finans.vadesi_gecen'),
                   deger: paraKisa(o.vadesi_gecen_alacak),
+                  altMetin: dovizMetni(o.dovizler, 'vadesi_gecen_alacak'),
                   ikon: <ClockCircleOutlined />,
-                  olumlu: o.vadesi_gecen_alacak === 0,
+                  olumlu: [o, ...o.dovizler].every((b) => b.vadesi_gecen_alacak === 0),
                 },
                 {
                   anahtar: 'onay',

@@ -1,113 +1,106 @@
+/* Giriş: solda form, sağda ürünün kendisi. Parola sıfırlama ve davet de bu düzeni kullanır. */
 .giris-sayfa {
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  min-height: 100vh;
+  grid-template-columns: minmax(440px, 5fr) minmax(0, 7fr);
+  min-height: 100dvh;
 }
-
-.giris-marka {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+.giris-form-alan {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
   gap: 32px;
-  padding: 48px;
+  padding: 26px clamp(18px, 3vw, 44px);
   background: var(--yuzey);
-  border-right: 1px solid var(--kenarlik);
-  overflow: hidden;
 }
-
-/* Kontrol odası nokta-grid dokusu (zemin, sinyal değil). */
-.giris-marka::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(
-    circle at 1px 1px,
-    rgba(255, 255, 255, 0.05) 1px,
-    transparent 0
-  );
-  background-size: 22px 22px;
-  pointer-events: none;
+.giris-ust {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
 }
-.giris-marka > * {
-  position: relative;
-  z-index: 1;
+.giris-ust > div {
+  display: flex;
+  gap: 4px;
 }
-
-.giris-baslik-buyuk {
-  margin: 0 0 12px;
-  max-width: 16ch;
-  font-size: clamp(26px, 3vw, 38px);
-  font-weight: 700;
-  line-height: 1.12;
-  letter-spacing: -0.03em;
+.giris-form {
+  align-self: center;
+  width: 100%;
+  max-width: 372px;
+}
+.giris-form-baslik {
+  margin: 0 0 26px;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
   text-wrap: balance;
 }
-
-/* Üretim hattı şeması — akan sinyal (marka imzası; dekor değil kimlik). */
-.giris-hat {
-  width: min(380px, 100%);
-  height: auto;
+.giris-form-alt {
+  margin: -16px 0 24px;
+  color: var(--metin-soluk);
+}
+.giris-baglanti {
   display: block;
+  width: fit-content;
+  margin: 18px auto 0;
 }
-.giris-hat-akis {
-  stroke-dasharray: 5 15;
-  animation: hatAkis 2.8s linear infinite;
-  opacity: 0.85;
-}
-@keyframes hatAkis {
-  to {
-    stroke-dashoffset: -20;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .giris-hat-akis {
-    animation: none;
-    stroke-dasharray: none;
-    opacity: 0.35;
-  }
-}
-
 .giris-durum {
   display: flex;
   align-items: center;
-  gap: 8px;
-  color: var(--metin-soluk);
-  font-size: 13px;
-}
-
-.giris-form-alan {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 24px;
-}
-
-.giris-form {
+  gap: 9px;
   width: 100%;
-  max-width: 368px;
+  min-height: 22px;
+  color: var(--metin-soluk);
+  font-size: 14px;
 }
-
-.giris-form-baslik {
-  margin: 0 0 20px;
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+.durum-nokta.kapali {
+  background: var(--lamba-bakimda);
 }
-
-.giris-form-marka {
-  display: none;
-  margin-bottom: 28px;
+.giris-tanitim {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  height: 100dvh;
+  min-width: 0;
+  overflow: hidden;
+  padding: clamp(40px, 7vh, 84px) 0 0 clamp(36px, 5vw, 80px);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--vurgu) 14%, var(--zemin)),
+    var(--zemin) 62%
+  );
 }
-
-@media (max-width: 880px) {
+.giris-tanitim p {
+  max-width: 20ch;
+  margin: 0;
+  font-size: clamp(28px, 2.9vw, 44px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.giris-tanitim > div {
+  flex: 1;
+  min-height: 0;
+}
+.giris-tanitim img {
+  display: block;
+  width: 1180px;
+  max-width: none;
+  height: auto;
+  border-radius: 14px 0 0 0;
+  box-shadow:
+    0 0 0 1px var(--ince),
+    0 30px 70px -40px rgba(0, 0, 0, 0.5);
+}
+@media (max-width: 980px) {
   .giris-sayfa {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
-  .giris-marka {
+  .giris-tanitim {
     display: none;
-  }
-  .giris-form-marka {
-    display: block;
   }
 }

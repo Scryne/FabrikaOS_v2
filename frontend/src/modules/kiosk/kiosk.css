@@ -1,0 +1,169 @@
+/* Atölye ekranı: her temada koyu, ışıkta ve uzaktan okunur. Ölçüler ekran genişliğiyle büyür. */
+.kiosk {
+  --o: clamp(15px, 0.95vw, 30px);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--o) * 1.2);
+  min-height: 100dvh;
+  padding: calc(var(--o) * 1.5) calc(var(--o) * 2);
+  background: var(--zemin);
+  color: var(--metin);
+  font-size: var(--o);
+}
+.kiosk-ust {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: calc(var(--o) * 0.8) calc(var(--o) * 1.4);
+}
+.kiosk-ust a {
+  display: inline-flex;
+}
+.kiosk-ust h1 {
+  flex: 1 1 300px;
+  margin: 0;
+  font-size: calc(var(--o) * 2.3);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.kiosk-ust h1 .sorun {
+  color: var(--hata);
+}
+.kiosk .canli-rozet {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  color: var(--metin-soluk);
+  font-size: var(--o);
+}
+.kiosk-saat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  color: var(--metin-soluk);
+}
+.kiosk-saat strong {
+  color: var(--metin);
+  font-size: calc(var(--o) * 2.8);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.kiosk-gostergeler {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: calc(var(--o) * 0.9);
+}
+.kiosk-gosterge {
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--o) * 1.1) calc(var(--o) * 1.3);
+  border-radius: calc(var(--o) * 0.95);
+  background: var(--yuzey);
+  box-shadow: var(--golge);
+  color: var(--metin-soluk);
+}
+.kiosk-gosterge strong {
+  color: var(--metin);
+  font-size: calc(var(--o) * 3.3);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+}
+.kiosk-liste {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--o) * 20), 1fr));
+  gap: calc(var(--o) * 0.9);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kiosk-makine {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: calc(var(--o) * 0.7);
+  min-height: calc(var(--o) * 8);
+  padding: calc(var(--o) * 1.1) calc(var(--o) * 1.3);
+  border-radius: calc(var(--o) * 0.95);
+  background: var(--yuzey);
+  box-shadow: var(--golge);
+  color: var(--metin-soluk);
+}
+.kiosk-makine > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.8em;
+}
+.kiosk-makine strong {
+  overflow: hidden;
+  color: var(--metin);
+  font-size: calc(var(--o) * 1.75);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kiosk-makine > i {
+  height: calc(var(--o) * 0.55);
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--vurgu) var(--oran), var(--ince) var(--oran));
+}
+.kiosk-durum {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+}
+.kiosk-durum::before {
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: var(--lamba-durdu);
+  content: '';
+}
+.kiosk-makine.calisiyor .kiosk-durum::before {
+  background: var(--lamba-calisiyor);
+}
+.kiosk-makine.bakimda .kiosk-durum::before {
+  background: var(--lamba-bakimda);
+}
+.kiosk-makine.ariza .kiosk-durum::before {
+  background: #fff;
+}
+/* Arıza bütün karodan, salonun öbür ucundan seçilir. */
+.kiosk-makine.ariza {
+  background: #a92c25;
+  box-shadow: none;
+  color: #ffe1de;
+}
+.kiosk-makine.ariza strong {
+  color: #fff;
+}
+.kiosk-makine.ariza > i {
+  background: linear-gradient(90deg, #fff var(--oran), rgba(255, 255, 255, 0.28) var(--oran));
+}
+.kiosk-bos {
+  flex: 1;
+  margin: 0;
+  color: var(--metin-soluk);
+}
+.kiosk-alt {
+  color: var(--metin-soluk);
+}
+@media (max-width: 1000px) {
+  .kiosk-gostergeler {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .kiosk-gosterge:first-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 600px) {
+  .kiosk {
+    padding: 18px 16px;
+  }
+}

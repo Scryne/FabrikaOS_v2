@@ -6,6 +6,9 @@ siparişi** kalemindeki fiyattır; sipariş fiyatı yoksa son talepteki tahmini 
 kalem *fiyatsız* sayılır ve maliyete 0 diye eklenmez: satır ``eksik_fiyat`` ile işaretlenir
 (sipariş PDF'indeki "eksik fiyat sessizce 0 sayılmaz" ilkesi).
 
+Maliyet TRY'dir: dövizli sipariş ya da talebin fiyatı kur bilinmeden toplanmaz, TRY fiyatı yoksa
+kalem fiyatsız işaretlenir.
+
 Kapsam bilerek basit: işçilik, genel üretim gideri ve stok değerleme yöntemi (FIFO/ağırlıklı
 ortalama) yok; bunlar tam maliyet muhasebesinin işi (ADR-0048 §Kapsam dışı).
 """
@@ -25,6 +28,7 @@ from app.modules.stok.models import (
     Malzeme,
     SatinalmaSiparisi,
     SatinalmaSiparisiKalemi,
+    SatinalmaTalebi,
     SatinalmaTalebiKalemi,
     StokHareketi,
 )
@@ -70,6 +74,7 @@ async def _birim_fiyatlar(
                 SatinalmaSiparisiKalemi.malzeme_id.in_(malzeme_idler),
                 SatinalmaSiparisiKalemi.birim_fiyat.is_not(None),
                 SatinalmaSiparisi.durum != "iptal",
+                SatinalmaSiparisi.para_birimi == "TRY",
             )
             .order_by(SatinalmaSiparisi.olusturma_tarihi.desc(), SatinalmaSiparisiKalemi.id.desc())
         )
@@ -82,7 +87,9 @@ async def _birim_fiyatlar(
         talep = (
             await db.execute(
                 select(SatinalmaTalebiKalemi.malzeme_id, SatinalmaTalebiKalemi.tahmini_birim_fiyat)
+                .join(SatinalmaTalebi, SatinalmaTalebi.id == SatinalmaTalebiKalemi.talep_id)
                 .where(
+                    SatinalmaTalebi.para_birimi == "TRY",
                     SatinalmaTalebiKalemi.malzeme_id.in_(eksik),
                     SatinalmaTalebiKalemi.tahmini_birim_fiyat.is_not(None),
                 )

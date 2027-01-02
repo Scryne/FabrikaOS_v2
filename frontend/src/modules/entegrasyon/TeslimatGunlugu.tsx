@@ -9,6 +9,7 @@ import { RedoOutlined } from '@ant-design/icons';
 import { Button, Descriptions, Drawer, Select, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
+import { zamanMetni } from '@/i18n/tarih';
 import { DurumPim } from '@/components/DurumPim';
 import { SunucuTablo } from '@/components/SunucuTablo';
 import { useSayfaParam } from '@/modules/ortak/useSayfaParam';
@@ -25,7 +26,7 @@ const DURUM_RENGI: Record<string, string> = {
 };
 
 function tarih(v: string | null | undefined): string {
-  return v ? new Date(v).toLocaleString('tr-TR') : '—';
+  return v ? zamanMetni(v) : '—';
 }
 
 export function TeslimatGunlugu() {
@@ -74,7 +75,7 @@ export function TeslimatGunlugu() {
       render: (v: string | null) => <span className="sayisal">{tarih(v)}</span>,
     },
     {
-      title: '',
+      title: <span className="gorunmez">{t('ortak.islemler')}</span>,
       key: 'aksiyon',
       align: 'right',
       render: (_v: unknown, kayit: Teslimat) => (
@@ -174,8 +175,8 @@ export function TeslimatGunlugu() {
                 marginTop: 16,
                 padding: 12,
                 borderRadius: 8,
-                background: 'rgba(148,163,184,0.08)',
-                fontSize: 12,
+                background: 'var(--yuzey-2)',
+                fontSize: 13.5,
                 whiteSpace: 'pre-wrap',
                 wordBreak: 'break-word',
               }}

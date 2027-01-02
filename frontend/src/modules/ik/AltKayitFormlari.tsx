@@ -6,6 +6,7 @@
 import { useTranslation } from 'react-i18next';
 import { DatePicker, Form, Input, InputNumber, Modal, Select } from 'antd';
 
+import { baslat } from '@/components/baslat';
 import { useMesaiOlustur, useSertifikaOlustur, useZimmetOlustur } from './hooks';
 
 type FormProps = { acik: boolean; kapat: () => void; personelId: number };
@@ -31,7 +32,7 @@ export function MesaiFormu({ acik, kapat, personelId }: FormProps) {
     <Modal
       open={acik}
       onCancel={kapat}
-      onOk={() => void gonder()}
+      onOk={() => baslat(gonder())}
       title={t('ik.mesai_yeni')}
       okText={t('ortak.kaydet')}
       cancelText={t('ortak.iptal')}
@@ -77,7 +78,7 @@ export function ZimmetFormu({ acik, kapat, personelId }: FormProps) {
     <Modal
       open={acik}
       onCancel={kapat}
-      onOk={() => void gonder()}
+      onOk={() => baslat(gonder())}
       title={t('ik.zimmet_yeni')}
       okText={t('ortak.kaydet')}
       cancelText={t('ortak.iptal')}
@@ -137,7 +138,7 @@ export function SertifikaFormu({ acik, kapat, personelId }: FormProps) {
     <Modal
       open={acik}
       onCancel={kapat}
-      onOk={() => void gonder()}
+      onOk={() => baslat(gonder())}
       title={t('ik.sertifika_yeni')}
       okText={t('ortak.kaydet')}
       cancelText={t('ortak.iptal')}

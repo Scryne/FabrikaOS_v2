@@ -15,9 +15,10 @@ export function useKpi(gun: number) {
   });
 }
 
-export function useTrend(gun: number) {
+export function useTrend(gun: number, etkin = true) {
   return useQuery({
     queryKey: ['analitik-trend', gun],
     queryFn: () => istek<TrendNoktasi[]>('GET', `${PREFIX}/analitik/trend?gun=${gun}`),
+    enabled: etkin,
   });
 }

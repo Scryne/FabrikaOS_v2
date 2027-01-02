@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { Tag } from 'antd';
 
 const ONEM_RENK: Record<string, string> = {
-  bilgi: 'blue',
-  uyari: 'orange',
+  bilgi: 'default',
+  uyari: 'warning',
   kritik: 'error',
 };
 

@@ -7,6 +7,8 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { dolguRengi } from '@/tema/tema';
+
 export function DurumPim({
   renk,
   etiket,
@@ -21,7 +23,7 @@ export function DurumPim({
   return (
     <span
       className={solgun ? 'durum-pim solgun' : 'durum-pim'}
-      style={{ '--pim-renk': renk } as CSSProperties}
+      style={{ '--pim-renk': dolguRengi(renk) } as CSSProperties}
     >
       <span className="pim-nokta" aria-hidden="true" />
       {etiket}

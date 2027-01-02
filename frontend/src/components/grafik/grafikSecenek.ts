@@ -1,5 +1,5 @@
 /**
- * ECharts seçenek üreticileri (saf fonksiyonlar) — koyu nötr temaya göre.
+ * ECharts seçenek üreticileri (saf fonksiyonlar) — renkleri temadan alır.
  *
  * Bileşenlerden ayrı tutulur ki birim testlenebilsinler ve render'dan bağımsız olsunlar.
  * Renkler ``tema.ts`` tek doğruluk kaynağından gelir.
@@ -7,32 +7,26 @@
 
 import type { EChartsOption } from 'echarts';
 
-import { sayiMetni, sayiSabit } from '@/i18n/sayi';
-import { GRAFIK_PALETI, RENKLER } from '@/tema/tema';
+import { sayiMetni, sayiSabit, yuzdeMetni } from '@/i18n/sayi';
+import { FONT_GOVDE, GRAFIK_PALETI, LAMBA, RENKLER } from '@/tema/tema';
+
+import { saydam } from './renkCoz';
 
 /** Değer ekseni etiketleri etkin dilin biçimiyle (echarts varsayılanı "1,200" yazar). */
 const eksenSayisi = (v: number) => sayiMetni(v);
 
-const MONO = "'JetBrains Mono Variable', ui-monospace, monospace";
-const GOVDE = "'Inter Variable', system-ui, sans-serif";
-const IZGARA_RENK = 'rgba(255,255,255,0.06)';
+const GOVDE = FONT_GOVDE;
+const IZGARA_RENK = RENKLER.kenarlik;
 
-/** ``#rrggbb`` → ``rgba(r,g,b,a)`` (canvas degrade dolgusu için; saf, echarts'sız). */
-function rgba(hex: string, alfa: number): string {
-  const h = hex.replace('#', '');
-  const r = parseInt(h.slice(0, 2), 16);
-  const g = parseInt(h.slice(2, 4), 16);
-  const b = parseInt(h.slice(4, 6), 16);
-  return `rgba(${r}, ${g}, ${b}, ${alfa})`;
-}
-
-/** Koyu nötr temaya uygun ortak ipucu (tooltip) tabanı. */
-function koyuIpucu(trigger: 'axis' | 'item'): NonNullable<EChartsOption['tooltip']> {
+/** Ortak ipucu (tooltip) tabanı. */
+function ipucu(trigger: 'axis' | 'item'): NonNullable<EChartsOption['tooltip']> {
   return {
     trigger,
-    backgroundColor: RENKLER.yuzeyUst,
-    borderColor: RENKLER.kenarlik,
-    textStyle: { color: RENKLER.metin, fontFamily: GOVDE },
+    backgroundColor: 'var(--ipucu-zemin)',
+    borderWidth: 0,
+    padding: [9, 12],
+    extraCssText: 'border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.28)',
+    textStyle: { color: 'var(--ipucu-metin)', fontFamily: GOVDE, fontSize: 13 },
   };
 }
 
@@ -45,11 +39,11 @@ export type SeriVeri = {
   kesikli?: boolean;
 };
 
-/** OEE yüzdesine göre semantik renk (≥85 yeşil, ≥70 amber, altı kırmızı). */
+/** OEE rengi: hedefte (≥85) kobalt, hedefin altında (≥70) açık kobalt, düşükse (<70) kırmızı. */
 export function oeeRenk(yuzde: number): string {
-  if (yuzde >= 85) return RENKLER.basari;
-  if (yuzde >= 70) return RENKLER.uyari;
-  return RENKLER.hata;
+  if (yuzde >= 85) return GRAFIK_PALETI[0]!;
+  if (yuzde >= 70) return GRAFIK_PALETI[1]!;
+  return LAMBA.ariza;
 }
 
 /** Tek değerli filo OEE göstergesi (gauge). ``yuzde`` 0–100. */
@@ -66,7 +60,7 @@ export function gostergeSecenek(yuzde: number): EChartsOption {
         radius: '96%',
         center: ['50%', '56%'],
         progress: { show: true, width: 12, roundCap: true, itemStyle: { color: renk } },
-        axisLine: { lineStyle: { width: 12, color: [[1, 'rgba(255,255,255,0.08)']] } },
+        axisLine: { lineStyle: { width: 12, color: [[1, RENKLER.ince]] } },
         axisTick: { show: false },
         splitLine: { show: false },
         axisLabel: { show: false },
@@ -76,11 +70,11 @@ export function gostergeSecenek(yuzde: number): EChartsOption {
         detail: {
           valueAnimation: true,
           offsetCenter: [0, '2%'],
-          formatter: (v: number) => `%${Math.round(v)}`,
+          formatter: (v: number) => yuzdeMetni(v),
           color: RENKLER.metin,
           fontSize: 34,
-          fontWeight: 700,
-          fontFamily: MONO,
+          fontWeight: 600,
+          fontFamily: GOVDE,
         },
         data: [{ value: yuzde }],
       },
@@ -88,23 +82,29 @@ export function gostergeSecenek(yuzde: number): EChartsOption {
   };
 }
 
+/** Sığan bütün adlar yazılır; dar ekranda yalnız üst üste binenler gizlenir (tam ad ipucunda). */
+const KATEGORI_ETIKETI = {
+  color: RENKLER.metinSoluk,
+  fontFamily: GOVDE,
+  fontSize: 13,
+  interval: 0,
+  hideOverlap: true,
+  width: 120,
+  overflow: 'break' as const,
+};
+
 /** Makine bazlı OEE sütun grafiği. Her sütun OEE eşiğine göre renklenir. */
 export function cubukSecenek(veri: { ad: string; oee: number }[]): EChartsOption {
   return {
     grid: { left: 6, right: 14, top: 18, bottom: 4, containLabel: true },
     tooltip: {
-      trigger: 'axis',
-      backgroundColor: RENKLER.yuzeyUst,
-      borderColor: RENKLER.kenarlik,
-      textStyle: { color: RENKLER.metin, fontFamily: GOVDE },
-      valueFormatter: (v) => `%${Math.round(Number(v))}`,
+      ...ipucu('axis'),
+      valueFormatter: (v) => yuzdeMetni(Number(v)),
     },
     xAxis: {
       type: 'category',
       data: veri.map((v) => v.ad),
-      // `interval: 0` 390 px'de 12 makine adını üst üste basıyordu; otomatik aralık geniş
-      // ekranda hepsini, dar ekranda sığanları gösterir (tam ad ipucunda).
-      axisLabel: { color: RENKLER.metinSoluk, fontFamily: GOVDE, fontSize: 11, hideOverlap: true },
+      axisLabel: KATEGORI_ETIKETI,
       axisLine: { lineStyle: { color: RENKLER.kenarlik } },
       axisTick: { show: false },
     },
@@ -113,14 +113,18 @@ export function cubukSecenek(veri: { ad: string; oee: number }[]): EChartsOption
       min: 0,
       max: 100,
       splitLine: { lineStyle: { color: IZGARA_RENK } },
-      axisLabel: { color: RENKLER.metinSoluk, fontFamily: MONO, formatter: '%{value}' },
+      axisLabel: {
+        color: RENKLER.metinSoluk,
+        fontFamily: GOVDE,
+        formatter: (v: number) => yuzdeMetni(v),
+      },
     },
     series: [
       {
         type: 'bar',
         barWidth: '46%',
         data: veri.map((v) => ({ value: v.oee, itemStyle: { color: oeeRenk(v.oee) } })),
-        itemStyle: { borderRadius: [6, 6, 0, 0] },
+        itemStyle: { borderRadius: [6, 6, 2, 2] },
       },
     ],
   };
@@ -132,10 +136,7 @@ export type DonutSegment = { ad: string; deger: number; renk: string };
 export function donutSecenek(segmentler: DonutSegment[]): EChartsOption {
   return {
     tooltip: {
-      trigger: 'item',
-      backgroundColor: RENKLER.yuzeyUst,
-      borderColor: RENKLER.kenarlik,
-      textStyle: { color: RENKLER.metin, fontFamily: GOVDE },
+      ...ipucu('item'),
       formatter: '{b}: {c}',
     },
     series: [
@@ -160,16 +161,11 @@ export function donutSecenek(segmentler: DonutSegment[]): EChartsOption {
 export function cizgiSecenek(veri: { zaman: string; deger: number }[]): EChartsOption {
   return {
     grid: { left: 6, right: 14, top: 18, bottom: 4, containLabel: true },
-    tooltip: {
-      trigger: 'axis',
-      backgroundColor: RENKLER.yuzeyUst,
-      borderColor: RENKLER.kenarlik,
-      textStyle: { color: RENKLER.metin, fontFamily: GOVDE },
-    },
+    tooltip: ipucu('axis'),
     xAxis: {
       type: 'category',
       data: veri.map((v) => v.zaman),
-      axisLabel: { color: RENKLER.metinSoluk, fontFamily: GOVDE, fontSize: 11 },
+      axisLabel: { color: RENKLER.metinSoluk, fontFamily: GOVDE, fontSize: 13 },
       axisLine: { lineStyle: { color: RENKLER.kenarlik } },
       axisTick: { show: false },
     },
@@ -177,16 +173,16 @@ export function cizgiSecenek(veri: { zaman: string; deger: number }[]): EChartsO
       type: 'value',
       min: 0,
       splitLine: { lineStyle: { color: IZGARA_RENK } },
-      axisLabel: { color: RENKLER.metinSoluk, fontFamily: MONO, formatter: eksenSayisi },
+      axisLabel: { color: RENKLER.metinSoluk, fontFamily: GOVDE, formatter: eksenSayisi },
     },
     series: [
       {
         type: 'line',
-        smooth: true,
+        smooth: false,
         showSymbol: false,
-        areaStyle: { opacity: 0.12, color: RENKLER.cyan },
-        lineStyle: { color: RENKLER.cyan, width: 2 },
-        itemStyle: { color: RENKLER.cyan },
+        areaStyle: { opacity: 0.12, color: RENKLER.bilgi },
+        lineStyle: { color: RENKLER.bilgi, width: 2 },
+        itemStyle: { color: RENKLER.bilgi },
         data: veri.map((v) => v.deger),
       },
     ],
@@ -201,7 +197,7 @@ export function alanSecenek(kategoriler: string[], seriler: SeriVeri[]): ECharts
   const cokSeri = seriler.length > 1;
   return {
     grid: { left: 6, right: 14, top: cokSeri ? 30 : 18, bottom: 4, containLabel: true },
-    tooltip: koyuIpucu('axis'),
+    tooltip: ipucu('axis'),
     legend: cokSeri
       ? { top: 0, right: 0, textStyle: { color: RENKLER.metinSoluk }, icon: 'roundRect' }
       : undefined,
@@ -209,7 +205,7 @@ export function alanSecenek(kategoriler: string[], seriler: SeriVeri[]): ECharts
       type: 'category',
       boundaryGap: false,
       data: kategoriler,
-      axisLabel: { color: RENKLER.metinSoluk, fontFamily: GOVDE, fontSize: 11 },
+      axisLabel: { color: RENKLER.metinSoluk, fontFamily: GOVDE, fontSize: 13 },
       axisLine: { lineStyle: { color: RENKLER.kenarlik } },
       axisTick: { show: false },
     },
@@ -217,14 +213,14 @@ export function alanSecenek(kategoriler: string[], seriler: SeriVeri[]): ECharts
       type: 'value',
       min: 0,
       splitLine: { lineStyle: { color: IZGARA_RENK } },
-      axisLabel: { color: RENKLER.metinSoluk, fontFamily: MONO, formatter: eksenSayisi },
+      axisLabel: { color: RENKLER.metinSoluk, fontFamily: GOVDE, formatter: eksenSayisi },
     },
     series: seriler.map((s, i) => {
       const renk = s.renk ?? GRAFIK_PALETI[i % GRAFIK_PALETI.length]!;
       return {
         name: s.ad,
         type: 'line',
-        smooth: true,
+        smooth: false,
         showSymbol: false,
         connectNulls: false,
         lineStyle: { color: renk, width: 2, type: s.kesikli ? 'dashed' : 'solid' },
@@ -239,8 +235,8 @@ export function alanSecenek(kategoriler: string[], seriler: SeriVeri[]): ECharts
                 x2: 0,
                 y2: 1,
                 colorStops: [
-                  { offset: 0, color: rgba(renk, 0.28) },
-                  { offset: 1, color: rgba(renk, 0) },
+                  { offset: 0, color: saydam(renk, 0.28) },
+                  { offset: 1, color: saydam(renk, 0) },
                 ],
               },
             },
@@ -254,19 +250,19 @@ export function alanSecenek(kategoriler: string[], seriler: SeriVeri[]): ECharts
 export function yiginCubukSecenek(kategoriler: string[], seriler: SeriVeri[]): EChartsOption {
   return {
     grid: { left: 6, right: 14, top: 30, bottom: 4, containLabel: true },
-    tooltip: koyuIpucu('axis'),
+    tooltip: ipucu('axis'),
     legend: { top: 0, right: 0, textStyle: { color: RENKLER.metinSoluk }, icon: 'roundRect' },
     xAxis: {
       type: 'category',
       data: kategoriler,
-      axisLabel: { color: RENKLER.metinSoluk, fontFamily: GOVDE, fontSize: 11 },
+      axisLabel: { color: RENKLER.metinSoluk, fontFamily: GOVDE, fontSize: 13 },
       axisLine: { lineStyle: { color: RENKLER.kenarlik } },
       axisTick: { show: false },
     },
     yAxis: {
       type: 'value',
       splitLine: { lineStyle: { color: IZGARA_RENK } },
-      axisLabel: { color: RENKLER.metinSoluk, fontFamily: MONO, formatter: eksenSayisi },
+      axisLabel: { color: RENKLER.metinSoluk, fontFamily: GOVDE, formatter: eksenSayisi },
     },
     series: seriler.map((s, i) => ({
       name: s.ad,
@@ -287,20 +283,20 @@ export function isiHaritaSecenek(
   xEtiketler: string[],
   yEtiketler: string[],
   veri: [number, number, number][],
-  accentRenk: string = RENKLER.cyan,
+  accentRenk: string = RENKLER.bilgi,
 ): EChartsOption {
   const enBuyuk = veri.reduce((m, v) => Math.max(m, v[2]), 0);
   return {
     grid: { left: 6, right: 10, top: 10, bottom: 40, containLabel: true },
-    tooltip: koyuIpucu('item'),
+    tooltip: ipucu('item'),
     xAxis: {
       type: 'category',
       data: xEtiketler,
       splitArea: { show: false },
       axisLabel: {
         color: RENKLER.metinSoluk,
-        fontFamily: MONO,
-        fontSize: 10,
+        fontFamily: GOVDE,
+        fontSize: 12,
       },
       axisLine: { lineStyle: { color: RENKLER.kenarlik } },
       axisTick: { show: false },
@@ -309,7 +305,7 @@ export function isiHaritaSecenek(
       type: 'category',
       data: yEtiketler,
       splitArea: { show: false },
-      axisLabel: { color: RENKLER.metinSoluk, fontFamily: GOVDE, fontSize: 11 },
+      axisLabel: { color: RENKLER.metinSoluk, fontFamily: GOVDE, fontSize: 13 },
       axisLine: { lineStyle: { color: RENKLER.kenarlik } },
       axisTick: { show: false },
     },
@@ -322,8 +318,8 @@ export function isiHaritaSecenek(
       bottom: 0,
       itemWidth: 12,
       itemHeight: 120,
-      textStyle: { color: RENKLER.metinSoluk, fontFamily: MONO, fontSize: 10 },
-      inRange: { color: [rgba(accentRenk, 0.06), rgba(accentRenk, 0.5), accentRenk] },
+      textStyle: { color: RENKLER.metinSoluk, fontFamily: GOVDE, fontSize: 12 },
+      inRange: { color: [saydam(accentRenk, 0.06), saydam(accentRenk, 0.5), accentRenk] },
     },
     series: [
       {
@@ -337,7 +333,7 @@ export function isiHaritaSecenek(
 }
 
 /** Küçük sparkline (eksen/ızgara yok) — KpiKart ve tablo hücreleri için. */
-export function sparklineSecenek(veri: number[], renk: string = RENKLER.cyan): EChartsOption {
+export function sparklineSecenek(veri: number[], renk: string = RENKLER.bilgi): EChartsOption {
   return {
     grid: { left: 1, right: 1, top: 3, bottom: 1 },
     xAxis: { type: 'category', show: false, boundaryGap: false, data: veri.map((_, i) => i) },
@@ -345,7 +341,7 @@ export function sparklineSecenek(veri: number[], renk: string = RENKLER.cyan): E
     series: [
       {
         type: 'line',
-        smooth: true,
+        smooth: false,
         showSymbol: false,
         silent: true,
         lineStyle: { color: renk, width: 1.6 },
@@ -357,8 +353,8 @@ export function sparklineSecenek(veri: number[], renk: string = RENKLER.cyan): E
             x2: 0,
             y2: 1,
             colorStops: [
-              { offset: 0, color: rgba(renk, 0.24) },
-              { offset: 1, color: rgba(renk, 0) },
+              { offset: 0, color: saydam(renk, 0.24) },
+              { offset: 1, color: saydam(renk, 0) },
             ],
           },
         },
@@ -382,13 +378,11 @@ export function paretoSecenek(veri: { ad: string; deger: number }[]): EChartsOpt
   });
   return {
     grid: { left: 6, right: 6, top: 24, bottom: 4, containLabel: true },
-    tooltip: koyuIpucu('axis'),
+    tooltip: ipucu('axis'),
     xAxis: {
       type: 'category',
       data: sirali.map((v) => v.ad),
-      // `interval: 0` 390 px'de 12 makine adını üst üste basıyordu; otomatik aralık geniş
-      // ekranda hepsini, dar ekranda sığanları gösterir (tam ad ipucunda).
-      axisLabel: { color: RENKLER.metinSoluk, fontFamily: GOVDE, fontSize: 11, hideOverlap: true },
+      axisLabel: KATEGORI_ETIKETI,
       axisLine: { lineStyle: { color: RENKLER.kenarlik } },
       axisTick: { show: false },
     },
@@ -396,21 +390,25 @@ export function paretoSecenek(veri: { ad: string; deger: number }[]): EChartsOpt
       {
         type: 'value',
         splitLine: { lineStyle: { color: IZGARA_RENK } },
-        axisLabel: { color: RENKLER.metinSoluk, fontFamily: MONO, formatter: eksenSayisi },
+        axisLabel: { color: RENKLER.metinSoluk, fontFamily: GOVDE, formatter: eksenSayisi },
       },
       {
         type: 'value',
         min: 0,
         max: 100,
         splitLine: { show: false },
-        axisLabel: { color: RENKLER.metinSoluk, fontFamily: MONO, formatter: '%{value}' },
+        axisLabel: {
+          color: RENKLER.metinSoluk,
+          fontFamily: GOVDE,
+          formatter: (v: number) => yuzdeMetni(v),
+        },
       },
     ],
     series: [
       {
         type: 'bar',
         barWidth: '52%',
-        itemStyle: { color: RENKLER.mor, borderRadius: [6, 6, 0, 0] },
+        itemStyle: { color: RENKLER.vurgu, borderRadius: [6, 6, 2, 2] },
         data: sirali.map((v) => v.deger),
       },
       {
@@ -419,8 +417,8 @@ export function paretoSecenek(veri: { ad: string; deger: number }[]): EChartsOpt
         smooth: false,
         symbol: 'circle',
         symbolSize: 6,
-        lineStyle: { color: RENKLER.uyari, width: 2 },
-        itemStyle: { color: RENKLER.uyari },
+        lineStyle: { color: RENKLER.metinSoluk, width: 2 },
+        itemStyle: { color: RENKLER.metinSoluk },
         data: kumulatif,
       },
     ],
@@ -441,6 +439,8 @@ export function kontrolKartiSecenek(girdi: {
   lcl: number;
   ihlalIndeksleri: Set<number>;
   ondalik?: number;
+  /** Çizim alanının yaklaşık yüksekliği (px); etiket aralığı buna göre hesaplanır. */
+  yukseklik?: number;
   tolerans?: { alt: number | null; ust: number | null };
   etiketler: { cl: string; ucl: string; lcl: string; alt?: string; ust?: string };
 }): EChartsOption {
@@ -453,9 +453,11 @@ export function kontrolKartiSecenek(girdi: {
     label: {
       formatter: `${ad} ${sayiSabit(y, ondalik)}`,
       color: renk,
-      fontFamily: MONO,
-      fontSize: 10,
-      position: 'insideEndTop' as const,
+      fontFamily: GOVDE,
+      fontSize: 13,
+      position: 'end' as const,
+      distance: 8,
+      offset: [0, 0] as [number, number],
     },
   });
   const cizgiler = [
@@ -477,11 +479,22 @@ export function kontrolKartiSecenek(girdi: {
   const enKucuk = Math.min(...tumY);
   const enBuyuk = Math.max(...tumY);
   const pay = (enBuyuk - enKucuk) * 0.08 || 1;
+  // Birbirine yakın sınırların etiketleri üst üste binmesin: sağ kenar boşluğunda yukarıdan aşağı
+  // en az bir satır aralıkla dizilir, çizginin kendisi yerinde kalır.
+  const pikselBasina = (girdi.yukseklik ?? 240) / (enBuyuk - enKucuk + 2 * pay);
+  let onceki = -Infinity;
+  for (const c of [...cizgiler].sort((a, b) => b.yAxis - a.yAxis)) {
+    const y = (enBuyuk + pay - c.yAxis) * pikselBasina;
+    const yer = Math.max(y, onceki + 17);
+    c.label.offset = [0, Math.round(yer - y)];
+    onceki = yer;
+  }
+  const etiketGenisligi = Math.max(...cizgiler.map((c) => c.label.formatter.length)) * 7 + 12;
   return {
     animation: false,
-    grid: { left: 6, right: 16, top: 16, bottom: 4, containLabel: true },
+    grid: { left: 6, right: etiketGenisligi, top: 16, bottom: 4, containLabel: true },
     tooltip: {
-      ...koyuIpucu('axis'),
+      ...ipucu('axis'),
       valueFormatter: (v) => (typeof v === 'number' ? sayiSabit(v, ondalik) : String(v)),
     },
     xAxis: {
@@ -489,8 +502,8 @@ export function kontrolKartiSecenek(girdi: {
       data: siralar.map(String),
       axisLabel: {
         color: RENKLER.metinSoluk,
-        fontFamily: MONO,
-        fontSize: 10,
+        fontFamily: GOVDE,
+        fontSize: 12,
       },
       axisLine: { lineStyle: { color: RENKLER.kenarlik } },
       axisTick: { show: false },
@@ -502,8 +515,8 @@ export function kontrolKartiSecenek(girdi: {
       splitLine: { lineStyle: { color: IZGARA_RENK } },
       axisLabel: {
         color: RENKLER.metinSoluk,
-        fontFamily: MONO,
-        fontSize: 10,
+        fontFamily: GOVDE,
+        fontSize: 12,
         formatter: eksenSayisi,
       },
     },
@@ -513,9 +526,9 @@ export function kontrolKartiSecenek(girdi: {
         data: degerler.map((d, i) => ({
           value: d,
           symbolSize: ihlalIndeksleri.has(i) ? 10 : 5,
-          itemStyle: { color: ihlalIndeksleri.has(i) ? RENKLER.hata : RENKLER.cyan },
+          itemStyle: { color: ihlalIndeksleri.has(i) ? RENKLER.hata : RENKLER.bilgi },
         })),
-        lineStyle: { color: RENKLER.cyan, width: 1.5 },
+        lineStyle: { color: RENKLER.bilgi, width: 1.5 },
         symbol: 'circle',
         markLine: { symbol: 'none', silent: true, data: cizgiler },
       },

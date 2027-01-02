@@ -13,3 +13,15 @@ export function riskSeviyesi(skor: number): string {
   if (skor <= 15) return 'yuksek';
   return 'cok_yuksek';
 }
+
+const SEVIYE_RENGI: Record<string, string> = {
+  dusuk: 'var(--lamba-durdu)',
+  orta: 'var(--grafik-2)',
+  yuksek: 'var(--lamba-bakimda)',
+  cok_yuksek: 'var(--lamba-ariza)',
+};
+
+/** Risk matrisi hücresinin rengi (olasılık × şiddet). */
+export function riskRengi(olasilik: number, siddet: number): string {
+  return SEVIYE_RENGI[riskSeviyesi(riskSkoru(olasilik, siddet))] ?? 'var(--lamba-durdu)';
+}

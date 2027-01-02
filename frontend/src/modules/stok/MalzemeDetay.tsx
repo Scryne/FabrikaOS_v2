@@ -6,7 +6,6 @@
  */
 
 import { useMemo, useState } from 'react';
-import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
@@ -23,19 +22,20 @@ import { App, Button, Result, Skeleton, Space, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 
+import { HalkaGrafik } from '@/components/grafik/HalkaGrafik';
 import { sayiMetni } from '@/i18n/sayi';
 import { okunamadiMi } from '@/api/sorguDurumu';
 import { DetayBekliyor } from '@/components/DetayBekliyor';
 import { DurumPim } from '@/components/DurumPim';
 import { EGrafik } from '@/components/grafik/EGrafik';
-import { alanSecenek, donutSecenek } from '@/components/grafik/grafikSecenek';
+import { alanSecenek } from '@/components/grafik/grafikSecenek';
 import { OzetSerit, type OzetMetrik } from '@/components/OzetSerit';
 import { PanelKart } from '@/components/PanelKart';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
 import { SayfaKapsayici } from '@/components/SayfaKapsayici';
 import { SunucuTablo } from '@/components/SunucuTablo';
 import { useSayfaParam } from '@/modules/ortak/useSayfaParam';
-import { RENKLER } from '@/tema/tema';
+import { GRAFIK_PALETI, RENKLER } from '@/tema/tema';
 import { useAuthStore } from '@/store/authStore';
 
 import { etiketIndir } from './siparisHooks';
@@ -50,15 +50,13 @@ import {
 import { MalzemeFormu } from './MalzemeFormu';
 import { StokHareketFormu } from './StokHareketFormu';
 
-// Stok hat rengi (hex) — OzetSerit/PanelKart + grafik gradyanı hex bekler.
-const HAT = '#2dd4bf';
 const TUR_RENK: Record<string, string> = {
-  giris: RENKLER.basari,
-  cikis: RENKLER.hata,
+  giris: RENKLER.vurgu,
+  cikis: GRAFIK_PALETI[2]!,
   duzeltme: RENKLER.uyari,
   // Depolar arası transfer toplam stoğu değiştirmez (iki bacaklı kayıt); sayım farkı düzeltmedir.
-  transfer_giris: RENKLER.mavi,
-  transfer_cikis: RENKLER.mavi,
+  transfer_giris: GRAFIK_PALETI[1]!,
+  transfer_cikis: GRAFIK_PALETI[1]!,
   sayim_duzeltme: RENKLER.uyari,
 };
 
@@ -93,11 +91,8 @@ function StokSeviyeBar({
         }}
       >
         <div>
-          <span
-            className="sayisal"
-            style={{ fontSize: 30, fontWeight: 700, letterSpacing: '-0.02em' }}
-          >
-            {mevcut.toLocaleString('tr-TR')}
+          <span className="sayisal" style={{ fontSize: 30, fontWeight: 700 }}>
+            {sayiMetni(mevcut)}
           </span>
           <span style={{ color: 'var(--metin-soluk)', fontSize: 14, marginLeft: 6 }}>{birim}</span>
         </div>
@@ -110,7 +105,7 @@ function StokSeviyeBar({
           height: 14,
           marginTop: 16,
           borderRadius: 7,
-          background: 'rgba(255,255,255,0.06)',
+          background: 'var(--ince)',
           overflow: 'hidden',
         }}
         aria-hidden="true"
@@ -120,7 +115,7 @@ function StokSeviyeBar({
             position: 'absolute',
             inset: 0,
             width: '100%',
-            background: renk,
+            background: seviye === 'normal' ? RENKLER.vurgu : renk,
             borderRadius: 7,
             transformOrigin: 'left',
             transform: `scaleX(${oranMevcut})`,
@@ -155,7 +150,7 @@ function StokSeviyeBar({
           flexWrap: 'wrap',
           gap: '8px 18px',
           marginTop: 14,
-          fontSize: 12.5,
+          fontSize: 14,
         }}
       >
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
@@ -220,11 +215,10 @@ export function MalzemeDetay() {
   const trendSecenek = useMemo(
     () =>
       alanSecenek(turev.kategoriler, [
-        { ad: t('stok.bakiye_sonrasi'), veri: turev.bakiye, renk: HAT },
+        { ad: t('stok.bakiye_sonrasi'), veri: turev.bakiye, renk: RENKLER.vurgu },
       ]),
     [turev, t],
   );
-  const turSecenek = useMemo(() => donutSecenek(turev.turSeg), [turev.turSeg]);
 
   const kolonlar: ColumnsType<StokHareketi> = [
     {
@@ -267,7 +261,7 @@ export function MalzemeDetay() {
       render: (v: string) => v || '—',
     },
     {
-      title: t('stok.son_hareketler'),
+      title: t('stok.hareket_zamani'),
       dataIndex: 'olusturma_tarihi',
       key: 'olusturma_tarihi',
       align: 'right',
@@ -277,7 +271,7 @@ export function MalzemeDetay() {
 
   if (malzeme.isPending) {
     return (
-      <SayfaKapsayici enGenis={1160}>
+      <SayfaKapsayici>
         <Skeleton active paragraph={{ rows: 6 }} />
       </SayfaKapsayici>
     );
@@ -285,7 +279,7 @@ export function MalzemeDetay() {
 
   if (!malzeme.data && okunamadiMi(malzeme.error)) {
     return (
-      <SayfaKapsayici enGenis={1160}>
+      <SayfaKapsayici>
         <DetayBekliyor sorgu={malzeme} />
       </SayfaKapsayici>
     );
@@ -311,7 +305,7 @@ export function MalzemeDetay() {
     {
       anahtar: 'mevcut',
       baslik: t('stok.mevcut'),
-      deger: m.mevcut_miktar.toLocaleString('tr-TR'),
+      deger: sayiMetni(m.mevcut_miktar),
       birim: m.birim,
       ikon: <GoldOutlined />,
       seri: turev.bakiye.length >= 2 ? turev.bakiye : undefined,
@@ -319,26 +313,26 @@ export function MalzemeDetay() {
     {
       anahtar: 'kritik',
       baslik: t('stok.kritik_esik'),
-      deger: m.kritik_stok.toLocaleString('tr-TR'),
+      deger: sayiMetni(m.kritik_stok),
       birim: m.birim,
       ikon: <AlertOutlined />,
     },
     {
       anahtar: 'giris',
       baslik: t('stok.giris'),
-      deger: turev.giris.toLocaleString('tr-TR'),
+      deger: sayiMetni(turev.giris),
       ikon: <ArrowUpOutlined />,
     },
     {
       anahtar: 'cikis',
       baslik: t('stok.cikis'),
-      deger: turev.cikis.toLocaleString('tr-TR'),
+      deger: sayiMetni(turev.cikis),
       ikon: <ArrowDownOutlined />,
     },
   ];
 
   return (
-    <SayfaKapsayici enGenis={1160}>
+    <SayfaKapsayici>
       <SayfaBaslik
         baslik={
           <Space size={12} align="center" wrap>
@@ -351,7 +345,7 @@ export function MalzemeDetay() {
             <span className="sayisal">{m.kod}</span>
             <span style={{ color: 'var(--metin-soluk)', fontWeight: 400 }}>{m.ad}</span>
             {m.kritik && (
-              <Tag color="red" variant="filled">
+              <Tag color="error" variant="filled">
                 {t('stok.kritik_rozet')}
               </Tag>
             )}
@@ -386,14 +380,11 @@ export function MalzemeDetay() {
       />
 
       <div style={{ marginBottom: 16 }}>
-        <OzetSerit metrikler={ozetMetrikler} renk={HAT} />
+        <OzetSerit metrikler={ozetMetrikler} />
       </div>
 
-      <div
-        className="pano-bento"
-        style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))' }}
-      >
-        <PanelKart baslik={t('stok.seviye')} renk={HAT} sinif="tam-yukseklik">
+      <div className="detay-izgara">
+        <PanelKart baslik={t('stok.seviye')} sinif="tam-yukseklik">
           <StokSeviyeBar
             mevcut={m.mevcut_miktar}
             kritik={m.kritik_stok}
@@ -410,17 +401,17 @@ export function MalzemeDetay() {
               borderTop: '1px solid var(--kenarlik)',
             }}
           >
-            <span style={{ fontSize: 12.5, color: 'var(--metin-soluk)' }}>
+            <span style={{ fontSize: 14, color: 'var(--metin-soluk)' }}>
               {t('stok.max')}:{' '}
               <span className="sayisal" style={{ color: 'var(--metin)' }}>
-                {m.max_stok ?? '—'}
+                {sayiMetni(m.max_stok)}
               </span>
             </span>
-            <span style={{ fontSize: 12.5, color: 'var(--metin-soluk)' }}>
+            <span style={{ fontSize: 14, color: 'var(--metin-soluk)' }}>
               {t('stok.kategori')}:{' '}
               <span style={{ color: 'var(--metin)' }}>{m.kategori || '—'}</span>
             </span>
-            <span style={{ fontSize: 12.5, color: 'var(--metin-soluk)' }}>
+            <span style={{ fontSize: 14, color: 'var(--metin-soluk)' }}>
               {t('stok.durum')}:{' '}
               <span style={{ color: m.aktif ? 'var(--basari)' : 'var(--metin-soluk)' }}>
                 {m.aktif ? t('stok.aktif') : t('stok.pasif')}
@@ -429,8 +420,8 @@ export function MalzemeDetay() {
           </div>
         </PanelKart>
 
-        <div className="genis">
-          <PanelKart baslik={t('stok.bakiye_sonrasi')} renk={HAT} sinif="tam-yukseklik">
+        <div>
+          <PanelKart baslik={t('stok.bakiye_sonrasi')} sinif="tam-yukseklik">
             {seriSorgu.isPending ? (
               <Skeleton active paragraph={{ rows: 5 }} />
             ) : turev.bos ? (
@@ -441,44 +432,18 @@ export function MalzemeDetay() {
           </PanelKart>
         </div>
 
-        <PanelKart baslik={t('stok.analiz_dagilim')} renk={HAT} sinif="tam-yukseklik">
+        <PanelKart baslik={t('stok.giris_cikis')} sinif="tam-yukseklik">
           {seriSorgu.isPending ? (
             <Skeleton active />
           ) : turev.turSeg.length === 0 ? (
             <div className="widget-bos">{t('stok.bos')}</div>
           ) : (
-            <>
-              <EGrafik secenek={turSecenek} yukseklik={180} />
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 16px', marginTop: 8 }}>
-                {turev.turSeg.map((s) => (
-                  <span
-                    key={s.ad}
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5 }}
-                  >
-                    <span
-                      style={
-                        {
-                          width: 9,
-                          height: 9,
-                          borderRadius: 3,
-                          background: s.renk,
-                        } as CSSProperties
-                      }
-                      aria-hidden="true"
-                    />
-                    <span style={{ color: 'var(--metin-soluk)' }}>{s.ad}</span>
-                    <span className="sayisal" style={{ color: 'var(--metin)' }}>
-                      {s.deger.toLocaleString('tr-TR')}
-                    </span>
-                  </span>
-                ))}
-              </div>
-            </>
+            <HalkaGrafik segmentler={turev.turSeg} etiket={t('stok.tur')} yukseklik={180} />
           )}
         </PanelKart>
 
-        <div className="genis">
-          <PanelKart baslik={t('stok.son_hareketler')} renk={HAT} sinif="tam-yukseklik">
+        <div>
+          <PanelKart baslik={t('stok.son_hareketler')} sinif="tam-yukseklik">
             <SunucuTablo<StokHareketi>
               kolonlar={kolonlar}
               veri={hareketler.data?.veri ?? []}

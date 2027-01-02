@@ -1,15 +1,32 @@
 /**
- * KPI metrik kartı — büyük mono sayı + hat renkli ikon plakası + opsiyonel dönemsel delta
- * veya alt etiket. ``renk`` modül hat renginden gelir (tema/modulKimlik.BOLUM_RENGI).
+ * Tek ölçüt: etiket, büyük sayı, isteğe bağlı değişim ve trend. ``Olcut`` gövdeyi taşır;
+ * ``KpiKart`` onu kendi kartında, ``OzetSerit`` bitişik bir şeritte gösterir.
  */
 
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons';
 import { Card } from 'antd';
 
+import { RENKLER } from '@/tema/tema';
 import { MiniTrend } from '@/components/MiniTrend';
 
-export function KpiKart({
+export type OlcutVerisi = {
+  baslik: string;
+  deger: string;
+  birim?: string;
+  ikon?: ReactNode;
+  /** Trend çizgisinin rengi; verilmezse vurgu. */
+  renk?: string;
+  /** Verilirse değişim satırı (ok + renkli metin) gösterilir; yoksa yalnız alt metin. */
+  deltaMetin?: string;
+  yon?: 'yukari' | 'asagi';
+  olumlu?: boolean;
+  altMetin?: ReactNode;
+  /** Verilirse ölçütün altında küçük trend çizilir. */
+  seri?: number[];
+};
+
+export function Olcut({
   baslik,
   deger,
   birim,
@@ -20,81 +37,43 @@ export function KpiKart({
   olumlu,
   altMetin,
   seri,
-}: {
-  baslik: string;
-  deger: string;
-  birim?: string;
-  ikon?: ReactNode;
-  /** İkon plakası hat rengi (hex/var); verilmezse vurgu mavisi. */
-  renk?: string;
-  /** Verilirse delta satırı (ok + renkli yüzde) gösterilir; yoksa yalnız alt metin. */
-  deltaMetin?: string;
-  yon?: 'yukari' | 'asagi';
-  olumlu?: boolean;
-  altMetin?: string;
-  /** Verilirse kartın altında satır-içi sparkline çizilir (modül hat renginde). */
-  seri?: number[];
-}) {
-  const deltaRenk = olumlu ? 'var(--basari)' : 'var(--hata)';
+}: OlcutVerisi) {
   return (
-    <Card size="small" styles={{ body: { padding: 18 } }}>
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'flex-start',
-          justifyContent: 'space-between',
-          gap: 8,
-        }}
-      >
-        <span style={{ color: 'var(--metin-soluk)', fontSize: 13, fontWeight: 500, marginTop: 5 }}>
-          {baslik}
-        </span>
+    <div className="olcut">
+      <span className="olcut-baslik">
         {ikon && (
-          <span
-            className="ikon-plaka kucuk"
-            aria-hidden="true"
-            style={{ '--plaka-renk': renk ?? 'var(--mavi)' } as CSSProperties}
-          >
+          <span className="olcut-ikon" aria-hidden="true">
             {ikon}
           </span>
         )}
-      </div>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 8 }}>
+        {baslik}
+      </span>
+      <span className="olcut-sayi">
         <span className="kpi-deger">{deger}</span>
-        {birim && <span style={{ color: 'var(--metin-soluk)', fontSize: 13 }}>{birim}</span>}
-      </div>
+        {birim && <span className="olcut-birim">{birim}</span>}
+      </span>
       {(deltaMetin || altMetin) && (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 7,
-            marginTop: 8,
-            fontSize: 12.5,
-          }}
-        >
+        <span className="olcut-alt">
           {deltaMetin && (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 3,
-                color: deltaRenk,
-                fontWeight: 600,
-              }}
-            >
+            <span className={olumlu ? 'olcut-delta iyi' : 'olcut-delta kotu'}>
               {yon === 'asagi' ? <ArrowDownOutlined /> : <ArrowUpOutlined />}
               {deltaMetin}
             </span>
           )}
-          {altMetin && <span style={{ color: 'var(--metin-soluk)' }}>{altMetin}</span>}
-        </div>
+          {altMetin}
+        </span>
       )}
       {seri && seri.length >= 2 && (
-        <div style={{ marginTop: 10, marginInline: -2 }}>
-          <MiniTrend seri={seri} renk={renk ?? 'var(--mavi)'} genislik="100%" yukseklik={30} />
-        </div>
+        <MiniTrend seri={seri} renk={renk ?? RENKLER.vurgu} genislik="100%" yukseklik={30} />
       )}
+    </div>
+  );
+}
+
+export function KpiKart(olcut: OlcutVerisi) {
+  return (
+    <Card size="small" className="kpi-kart" styles={{ body: { padding: 0 } }}>
+      <Olcut {...olcut} />
     </Card>
   );
 }

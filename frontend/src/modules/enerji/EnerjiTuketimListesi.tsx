@@ -9,12 +9,13 @@ import {
   ApiOutlined,
   ClockCircleOutlined,
   PlusOutlined,
-  RobotOutlined,
+  ControlOutlined,
   ThunderboltOutlined,
 } from '@ant-design/icons';
 import { Button, Card, Select } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
+import { zamanMetni } from '@/i18n/tarih';
 import { sayiMetni } from '@/i18n/sayi';
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { OzetSerit, type OzetMetrik } from '@/components/OzetSerit';
@@ -23,13 +24,11 @@ import { SayfaKapsayici } from '@/components/SayfaKapsayici';
 import { SunucuTablo } from '@/components/SunucuTablo';
 import { useSayfaParam } from '@/modules/ortak/useSayfaParam';
 import { useAuthStore } from '@/store/authStore';
-import { BOLUM_RENGI } from '@/tema/modulKimlik';
 
 import { type EnerjiOlcum, useEnerjiOlcumler, useEnerjiOzet } from './hooks';
 import { EnerjiGirisFormu } from './EnerjiGirisFormu';
 import { EnerjiTrend } from './EnerjiTrend';
 
-const HAT = BOLUM_RENGI['menu.bolum_kalite'];
 const TURLER = ['elektrik', 'dogalgaz', 'su', 'hava', 'buhar'];
 
 export function EnerjiTuketimListesi() {
@@ -64,7 +63,7 @@ export function EnerjiTuketimListesi() {
           anahtar: 'makine',
           baslik: t('enerji.kpi_makine'),
           deger: String(ozet.izlenen_makine),
-          ikon: <RobotOutlined />,
+          ikon: <ControlOutlined />,
         },
       ]
     : [];
@@ -75,7 +74,7 @@ export function EnerjiTuketimListesi() {
       dataIndex: 'zaman',
       key: 'zaman',
       sorter: true,
-      render: (v: string) => <span className="sayisal">{new Date(v).toLocaleString()}</span>,
+      render: (v: string) => <span className="sayisal">{zamanMetni(v)}</span>,
     },
     {
       title: t('enerji.enerji_turu'),
@@ -118,7 +117,7 @@ export function EnerjiTuketimListesi() {
           )
         }
       />
-      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
+      <OzetSerit metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
       <div style={{ height: 20 }} />
       <div style={{ marginBottom: 18 }}>
         <EnerjiTrend />

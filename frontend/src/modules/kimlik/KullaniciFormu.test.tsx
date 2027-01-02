@@ -11,6 +11,7 @@ vi.mock('./hooks', () => ({
   useRoller: () => ({ data: [{ id: 1, ad: 'admin', aciklama: '', izinler: [] }] }),
   useFirmaSecenekleri: () => ({ data: [{ id: 5, ad: 'Acme A.Ş.' }] }),
   useKullaniciOlustur: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useParolaBaglantisi: () => ({ mutate: vi.fn(), isPending: false }),
   useKullaniciGuncelle: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
@@ -43,7 +44,9 @@ describe('KullaniciFormu', () => {
     oturum(['kullanici:yaz', 'rol:oku']);
     render(<KullaniciFormu acik kapat={() => {}} />);
     expect(screen.getByText('Yeni kullanıcı')).toBeInTheDocument();
-    expect(screen.getByLabelText('Parola')).toBeInTheDocument();
+    // Parola isteğe bağlı: boşsa davet bağlantısı üretilir.
+    expect(screen.getByLabelText(/^Parola/)).toBeInTheDocument();
+    expect(screen.getByText(/davet bağlantısı/)).toBeInTheDocument();
     expect(screen.queryByRole('switch')).not.toBeInTheDocument();
   });
 

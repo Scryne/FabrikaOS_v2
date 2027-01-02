@@ -25,6 +25,8 @@ import type { ColumnsType } from 'antd/es/table';
 import type { Dayjs } from 'dayjs';
 import dayjs from 'dayjs';
 
+import { tarihMetni } from '@/i18n/tarih';
+import { baslat } from '@/components/baslat';
 import { OkunduysaBos } from '@/components/OkunduysaBos';
 import { OzetSerit } from '@/components/OzetSerit';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
@@ -34,7 +36,7 @@ import { useAuthStore } from '@/store/authStore';
 import { type Tatbikat, useTatbikatlar, useTatbikatOlustur } from './olgunlukHooks';
 
 const TURLER = ['yangin', 'deprem', 'tahliye', 'kimyasal', 'ilk_yardim', 'diger'];
-const tarih = (v: string | null | undefined) => (v ? dayjs(v).format('DD.MM.YYYY') : '—');
+const tarih = (v: string | null | undefined) => (v ? tarihMetni(v) : '—');
 const sure = (sn: number | null | undefined) =>
   sn === null || sn === undefined
     ? '—'
@@ -73,7 +75,7 @@ function TatbikatFormu({ acik, kapat }: { acik: boolean; kapat: () => void }) {
       okText={t('ortak.kaydet')}
       cancelText={t('ortak.iptal')}
       onCancel={kapat}
-      onOk={() => void gonder()}
+      onOk={() => baslat(gonder())}
       confirmLoading={olustur.isPending}
       destroyOnHidden
       mask={{ closable: false }}
@@ -179,7 +181,7 @@ export function Tatbikatlar() {
       dataIndex: 'sonraki_tarih',
       render: (v: string | null) =>
         v ? (
-          <Tag color={dayjs(v).isBefore(bugun) ? 'red' : 'blue'} variant="filled">
+          <Tag color={dayjs(v).isBefore(bugun) ? 'error' : 'default'} variant="filled">
             {tarih(v)}
           </Tag>
         ) : (

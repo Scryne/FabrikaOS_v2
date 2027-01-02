@@ -22,11 +22,11 @@ export type Gecerlilik =
   'gecerli' | 'yaklasiyor' | 'gecmis' | 'kalibrasyonsuz' | 'kullanim_disi' | 'hurda';
 
 export const GECERLILIK_RENK: Record<Gecerlilik, string> = {
-  gecerli: 'green',
-  yaklasiyor: 'gold',
-  gecmis: 'red',
+  gecerli: 'success',
+  yaklasiyor: 'warning',
+  gecmis: 'error',
   kalibrasyonsuz: 'default',
-  kullanim_disi: 'red',
+  kullanim_disi: 'error',
   hurda: 'default',
 };
 

@@ -2,7 +2,7 @@
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-async-009688?logo=fastapi&logoColor=white)
-![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%20%2B%20TimescaleDB-336791?logo=postgresql&logoColor=white)
@@ -16,38 +16,31 @@ lisanslanabilir**. Operatör bir olayı saniyeler içinde görüp aksiyona dön�
 dağınık tablolar yerine tek panodan tesisi yönetir.
 
 > Bu depo, `FabrikaOS_Proje_Plani.pdf` şartnamesinin **faz-faz, TDD-disiplinli** uygulamasıdır.
-> Tam yol haritası (8 faz / 33 sprint + mobil M0–M5, kabul kriterleri + DoD):
+> Tam yol haritası (faz ve sprint planı, kabul kriterleri):
 > **[`docs/yol-haritasi.md`](docs/yol-haritasi.md)**. Ürün/marka çerçevesi: [`PRODUCT.md`](PRODUCT.md).
 
 ---
 
 ## Durum
 
-**Faz 0–4 ✅ · Faz 4B (Vitrin Bütünlüğü) ✅ · Faz 6'dan S23 (kurumsal güvenlik & uyum) ve S24
-(MES derinleşmesi) ✅.** S25 (tedarik zinciri) tasarımı hazır ([ADR-0024](docs/adr/0024-tedarik-zinciri-derinlesmesi.md)),
-kodlanmadı. Faz 5'in operasyon sprintleri (gözlemlenebilirlik, DR, UAT, GA `v1.0.0`) bilinçli
-olarak açık: ürün bir portföy/ürün geliştirme çalışması, canlı müşterisi yok.
+Yol haritasındaki **bütün web fazları kodlandı** (S1–S32). Açık kalanlar dışarıya bağlı: pilot
+müşteri (S21), kullanıcı kabul testi ve `v1.0.0` (S22). Ürün bir geliştirme çalışmasıdır, canlı
+müşterisi yoktur. Mobil uygulama (M0–M5) kapsam dışıdır.
 
-| Sprint | Konu | Durum |
-|---|---|---|
-| S1–S2 | Çekirdek + çok kiracılılık + kimlik/RBAC | ✅ |
-| S3–S7 | Üretim/OEE, iş emri/bakım, SPA, ekranlar, gerçek zaman (WebSocket + Redis pub/sub) | ✅ |
-| S8 | Edge & Ingestion (MQTT + store-and-forward + cihaz yönetimi) | ✅ |
-| S9–S12 | Stok/satınalma, kalite (tam CAPA)/enerji, İSG/İK (KVKK), CRM/sözleşme/talep, DYS (MinIO) | ✅ |
-| S13–S15 | AI/ML çekirdeği, analitik + async PDF/Excel rapor, dijital ikiz + kiosk | ✅ |
-| S16–S18 | Abonelik/entitlement, platform admin paneli, dış portal + imzalı webhook + API anahtarı | ✅ |
-| S-VB | Bildirim merkezi, SLA, operatör eşleştirme, tedarikçi skoru, coğrafi harita, takvim | ✅ |
-| S23 | 2FA, OIDC SSO (PKCE), oturum yönetimi, denetim kaydı, KVKK self-servis ihraç/anonimleştirme | ✅ |
-| S24 | Vardiya, duruş + Pareto, ürün/reçete (BOM), lot izlenebilirliği, MTBF/MTTR | ✅ |
-| S25 | Tedarik zinciri derinleşmesi (depo/lokasyon, sayım, barkod, satınalma siparişi) | 📐 tasarım |
-| S19–S22 | Gözlemlenebilirlik, DR, UAT, GA `v1.0.0` | ⬜ |
-| S26–S32, M0–M5 | QMS/İK tamamlama, finans, APS, ESG, "FabrikaOS Saha" mobil | ⬜ planlı |
+| Alan | Kapsam |
+|---|---|
+| Temel | Çok kiracılılık, kimlik ve roller, gerçek zamanlı güncelleme |
+| Üretim | OEE, iş emri, bakım, vardiya ve duruş, reçete, lot izlenebilirliği, üretim planlama, saha cihazları |
+| Stok ve satınalma | Depo ve lokasyon, sayım, talep, onay, sipariş, kısmi teslim, tedarikçi skoru |
+| Kalite, enerji, ESG | Kontrol planı ve SPC, kalibrasyon, CAPA, enerji, karbon |
+| İSG ve İK | Kaza, risk, tatbikat, eğitim, izin, zimmet, sertifika, organizasyon şeması |
+| Ticari ve finans | Firma, sözleşme, talep, satış siparişi ve MRP, cari, fatura, çok para birimli ödeme, maliyet |
+| Platform | Abonelik, kiracı yönetimi, dış portal, imzalı webhook, API anahtarı, 2FA, SSO, KVKK ihracı |
 
-**Kalite kapısı (2027-01-01):** **980+ backend** testi (birim + gerçek PostgreSQL/
-TimescaleDB entegrasyon) + **294 frontend** testi (Vitest + RTL) · `ruff` + `mypy` · `tsc --strict`
-+ ESLint + Prettier · `pip-audit` ve `npm audit` (yüksek/kritik açık = kırmızı). Playwright E2E
-(canlı güncelleme) yerelde, çalışan yığın ister. Korunan **7 kritik test ailesi**: tenant
-izolasyonu, provizyonlama, RBAC, OEE hesaplama, AI çıktısı, migrasyon fan-out, KVKK ihraç/silme.
+**Kalite kapısı (2027-01-02):** 976 arka uç testi (birim + gerçek PostgreSQL/TimescaleDB) ·
+342 ön yüz testi (Vitest + RTL) · 6 uçtan uca test (Playwright, çalışan yığın ister) · `ruff`,
+`mypy`, `tsc --strict`, ESLint, Prettier · `pip-audit` ve `npm audit`. Korunan kritik test aileleri:
+kiracı izolasyonu, provizyon, yetki, OEE hesabı, yapay zekâ çıktısı, göç dağıtımı, KVKK ihraç/silme.
 
 ---
 
@@ -56,13 +49,13 @@ izolasyonu, provizyonlama, RBAC, OEE hesaplama, AI çıktısı, migrasyon fan-ou
 | | |
 |---|---|
 | ![Yönetim panosu](docs/ekranlar/02-yonetim-panosu.webp) | ![Lot izlenebilirliği](docs/ekranlar/03-lot-izlenebilirligi.webp) |
-| **Yönetim panosu** — canlı OEE, stok, satınalma, kalite, İSG tek ekranda | **Lot izlenebilirliği** — iş emri → BOM tüketimi → üretim kaydı |
+| **Yönetim panosu** — önce durum cümlesi, sonra karar bekleyenler, sonra modüller | **Lot izlenebilirliği** — iş emri → BOM tüketimi → üretim kaydı |
 | ![Duruş Pareto](docs/ekranlar/04-durus-pareto.webp) | ![Kiosk](docs/ekranlar/05-kiosk.webp) |
 | **Duruş Pareto'su** — kayıp dakikaların %80'ini hangi nedenler yapıyor | **Kiosk** — saha büyük ekranı, kabuksuz, canlı |
 | ![Dijital ikiz](docs/ekranlar/08-dijital-ikiz.webp) | ![Platform yönetimi](docs/ekranlar/11-platform-tenant.webp) |
-| **Dijital ikiz** — tesis şeması üzerinde canlı makine durumu | **Platform paneli** — tenant yaşam döngüsü, modül hakları, KVKK ihracı |
+| **Dijital ikiz** — yerleşim planında canlı makine durumu (koyu tema) | **Platform paneli** — firma yaşam döngüsü, modül hakları, KVKK ihracı |
 | ![Landing](docs/ekranlar/01-landing.webp) | ![Mobil](docs/ekranlar/13-mobil-pano.webp) |
-| **Tanıtım sayfası** | **Mobil** — 390 px'de taşmasız kabuk |
+| **Tanıtım sayfası** | **Mobil** — 390 px, koyu tema |
 
 ---
 
@@ -80,8 +73,8 @@ izolasyonu, provizyonlama, RBAC, OEE hesaplama, AI çıktısı, migrasyon fan-ou
   kapsam kısıtlı API anahtarı (`/entegrasyon/*`), firma-kapsamlı dış self-servis portal.
 - **Zekâ katmanı** — kestirimci bakım / anomali / OEE / stok tahmini (sürümlü model
   artefaktları), modüller-arası KPI analitiği, async PDF/XLSX raporlama.
-- **İmza ekranlar** — dijital ikiz (SVG tesis şeması, sürükle-yerleştir + canlı LED) ve
-  kabuksuz kiosk büyük ekranı.
+- **İmza ekranlar** — dijital ikiz (yerleşim planı, sürükle-yerleştir, canlı durum) ve
+  kabuksuz kiosk büyük ekranı. Arayüz açık ve koyu temalı, Türkçe ve İngilizcedir.
 - **KVKK-önce tasarım** — TC maskeleme sunucuda, kişisel veri minimizasyonu, tam-şema ihracı,
   audit trail (kim-ne-ne zaman).
 
@@ -89,19 +82,19 @@ izolasyonu, provizyonlama, RBAC, OEE hesaplama, AI çıktısı, migrasyon fan-ou
 
 ## Kapsam — modül haritası (menü bölümü bazında)
 
-Ürün, tenant tarafında **22 iş modülü** + ayrık platform kontrol düzlemi içerir. Ekran-ekran
-UI sözleşmesi: [`uiplani.md`](uiplani.md) (UI/UX Master Planı v2).
+Ekran ekran işlev dökümü: [`docs/arayuz-islev-envanteri.md`](docs/arayuz-islev-envanteri.md).
 
 | Bölüm | Modüller / ekranlar | Öne çıkanlar |
 |---|---|---|
 | **Genel** | 360° Yönetim Panosu | KPI şeridi + canlı OEE/durum + uyarı akışı |
-| **Üretim** | Makineler, Üretim Verileri, İş Emirleri, Dijital İkiz, Saha Cihazları, Bakım | OEE (saf hesap), iş emri durum makinesi + outbox, edge/MQTT ingestion |
+| **Üretim** | Makineler, Üretim Verileri, İş Emirleri, Üretim Planı, Ürün & Reçete, Vardiya & Duruş, İzlenebilirlik, Dijital İkiz, Saha Cihazları, Bakım | OEE (saf hesap), iş emri durum makinesi + outbox, edge/MQTT ingestion |
 | **Stok & Satınalma** | Malzemeler, Stok Hareketleri, Kritik Stok, Satınalma Talepleri | Tutulan bakiye + `FOR UPDATE`, kenar-tetikli `stok.kritik`, çok-kalemli onay (görev ayrımı) |
 | **Kalite & Enerji** | Kalite Kontrolleri, Uygunsuzluklar (Tam CAPA), Enerji | 6 aşamalı CAPA durum makinesi, enerji hypertable + continuous aggregate trend |
 | **İSG & İK** | İş Kazaları, Risk Değerlendirmeleri, Personeller, İzin Talepleri, Fazla Mesai, Zimmet, Sertifika | 5×5 risk matrisi (sunucuda skor), KVKK TC maskeleme, izin onay akışı (`ik:onay`) |
 | **Ticari** | Firmalar (CRM), Sözleşmeler, Talepler, Ticari Pano | Oto kod (`SZ-`/`TL-`), yaklaşan sözleşme kenar-tetiği, durum makineleri |
 | **Doküman & Duyuru** | Belgeler (DYS), Duyurular | Sürümlü belge (append-only, **MinIO** tenant-izole nesne), `duyuru.yeni` realtime |
 | **Zekâ** | AI Tahminleri, Analitik Pano, Raporlar | Sürümlü model artefaktları, modüller-arası KPI, async rapor (202 → MinIO → indir) |
+| **Finans** | Finans özeti, Faturalar, Cari hesaplar, Ödemeler | Para birimi başına bakiye, vade yaşı, ters kayıtla iptal |
 | **Yönetim** | Kullanıcılar, Abonelik & Modüller, Webhooklar, Dış Portal, Platform Admin | Entitlement matrisi, imzalı webhook + teslimat günlüğü, API anahtarları |
 
 ---
@@ -116,10 +109,10 @@ UI sözleşmesi: [`uiplani.md`](uiplani.md) (UI/UX Master Planı v2).
 - **Gerçek zaman:** FastAPI WebSocket + Redis pub/sub, tenant-kapsamlı kanallar (`tenant:<slug>:olaylar`)
 - **Saha:** MQTT + Edge Gateway (simülatör + OPC-UA/Modbus iskeleti) + store-and-forward
 - **Entegrasyon:** transactional outbox (`giden_olaylar`) → imzalı webhook relay (ayrı süreç) + API anahtarı
-- **Frontend:** React 18 + TypeScript (strict) + Vite 8 + Ant Design v5 (özel koyu tema) + ECharts 6 + TanStack Query
+- **Frontend:** React 19 + TypeScript (strict) + Vite 8 + Ant Design 6 (açık ve koyu tema) + ECharts 6 + TanStack Query
 - **Kimlik:** OAuth2/JWT + RBAC, argon2id, rotasyonlu refresh (Redis iptal listesi); ayrık platform kimlik düzlemi
 
-Mimari kararların gerekçeleri: [`docs/adr/`](docs/adr/) (**ADR-0001 … ADR-0024**).
+Mimari kararların gerekçeleri: [`docs/adr/`](docs/adr/) (ADR-0001 … ADR-0051).
 
 ## Dizin yapısı
 
@@ -133,16 +126,14 @@ backend/app/
   platform/         # ayrık control-plane: platform yöneticisi, tenant yaşam döngüsü, KVKK ihracı
   kimlik/           # tenant kimlik & RBAC: Kullanici/Rol/Izin + /kimlik, /kullanicilar
   ingestion/        # MQTT → tenant şemasına idempotent yazım (bulut worker)
-  modules/          # 22 iş modülü: uretim, isemri, bakim, saha, ikiz, stok, kalite,
-                    #   enerji, isg, ik, crm, sozlesme, talep, ticari, dys, duyuru,
-                    #   ai, analitik, rapor, abonelik, entegrasyon, dis
+  modules/          # iş modülleri (üretim, stok, kalite, İK, finans, planlama, ESG …)
 backend/migrations/ # Alembic iki ağaç: public/ + tenant/ (fan-out)
 backend/scripts/    # provizyon, seed (demo_verisi), entitlement, webhook_relay, bildirim_uretici, platform yönetici
 backend/tests/      # birim + entegrasyon testleri (7 kritik test ailesi)
 edge/               # Edge Gateway Agent (bağımsız paket: sürücü + store-and-forward + MQTT)
 frontend/src/       # api, components, layouts, modules, store, i18n, tema, routes
 frontend/e2e/       # Playwright E2E (gerçek-zaman canlı güncelleme)
-docs/adr/           # mimari karar kayıtları (0001–0024)
+docs/adr/           # mimari karar kayıtları
 docs/superpowers/   # sprint-başına detaylı tasarım (specs/) + TDD uygulama planları (plans/)
 docs/yol-haritasi.md, uiplani.md, mobilplani.md, docs/veri-sozlugu.md
 docker-compose.yml  # api, ingestion, bildirim, webhook-relay, db (timescale), redis, minio, mqtt, traefik
@@ -179,7 +170,7 @@ npm run dev                 # http://localhost:5173
 ```
 - Giriş: `/giris` · Uygulama: korunan rotalar (RBAC + entitlement'a göre menü)
 - Tasarım önizleme (yalnız DEV, backend gerektirmez): `/onizleme` — KPI / OEE / pano
-- Görsel sistem: **nötr antrasit koyu tema, mavi yalnızca vurgu** (bkz. [`DESIGN.md`](DESIGN.md))
+- Görsel sistem: nötr zemin, tek kobalt vurgu, açık ve koyu tema ([`DESIGN.md`](DESIGN.md))
 
 ### Demo tenant (seed sonrası)
 ```bash
@@ -310,7 +301,7 @@ olmadan güncellenir. REST/CSV ile de gönderilebilir: `POST /api/v1/saha/olcuml
 - **RBAC:** Türkçe `kaynak:eylem` izin sözlüğü; her uçta `Depends(izin_gerekli("..."))`;
   entitlement kapısı `Depends(modul_gerekli("..."))`
 - **Commit:** Conventional Commits · **Dallanma:** trunk-based · **Sürüm:** SemVer
-- **Mimari kararlar:** [`docs/adr/NNNN-*.md`](docs/adr/) (**0001–0024**)
+- **Mimari kararlar:** [`docs/adr/NNNN-*.md`](docs/adr/) 
 
 ## Dokümantasyon
 
@@ -318,10 +309,12 @@ olmadan güncellenir. REST/CSV ile de gönderilebilir: `POST /api/v1/saha/olcuml
 |---|---|
 | [`docs/yol-haritasi.md`](docs/yol-haritasi.md) | 8 faz / 33 sprint (+ mobil) — kapsam, kabul kriteri, DoD, geçiş kapıları |
 | [`PRODUCT.md`](PRODUCT.md) | Ürün amacı, kullanıcılar, marka kişiliği, tasarım ilkeleri |
-| [`DESIGN.md`](DESIGN.md) | Görsel sistem — token'lar, hat rengi kimliği, bileşen desenleri |
-| [`uiplani.md`](uiplani.md) | UI/UX Master Planı v2 — tam site haritası + modül-modül ekran spec'leri |
+| [`DESIGN.md`](DESIGN.md) | Görsel sistem — iki temanın token'ları, renk kuralı, bileşenler |
+| [`docs/arayuz-islev-envanteri.md`](docs/arayuz-islev-envanteri.md) | Ekran ekran işlev, rol ve uç dökümü |
+| [`docs/kilavuz/`](docs/kilavuz/) | Kullanıcı el kitabı, yönetici kılavuzu |
+| [`uiplani.md`](uiplani.md) | İlk arayüz planı (2026-07, tarihsel) |
 | [`mobilplani.md`](mobilplani.md) | "FabrikaOS Saha" mobil master planı (Faz 8 / M0–M5) |
-| [`docs/adr/`](docs/adr/) | Mimari karar kayıtları (0001–0024) |
+| [`docs/adr/`](docs/adr/) | Mimari karar kayıtları |
 | [`docs/superpowers/specs/`](docs/superpowers/specs/) | Sprint-başına kodlanmaya hazır tasarım belgeleri |
 | [`docs/veri-sozlugu.md`](docs/veri-sozlugu.md) | Veri sözlüğü — kavram ↔ identifier ↔ tablo/kolon |
 
@@ -336,12 +329,12 @@ Sprint-sprint kapsam, kabul kriterleri, DoD ve geçiş kapıları: **[`docs/yol-
 
 ## Nasıl geliştirildi
 
-FabrikaOS baştan sona yapay zekâ ile, ama disiplinle kuruldu: 173 commit'in 172'si Claude ortak
-yazarlı. Hız modelden, doğruluk süreçten geldi:
+FabrikaOS baştan sona yapay zekâ ile, ama disiplinle kuruldu: commit'lerin büyük çoğunluğu
+Claude ortak yazarlıdır. Hız modelden, doğruluk süreçten geldi:
 
 - **Şartname → ADR → spec → plan → TDD.** Her sprint bir tasarım belgesiyle
   ([`docs/superpowers/specs/`](docs/superpowers/specs/)) ve adım adım uygulama planıyla
-  ([`plans/`](docs/superpowers/plans/)) başladı ve TDD ile uygulandı; mimari kararlar 24 ADR'de
+  ([`plans/`](docs/superpowers/plans/)) başladı ve TDD ile uygulandı; mimari kararlar ADR'lerde
   gerekçesiyle kayıtlı.
 - **Riskli kurallar testle kilitlendi.** Tenant izolasyonu, `search_path` sızıntısı, RBAC görev
   ayrımı, KVKK imha sırası gibi "yanlış olursa veri sızar" kuralları için ayrı test aileleri var;
@@ -359,9 +352,6 @@ yazarlı. Hız modelden, doğruluk süreçten geldi:
 
 ## Güvenlik notları
 
-- Kalan bilinen açık: `react-router` 6 için iki orta seviye uyarı (backslash ile açık yönlendirme,
-  SSR hidrasyonu). Uygulama SPA'dır (SSR yok) ve tüm yönlendirmeler sabit iç yollara gider
-  (`/pano`, `/giris`); kullanıcı kontrollü hedef yoktur. Düzeltme v7'ye geçiş ister, planlıdır.
 - WebSocket kimliği tarayıcı kısıtı gereği sorgu parametresinde taşınır; log akışında
   `token=` değerleri maskelenir.
 

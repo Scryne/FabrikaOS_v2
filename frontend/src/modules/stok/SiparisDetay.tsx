@@ -34,6 +34,9 @@ import {
 import type { ColumnsType } from 'antd/es/table';
 import dayjs, { type Dayjs } from 'dayjs';
 
+import { paraBicim } from '@/modules/finans/hooks';
+import { tarihMetni, zamanMetni } from '@/i18n/tarih';
+import { sayiMetni } from '@/i18n/sayi';
 import { okunamadiMi } from '@/api/sorguDurumu';
 import { DetayBekliyor } from '@/components/DetayBekliyor';
 import { BosDurum } from '@/components/BosDurum';
@@ -57,9 +60,7 @@ import {
 } from './siparisHooks';
 
 function tarih(v: string | null, saat = false): string {
-  if (!v) return '—';
-  const d = new Date(v);
-  return saat ? d.toLocaleString('tr-TR') : d.toLocaleDateString('tr-TR');
+  return saat ? zamanMetni(v) : tarihMetni(v);
 }
 
 export function SiparisDetay() {
@@ -148,7 +149,7 @@ export function SiparisDetay() {
             size="small"
             showInfo={false}
             aria-label={t('siparis.teslim_ilerleme', { kod: k.malzeme_kod })}
-            strokeColor={k.kalan_miktar === 0 ? RENKLER.basari : RENKLER.mavi}
+            strokeColor={RENKLER.vurgu}
           />
         </div>
       ),
@@ -159,7 +160,7 @@ export function SiparisDetay() {
       align: 'right',
       responsive: ['md'],
       render: (v: number | null) => (
-        <span className="sayisal">{v != null ? v.toLocaleString('tr-TR') : '—'}</span>
+        <span className="sayisal">{v != null ? sayiMetni(v) : '—'}</span>
       ),
     },
   ];
@@ -192,7 +193,7 @@ export function SiparisDetay() {
       ),
     },
     {
-      title: '',
+      title: <span className="gorunmez">{t('ortak.islemler')}</span>,
       key: 'isaret',
       align: 'right',
       render: (_v, k) => (
@@ -203,7 +204,7 @@ export function SiparisDetay() {
             </Tag>
           )}
           {k.hizli_kabulden && (
-            <Tag color="blue" variant="filled">
+            <Tag color="default" variant="filled">
               {t('siparis.hizli_kabulden')}
             </Tag>
           )}
@@ -219,7 +220,7 @@ export function SiparisDetay() {
   const iadeAc = (teslim: Teslim) => setIadeTeslim(teslim);
 
   return (
-    <SayfaKapsayici enGenis={1080}>
+    <SayfaKapsayici>
       <SayfaBaslik
         baslik={
           <Space size={12} align="center" wrap>
@@ -298,10 +299,7 @@ export function SiparisDetay() {
                 )}
               </Descriptions.Item>
               <Descriptions.Item label={t('siparis.tutar')}>
-                <span className="sayisal">
-                  {s.toplam_tutar.toLocaleString('tr-TR', { maximumFractionDigits: 2 })}{' '}
-                  {s.para_birimi}
-                </span>
+                <span className="sayisal">{paraBicim(s.toplam_tutar, s.para_birimi)}</span>
               </Descriptions.Item>
               <Descriptions.Item label={t('siparis.teslim')}>
                 <span className="sayisal">%{Math.round(s.teslim_orani * 100)}</span>

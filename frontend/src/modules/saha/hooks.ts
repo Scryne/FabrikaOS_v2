@@ -3,14 +3,17 @@
  * Anahtarlar olayIsle.ts ile birebir aynıdır (canlı ``son_gorulme`` için invalidate edilir).
  */
 
-import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { App } from 'antd';
 
-import { istek, PREFIX } from '@/api/client';
+import { ApiHata, istek, PREFIX } from '@/api/client';
 import type { SayfaParam } from '@/api/sayfalama';
 import type { components } from '@/api/types.gen';
 import { useSayfaliSorgu } from '@/modules/ortak/useSayfaliSorgu';
 
 export type Cihaz = components['schemas']['CihazCevapDTO'];
+export type CihazOlustur = components['schemas']['CihazOlusturDTO'];
 export type SahaOzet = components['schemas']['SahaOzetDTO'];
 
 export const SAHA_ANAHTAR = {
@@ -27,5 +30,21 @@ export function useSahaOzet() {
   return useQuery({
     queryKey: SAHA_ANAHTAR.ozet,
     queryFn: () => istek<SahaOzet>('GET', `${PREFIX}/saha/ozet`),
+  });
+}
+
+export function useCihazOlustur() {
+  const qc = useQueryClient();
+  const { message } = App.useApp();
+  const { t } = useTranslation();
+  return useMutation({
+    mutationFn: (govde: CihazOlustur) => istek<Cihaz>('POST', `${PREFIX}/saha/cihazlar`, govde),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: SAHA_ANAHTAR.cihazlar });
+      void qc.invalidateQueries({ queryKey: SAHA_ANAHTAR.ozet });
+      message.success(t('saha.cihaz_eklendi'));
+    },
+    onError: (hata: unknown) =>
+      void message.error(hata instanceof ApiHata ? hata.message : t('ortak.hata_baslik')),
   });
 }

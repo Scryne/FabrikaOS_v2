@@ -17,6 +17,7 @@ import { Button, Card, Empty, Skeleton, Space } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 
+import { tarihMetni } from '@/i18n/tarih';
 import { satirAc } from '@/components/satirAc';
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { useDerinKayit } from '@/modules/ortak/useDerinKayit';
@@ -30,21 +31,18 @@ import { SunucuTablo } from '@/components/SunucuTablo';
 import { VeriKart } from '@/components/VeriKart';
 import { useSayfaParam } from '@/modules/ortak/useSayfaParam';
 import { useAuthStore } from '@/store/authStore';
-import { BOLUM_RENGI } from '@/tema/modulKimlik';
 import { RENKLER } from '@/tema/tema';
 
 import { type SatinalmaTalebi, useSatinalmaOzet, useTalepler, useTalepPano } from './hooks';
 import { SatinalmaTalepDetay } from './SatinalmaTalepDetay';
 import { SatinalmaTalepFormu } from './SatinalmaTalepFormu';
 
-const HAT = BOLUM_RENGI['menu.bolum_stok'];
-
 const DURUM_RENK: Record<string, string> = {
   taslak: RENKLER.metinSoluk,
-  onay_bekliyor: RENKLER.mavi,
+  onay_bekliyor: RENKLER.vurgu,
   onaylandi: RENKLER.basari,
   reddedildi: RENKLER.hata,
-  iptal: '#4b4b52',
+  iptal: 'var(--lamba-durdu)',
 };
 const BOARD_DURUMLAR = ['taslak', 'onay_bekliyor', 'onaylandi', 'reddedildi'];
 const TalepPim = pimUret(DURUM_RENK, 'satinalma.durum_');
@@ -110,7 +108,7 @@ export function SatinalmaTalepListesi() {
       dataIndex: 'olusturma_tarihi',
       key: 'olusturma_tarihi',
       align: 'right',
-      render: (v: string) => <span className="sayisal">{dayjs(v).format('DD.MM.YYYY')}</span>,
+      render: (v: string) => <span className="sayisal">{tarihMetni(v)}</span>,
     },
   ];
 
@@ -137,7 +135,7 @@ export function SatinalmaTalepListesi() {
         }
       />
 
-      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
+      <OzetSerit metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
 
       <div style={{ height: 20 }} />
 

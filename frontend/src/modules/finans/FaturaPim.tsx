@@ -5,10 +5,10 @@ import { RENKLER } from '@/tema/tema';
 
 const FATURA_DURUM_RENK: Record<string, string> = {
   taslak: RENKLER.metinSoluk,
-  onay_bekliyor: RENKLER.mavi,
+  onay_bekliyor: RENKLER.vurgu,
   kesildi: RENKLER.uyari,
   kapandi: RENKLER.basari,
-  iptal: '#4b4b52',
+  iptal: 'var(--lamba-durdu)',
 };
 
 export const FaturaPim = pimUret(FATURA_DURUM_RENK, 'finans.durum_');

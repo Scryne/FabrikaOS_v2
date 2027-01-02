@@ -1,22 +1,22 @@
 /**
- * Uygulama kabuğu — bölümlü sol kenar çubuğu (RBAC filtreli menü + hat renkli grup başlıkları
- * + alt tenant kartı) + üst bar (arama, saat, canlı durum, dil, bildirim, kullanıcı+rol) +
- * içerik (Outlet). Modül ikonları/renkleri tek kaynaktan: tema/modulKimlik.
+ * Uygulama kabuğu: solda RBAC + modül süzgeçli menü, üstte arama ve araçlar, altında sayfa.
+ * Dar ekranda menü soldan açılan çekmeceye iner. Sayfa ikonları tek kaynaktan gelir:
+ * tema/modulKimlik.
  */
 
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
-  DownOutlined,
+  CloseOutlined,
   GlobalOutlined,
   LogoutOutlined,
+  MenuOutlined,
+  MoreOutlined,
   SearchOutlined,
-  UserOutlined,
 } from '@ant-design/icons';
-import { Avatar, Dropdown, Layout, Menu } from 'antd';
-import type { CSSProperties } from 'react';
-import type { MenuProps, MenuRef } from 'antd';
+import { Drawer, Dropdown } from 'antd';
+import type { MenuProps } from 'antd';
 
 import { VeriDurumSeridi } from '@/components/VeriDurumSeridi';
 import { useSekmeBasligi } from '@/components/sekmeBasligi';
@@ -24,14 +24,17 @@ import { SayfaYukleniyor } from '@/components/SayfaYukleniyor';
 import { cikisYap } from '@/api/kimlik';
 import { cozumleTenant } from '@/api/tenant';
 import { KomutPaleti } from '@/components/KomutPaleti';
-import { LogoIsareti } from '@/components/Marka';
+import { Marka } from '@/components/Marka';
+import { TemaDugmesi } from '@/components/TemaDugmesi';
 import { DILLER, dilDegistir } from '@/i18n';
 import { gorunurMenu, MENU } from '@/layouts/menu';
+import { YanMenu } from '@/layouts/YanMenu';
 import { useModulAcik } from '@/modules/abonelik/hooks';
 import { BildirimZili } from '@/modules/bildirim/BildirimZili';
 import { useGercekZaman } from '@/modules/ortak/gercekZamanBaglam';
 import { useAuthStore } from '@/store/authStore';
-import { BOLUM_RENGI, MENU_IKONLARI } from '@/tema/modulKimlik';
+
+import './kabuk.css';
 
 function basharfler(ad: string): string {
   return (
@@ -41,11 +44,11 @@ function basharfler(ad: string): string {
       .filter(Boolean)
       .slice(0, 2)
       .join('')
-      .toUpperCase() || '?'
+      .toLocaleUpperCase('tr-TR') || '?'
   );
 }
 
-/** Üst bar saati — kontrol odası bağlamı (dakika hassasiyeti; 15 sn'de bir tazelenir). */
+/** Saat (dakika hassasiyeti; 15 sn'de bir tazelenir). */
 function BarSaat() {
   const { i18n } = useTranslation();
   const [simdi, setSimdi] = useState(() => new Date());
@@ -53,7 +56,7 @@ function BarSaat() {
     const sayac = setInterval(() => setSimdi(new Date()), 15_000);
     return () => clearInterval(sayac);
   }, []);
-  const tarih = new Intl.DateTimeFormat(i18n.language, { day: '2-digit', month: 'short' }).format(
+  const tarih = new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'short' }).format(
     simdi,
   );
   const saat = new Intl.DateTimeFormat(i18n.language, {
@@ -61,11 +64,8 @@ function BarSaat() {
     minute: '2-digit',
   }).format(simdi);
   return (
-    <span
-      className="sayisal bar-saat"
-      style={{ color: 'var(--metin-soluk)', fontSize: 12.5, whiteSpace: 'nowrap' }}
-    >
-      {tarih} · {saat}
+    <span className="sayisal bar-saat">
+      {tarih} {saat}
     </span>
   );
 }
@@ -86,6 +86,7 @@ export function UygulamaKabugu() {
   const izinler = useAuthStore((s) => s.izinler);
   const { bagli } = useGercekZaman();
   const [paletAcik, setPaletAcik] = useState(false);
+  const [cekmeceAcik, setCekmeceAcik] = useState(false);
 
   // Global ⌘K / Ctrl+K → komut paletini aç (form alanında da çalışır).
   useEffect(() => {
@@ -110,25 +111,6 @@ export function UygulamaKabugu() {
     () => gorunurMenu(MENU, (izin) => izinler.has(izin), modulAcik),
     [izinler, modulAcik],
   );
-
-  // Bölümlere göre grupla (sidebar grup başlıkları — hat rengi noktası ile).
-  const menuOgeleri: MenuProps['items'] = useMemo(() => {
-    const bolumler = [...new Set(gorunur.map((o) => o.bolum))];
-    return bolumler.map((b) => ({
-      type: 'group' as const,
-      key: b,
-      label: (
-        <span className="menu-grup" style={{ '--hat': BOLUM_RENGI[b] } as CSSProperties}>
-          <i className="hat-nokta" aria-hidden="true" />
-          {t(b)}
-        </span>
-      ),
-      children: gorunur
-        .filter((o) => o.bolum === b)
-        .map((o) => ({ key: o.yol, icon: MENU_IKONLARI[o.anahtar], label: t(o.etiketAnahtari) })),
-    }));
-  }, [gorunur, t]);
-
   // Menüde kendi öğesi olmayan alt ekranlar üst ekranlarının öğesine bağlanır (menü vurgusu ve
   // sekme başlığı): SPC kartı kontrol planının, vardiya görünümü vardiya & duruşun altında.
   const yolAdi = ALT_EKRANLAR.reduce(
@@ -146,234 +128,144 @@ export function UygulamaKabugu() {
   const seciliOge = gorunur.find((o) => o.yol === seciliYol);
   useSekmeBasligi(seciliOge ? t(seciliOge.etiketAnahtari) : null);
 
-  // Menü artık kendi içinde kaydığı için seçili öğe (ör. derin bağlantı, sayfa yenileme ya da
-  // komut paletiyle gelinen alt bölüm) görünür alanın dışında kalabilir: görünüme getir.
-  const menuRef = useRef<MenuRef>(null);
-  useEffect(() => {
-    const kok = menuRef.current?.menu?.list;
-    const secili = kok?.querySelector<HTMLElement>('.ant-menu-item-selected');
-    secili?.scrollIntoView?.({ block: 'nearest' });
-  }, [seciliYol]);
-
   const dilMenusu: MenuProps['items'] = Object.entries(DILLER).map(([kod, ad]) => ({
     key: kod,
     label: ad,
     onClick: () => dilDegistir(kod),
   }));
 
+  const rol = kullanici?.roller[0];
   const kullaniciMenusu: MenuProps['items'] = [
     {
-      key: 'cikis',
-      icon: <LogoutOutlined />,
-      label: t('ortak.cikis'),
-      onClick: async () => {
-        await cikisYap();
-        navigate('/giris', { replace: true });
-      },
+      key: 'kimlik',
+      type: 'group',
+      label: (
+        <span className="kullanici-kunye">
+          <strong>{kullanici?.ad_soyad || kullanici?.eposta}</strong>
+          {rol && <span className="kullanici-rol">{rol}</span>}
+          {tenant && (
+            <span>
+              {t('ortak.calisma_alani')}: {tenant}
+            </span>
+          )}
+        </span>
+      ),
+      children: [
+        {
+          key: 'cikis',
+          icon: <LogoutOutlined />,
+          label: t('ortak.cikis'),
+          onClick: async () => {
+            await cikisYap();
+            navigate('/giris', { replace: true });
+          },
+        },
+      ],
     },
   ];
 
-  const rol = kullanici?.roller[0];
+  const ad = kullanici?.ad_soyad || kullanici?.eposta || '';
+  const hesap = (
+    <Dropdown menu={{ items: kullaniciMenusu }} trigger={['click']} placement="topLeft">
+      <button type="button" className="yan-hesap">
+        <span className="kullanici-cip" aria-hidden="true">
+          {basharfler(ad)}
+        </span>
+        <span className="yan-hesap-ad">
+          <strong>{ad}</strong>
+          {rol && <span className="kullanici-rol">{rol}</span>}
+        </span>
+        <span className="gorunmez">{t('ortak.hesap')}</span>
+        <MoreOutlined aria-hidden="true" />
+      </button>
+    </Dropdown>
+  );
+  const marka = (
+    <Link to="/pano" className="kabuk-marka" aria-label={t('ortak.uygulama_adi')}>
+      <Marka />
+    </Link>
+  );
 
   return (
-    <Layout style={{ minHeight: '100vh' }}>
-      {/* Yan menü görünüm yüksekliğine sabitlenir ve kendi içinde kayar (`.kabuk-yan`); belge
-          yüksekliğini içerik belirler. Önceden menü uzunluğu (≈2777 px) her sayfayı o boya
-          çekiyordu: kısa sayfalarda altı boş bir kaydırma çıkıyordu (2026-11-03 ölçümü). */}
-      <Layout.Sider
-        className="kabuk-yan"
-        breakpoint="lg"
-        collapsedWidth="0"
-        width={248}
-        style={{ borderRight: '1px solid var(--kenarlik)' }}
-      >
-        <div className="kabuk-yan-ic">
-          {/* Marka */}
-          <div
-            style={{
-              height: 64,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 10,
-              padding: '0 20px',
-              borderBottom: '1px solid var(--kenarlik)',
-              flexShrink: 0,
-            }}
-          >
-            <LogoIsareti boyut={26} />
-            <span style={{ fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--metin)' }}>
-              Fabrika<span style={{ color: 'var(--mavi-metin)' }}>OS</span>
-            </span>
-          </div>
+    <div className="kabuk">
+      <a className="icerige-gec" href="#icerik">
+        {t('ortak.icerige_gec')}
+      </a>
+      <aside className="kabuk-yan">
+        {marka}
+        <YanMenu ogeler={gorunur} seciliYol={seciliYol} alt={hesap} />
+      </aside>
 
-          {/* Bölümlü menü */}
-          <Menu
-            ref={menuRef}
-            mode="inline"
-            selectedKeys={[seciliYol]}
-            items={menuOgeleri}
-            onClick={({ key }) => navigate(key)}
-            className="kabuk-yan-menu"
-            style={{ borderInlineEnd: 'none', padding: '6px 12px 12px' }}
-          />
-
-          {/* Alt: tenant (çalışma alanı) kartı */}
-          {tenant && (
-            <div style={{ padding: 12, borderTop: '1px solid var(--kenarlik)', flexShrink: 0 }}>
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 10,
-                  padding: '10px 12px',
-                  background: 'var(--yuzey)',
-                  border: '1px solid var(--kenarlik)',
-                  borderRadius: 12,
-                }}
-              >
-                <span
-                  className="sayisal"
-                  aria-hidden="true"
-                  style={{
-                    width: 32,
-                    height: 32,
-                    flexShrink: 0,
-                    display: 'grid',
-                    placeItems: 'center',
-                    borderRadius: 9,
-                    background: 'rgba(59,110,246,0.14)',
-                    border: '1px solid rgba(59,110,246,0.28)',
-                    color: 'var(--mavi-metin)',
-                    fontSize: 12,
-                    fontWeight: 700,
-                    textTransform: 'uppercase',
-                  }}
-                >
-                  {tenant.slice(0, 2)}
-                </span>
-                <div style={{ lineHeight: 1.3, overflow: 'hidden' }}>
-                  <div
-                    className="sayisal"
-                    style={{
-                      color: 'var(--metin)',
-                      fontWeight: 600,
-                      fontSize: 13,
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {tenant}
-                  </div>
-                  <div style={{ color: 'var(--metin-soluk)', fontSize: 11 }}>
-                    {t('ortak.calisma_alani')}
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      </Layout.Sider>
-
-      <Layout>
-        <Layout.Header className="ust-bar">
+      <div className="kabuk-govde">
+        <header className="kabuk-ust">
           <button
             type="button"
-            className="komut-tetik"
-            aria-label={t('ortak.ara')}
+            className="bar-dugme cekmece-tetik"
+            aria-label={t('ortak.menu')}
+            aria-expanded={cekmeceAcik}
+            onClick={() => setCekmeceAcik(true)}
+          >
+            <MenuOutlined />
+          </button>
+          <button
+            type="button"
+            className="kabuk-ara"
+            aria-keyshortcuts="Control+K"
             onClick={() => setPaletAcik(true)}
           >
-            <SearchOutlined style={{ color: 'var(--metin-soluk)' }} />
-            <span className="tetik-metin">{t('ortak.ara')}</span>
-            <kbd className="komut-kisayol">{kisayolEtiket}</kbd>
+            <SearchOutlined />
+            <span>{t('ortak.ara_ipucu')}</span>
+            <kbd>{kisayolEtiket}</kbd>
           </button>
-          <div style={{ flex: 1 }} />
-
-          <BarSaat />
-
-          {/* Gerçek-zaman bağlantı durumu (renk + nokta + etiket; renk tek başına değil). */}
-          <span className="canli-rozet">
-            {bagli ? (
-              <>
-                <span className="canli-nokta" aria-hidden="true" />
-                {t('ortak.canli')}
-              </>
-            ) : (
-              <>
-                <span
-                  className="durum-nokta"
-                  aria-hidden="true"
-                  style={{ background: 'var(--uyari)' }}
-                />
-                {t('ortak.baglaniyor')}
-              </>
-            )}
-          </span>
-
-          <span className="bar-ayrac" aria-hidden="true" />
-
-          <Dropdown menu={{ items: dilMenusu }} trigger={['click']}>
-            <button type="button" className="bar-dugme" aria-label={t('ortak.dil')}>
-              <GlobalOutlined />
-            </button>
-          </Dropdown>
-
-          <BildirimZili />
-
-          <span className="bar-ayrac" aria-hidden="true" />
-
-          <Dropdown menu={{ items: kullaniciMenusu }} trigger={['click']}>
-            <button type="button" className="kullanici-cip">
-              <Avatar
-                size={32}
-                style={{ backgroundColor: 'rgba(59,110,246,0.18)', color: 'var(--mavi-metin)' }}
-                icon={kullanici ? undefined : <UserOutlined />}
-              >
-                {kullanici ? basharfler(kullanici.ad_soyad || kullanici.eposta) : null}
-              </Avatar>
-              <span className="kullanici-cip-metin" style={{ lineHeight: 1.25, textAlign: 'left' }}>
-                <span
-                  style={{
-                    display: 'block',
-                    color: 'var(--metin)',
-                    fontSize: 13,
-                    fontWeight: 600,
-                  }}
-                >
-                  {kullanici?.ad_soyad}
-                </span>
-                {rol && (
-                  <span
-                    style={{
-                      display: 'block',
-                      color: 'var(--metin-soluk)',
-                      fontSize: 11,
-                      textTransform: 'capitalize',
-                    }}
-                  >
-                    {rol}
-                  </span>
-                )}
-              </span>
-              <DownOutlined
-                className="kullanici-cip-ok"
-                style={{ fontSize: 10, color: 'var(--metin-soluk)' }}
+          <div className="kabuk-araclar">
+            {/* Gerçek zaman bağlantısı: renk + nokta + etiket birlikte. */}
+            <span className="canli-rozet">
+              <span
+                className={bagli ? 'canli-nokta' : 'durum-nokta'}
+                aria-hidden="true"
+                style={bagli ? undefined : { background: 'var(--lamba-bakimda)' }}
               />
-            </button>
-          </Dropdown>
-        </Layout.Header>
+              {bagli ? t('ortak.canli') : t('ortak.baglaniyor')}
+            </span>
+            <BarSaat />
+            <Dropdown menu={{ items: dilMenusu }} trigger={['click']}>
+              <button type="button" className="bar-dugme" aria-label={t('ortak.dil')}>
+                <GlobalOutlined />
+              </button>
+            </Dropdown>
+            <TemaDugmesi />
+            <BildirimZili />
+          </div>
+        </header>
 
-        <Layout.Content className="icerik-alani">
+        <main className="icerik-alani" id="icerik" tabIndex={-1}>
           <VeriDurumSeridi />
           <div className="icerik-acilis">
             <Suspense fallback={<SayfaYukleniyor />}>
               <Outlet />
             </Suspense>
           </div>
-        </Layout.Content>
-      </Layout>
+        </main>
+      </div>
+
+      <Drawer
+        open={cekmeceAcik}
+        onClose={() => setCekmeceAcik(false)}
+        placement="left"
+        size={300}
+        closeIcon={<CloseOutlined aria-label={t('ortak.kapat')} />}
+        title={<Marka boyut={28} />}
+        rootClassName="kabuk-cekmece"
+      >
+        <YanMenu
+          ogeler={gorunur}
+          seciliYol={seciliYol}
+          gidildi={() => setCekmeceAcik(false)}
+          alt={hesap}
+        />
+      </Drawer>
 
       <KomutPaleti acik={paletAcik} kapat={() => setPaletAcik(false)} />
-    </Layout>
+    </div>
   );
 }

@@ -4,6 +4,7 @@
  * hesaplar, kural aynı: satır başına yuvarlama).
  */
 
+import { yuzdeMetni } from '@/i18n/sayi';
 import { useTranslation } from 'react-i18next';
 import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import {
@@ -19,11 +20,18 @@ import {
 } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 
+import { baslat } from '@/components/baslat';
 import { useAcilistaDoldur } from '@/components/useAcilistaDoldur';
 import { useFirmaSecenekleri } from '@/modules/kimlik/hooks';
 
 import { faturaToplami } from './durum';
-import { type Fatura, paraBicim, useFaturaGuncelle, useFaturaOlustur } from './hooks';
+import {
+  type Fatura,
+  PARA_BIRIMLERI,
+  paraBicim,
+  useFaturaGuncelle,
+  useFaturaOlustur,
+} from './hooks';
 
 const KDV_ORANLARI = [0, 1, 10, 20];
 const BIRIMLER = ['adet', 'kg', 'metre', 'litre', 'saat', 'gün', 'ton', 'paket', 'hizmet'];
@@ -40,6 +48,7 @@ type FormDeger = {
   firma_id?: number;
   fatura_tarihi: Dayjs;
   vade_gun: number;
+  para_birimi: string;
   kalemler: KalemDeger[];
   aciklama?: string;
 };
@@ -60,6 +69,7 @@ export function FaturaFormu({
   const guncelle = useFaturaGuncelle();
   const tur = Form.useWatch('tur', form) ?? 'satis';
   const kalemler = Form.useWatch('kalemler', form) ?? [];
+  const para = Form.useWatch('para_birimi', form) ?? 'TRY';
   const toplam = faturaToplami(kalemler);
   const firmalar = useFirmaSecenekleri(acik);
   const secenekler = (firmalar.data ?? [])
@@ -73,6 +83,7 @@ export function FaturaFormu({
         firma_id: duzenlenen.firma_id,
         fatura_tarihi: dayjs(duzenlenen.fatura_tarihi),
         vade_gun: dayjs(duzenlenen.vade_tarihi).diff(dayjs(duzenlenen.fatura_tarihi), 'day'),
+        para_birimi: duzenlenen.para_birimi,
         aciklama: duzenlenen.aciklama,
         kalemler: duzenlenen.kalemler.map((k) => ({
           aciklama: k.aciklama,
@@ -103,6 +114,7 @@ export function FaturaFormu({
           firma_id: v.firma_id,
           fatura_tarihi: v.fatura_tarihi.format('YYYY-MM-DD'),
           vade_gun: v.vade_gun,
+          para_birimi: v.para_birimi,
           aciklama: v.aciklama ?? '',
           kalemler: govdeKalemler,
         },
@@ -111,6 +123,7 @@ export function FaturaFormu({
       await olustur.mutateAsync({
         tur: v.tur,
         senaryo: 'TEMELFATURA',
+        para_birimi: v.para_birimi,
         firma_id: v.firma_id!,
         fatura_tarihi: v.fatura_tarihi.format('YYYY-MM-DD'),
         vade_gun: v.vade_gun,
@@ -125,7 +138,7 @@ export function FaturaFormu({
     <Modal
       open={acik}
       onCancel={kapat}
-      onOk={() => void gonder()}
+      onOk={() => baslat(gonder())}
       title={
         duzenlenen ? t('finans.duzenle_baslik', { kod: duzenlenen.kod }) : t('finans.yeni_fatura')
       }
@@ -153,11 +166,12 @@ export function FaturaFormu({
           tur: 'satis',
           fatura_tarihi: dayjs(),
           vade_gun: 30,
+          para_birimi: 'TRY',
           kalemler: [{ birim: 'adet', miktar: 1, kdv_orani: 20 }],
         }}
       >
         <div className="form-izgara-3">
-          <Form.Item name="tur" label={t('finans.tur')}>
+          <Form.Item name="tur" label={t('finans.tur')} required>
             <Segmented
               disabled={!!duzenlenen}
               options={[
@@ -194,6 +208,15 @@ export function FaturaFormu({
             </Form.Item>
           </div>
         </div>
+
+        <Form.Item
+          name="para_birimi"
+          label={t('finans.para_birimi')}
+          required
+          style={{ width: 140 }}
+        >
+          <Select options={PARA_BIRIMLERI.map((p) => ({ value: p, label: p }))} />
+        </Form.Item>
 
         <Form.List
           name="kalemler"
@@ -249,7 +272,7 @@ export function FaturaFormu({
                   </Form.Item>
                   <Form.Item name={[alan.name, 'kdv_orani']}>
                     <Select
-                      options={KDV_ORANLARI.map((o) => ({ value: o, label: `%${o}` }))}
+                      options={KDV_ORANLARI.map((o) => ({ value: o, label: yuzdeMetni(o) }))}
                       aria-label={t('finans.kdv')}
                     />
                   </Form.Item>
@@ -277,11 +300,11 @@ export function FaturaFormu({
 
         <dl className="fatura-toplam">
           <dt>{t('finans.ara_toplam')}</dt>
-          <dd className="sayisal">{paraBicim(toplam.ara)}</dd>
+          <dd className="sayisal">{paraBicim(toplam.ara, para)}</dd>
           <dt>{t('finans.kdv')}</dt>
-          <dd className="sayisal">{paraBicim(toplam.kdv)}</dd>
+          <dd className="sayisal">{paraBicim(toplam.kdv, para)}</dd>
           <dt className="genel">{t('finans.genel_toplam')}</dt>
-          <dd className="sayisal genel">{paraBicim(toplam.genel)}</dd>
+          <dd className="sayisal genel">{paraBicim(toplam.genel, para)}</dd>
         </dl>
 
         <Form.Item name="aciklama" label={t('finans.not')}>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { RENKLER } from '@/tema/tema';
+import { GRAFIK_PALETI, LAMBA, RENKLER } from '@/tema/tema';
 
 import {
   alanSecenek,
@@ -16,11 +16,11 @@ import {
 } from './grafikSecenek';
 
 describe('oeeRenk (eşik renklendirme)', () => {
-  it('≥85 yeşil, ≥70 amber, altı kırmızı', () => {
-    expect(oeeRenk(92)).toBe(RENKLER.basari);
-    expect(oeeRenk(85)).toBe(RENKLER.basari);
-    expect(oeeRenk(72)).toBe(RENKLER.uyari);
-    expect(oeeRenk(40)).toBe(RENKLER.hata);
+  it('≥85 kobalt, ≥70 açık kobalt, altı kırmızı', () => {
+    expect(oeeRenk(92)).toBe(GRAFIK_PALETI[0]);
+    expect(oeeRenk(85)).toBe(GRAFIK_PALETI[0]);
+    expect(oeeRenk(72)).toBe(GRAFIK_PALETI[1]);
+    expect(oeeRenk(40)).toBe(LAMBA.ariza);
   });
 });
 

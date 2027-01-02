@@ -22,7 +22,7 @@ from app.core.exceptions import AppError, KimlikHatasi
 from app.core.responses import Zarf, basari
 from app.core.security import jwt as jwtmod
 from app.core.security.ratelimit import rate_limit_kontrol
-from app.kimlik import service, sso_service
+from app.kimlik import parola_baglantisi, service, sso_service
 from app.kimlik.models import Kullanici
 from app.kimlik.schemas import (
     BenCevapDTO,
@@ -33,7 +33,12 @@ from app.kimlik.schemas import (
     IkiAsamaKurCevapDTO,
     IkiAsamaKurtarmaCevapDTO,
     OturumCevapDTO,
+    ParolaBaglantisiBilgiDTO,
+    ParolaBaglantisiSorguDTO,
+    ParolaBelirleDTO,
     ParolaDegistirDTO,
+    ParolaSifirlamaDurumDTO,
+    ParolaSifirlamaIsteDTO,
     SsoBaslatCevapDTO,
     SsoDurumCevapDTO,
     SsoTamamlaDTO,
@@ -311,6 +316,88 @@ async def parola_degistir(
         refresh_token=govde.refresh_token,
     )
     return basari(None, mesaj="Parola değiştirildi")
+
+
+# --- Parola sıfırlama ve davet ---
+async def _baglanti_siniri(islem: str, tenant: Tenant, request: Request) -> None:
+    ip, _ = _istemci_bilgisi(request)
+    sonuc = await rate_limit_kontrol(
+        f"{islem}:{tenant.slug}:{ip or 'bilinmiyor'}", limit=10, pencere_sn=900
+    )
+    if not sonuc.izinli:
+        raise AppError(
+            "Çok fazla deneme yapıldı; 15 dakika sonra yeniden deneyin",
+            hata_kodu="RATE_LIMIT",
+            durum_kodu=429,
+        )
+
+
+@router.get(
+    "/parola-sifirlama/durum",
+    response_model=Zarf[ParolaSifirlamaDurumDTO],
+    summary="Parola sıfırlama e-postası açık mı",
+)
+async def parola_sifirlama_durum() -> dict[str, Any]:
+    return basari(
+        ParolaSifirlamaDurumDTO(eposta_acik=parola_baglantisi.eposta_acik()).model_dump(),
+        mesaj="Parola sıfırlama durumu",
+    )
+
+
+@router.post(
+    "/parola-sifirlama/iste", response_model=Zarf[None], summary="Parola sıfırlama bağlantısı iste"
+)
+async def parola_sifirlama_iste(
+    request: Request,
+    govde: ParolaSifirlamaIsteDTO,
+    tenant: Annotated[Tenant, Depends(tenant_cozumle)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
+) -> dict[str, Any]:
+    await _baglanti_siniri("parola-iste", tenant, request)
+    # Hesap başına da sınır: bir kişinin gelen kutusu farklı adreslerden doldurulamasın. Sınır
+    # dolunca yanıt değişmez, yalnız yeni e-posta çıkmaz.
+    eposta = service.eposta_normalle(govde.eposta)
+    hesap = await rate_limit_kontrol(
+        f"parola-iste-hesap:{tenant.slug}:{eposta}", limit=3, pencere_sn=3600
+    )
+    if hesap.izinli:
+        await parola_baglantisi.sifirlama_iste(db, tenant, eposta)
+    return basari(None, mesaj="Bu adrese kayıtlı bir hesap varsa bağlantı gönderildi")
+
+
+@router.post(
+    "/parola-baglantisi",
+    response_model=Zarf[ParolaBaglantisiBilgiDTO],
+    summary="Parola bağlantısını sorgula",
+)
+async def parola_baglantisi_sorgula(
+    request: Request,
+    govde: ParolaBaglantisiSorguDTO,
+    tenant: Annotated[Tenant, Depends(tenant_cozumle)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
+) -> dict[str, Any]:
+    await _baglanti_siniri("parola-baglantisi", tenant, request)
+    tur, kullanici = await parola_baglantisi.sorgula(db, govde.belirtec)
+    return basari(
+        ParolaBaglantisiBilgiDTO(
+            tur=tur, eposta=kullanici.eposta, ad_soyad=kullanici.ad_soyad
+        ).model_dump(),
+        mesaj="Bağlantı geçerli",
+    )
+
+
+@router.post("/parola-belirle", response_model=Zarf[None], summary="Bağlantıyla parola belirle")
+async def parola_belirle(
+    request: Request,
+    govde: ParolaBelirleDTO,
+    tenant: Annotated[Tenant, Depends(tenant_cozumle)],
+    db: Annotated[AsyncSession, Depends(get_session, scope="function")],
+) -> dict[str, Any]:
+    await _baglanti_siniri("parola-belirle", tenant, request)
+    await parola_baglantisi.parola_belirle(
+        db, tenant, belirtec=govde.belirtec, yeni_parola=govde.yeni_parola
+    )
+    return basari(None, mesaj="Parolanız kaydedildi; giriş yapabilirsiniz")
 
 
 # --- Oturum / cihaz yönetimi (S23) ---

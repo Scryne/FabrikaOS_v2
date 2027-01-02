@@ -4,6 +4,8 @@
  * Üretim verisi metin içermez; arama kutusu yoktur. ``uretim:yaz`` ile üretim girişi açılır.
  */
 
+import { zamanMetni } from '@/i18n/tarih';
+import { sayiMetni, yuzdeMetni } from '@/i18n/sayi';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -15,7 +17,6 @@ import {
 } from '@ant-design/icons';
 import { Button, Select, Skeleton, Space } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import dayjs from 'dayjs';
 
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { EGrafik } from '@/components/grafik/EGrafik';
@@ -28,7 +29,6 @@ import { SayfaKapsayici } from '@/components/SayfaKapsayici';
 import { SunucuTablo } from '@/components/SunucuTablo';
 import { useVardiyalar } from '@/modules/durus/hooks';
 import { useSayfaParam } from '@/modules/ortak/useSayfaParam';
-import { RENKLER } from '@/tema/tema';
 import { useAuthStore } from '@/store/authStore';
 
 import {
@@ -40,10 +40,8 @@ import {
 } from './hooks';
 import { UretimGirisFormu } from './UretimGirisFormu';
 
-const HAT = RENKLER.cyan;
-
 function sayi(v: number): string {
-  return v.toLocaleString('tr-TR');
+  return sayiMetni(v);
 }
 
 export function UretimVerileri() {
@@ -76,7 +74,7 @@ export function UretimVerileri() {
     {
       anahtar: 'oee',
       baslik: t('pano.kpi_oee'),
-      deger: `%${Math.round((ozet.data?.ortalama_oee ?? 0) * 100)}`,
+      deger: yuzdeMetni((ozet.data?.ortalama_oee ?? 0) * 100),
       ikon: <DashboardOutlined />,
     },
     {
@@ -105,7 +103,7 @@ export function UretimVerileri() {
       dataIndex: 'zaman',
       key: 'zaman',
       sorter: true,
-      render: (v: string) => <span className="sayisal">{dayjs(v).format('DD.MM.YYYY HH:mm')}</span>,
+      render: (v: string) => <span className="sayisal">{zamanMetni(v)}</span>,
     },
     {
       title: t('uretim.makine'),
@@ -131,11 +129,11 @@ export function UretimVerileri() {
         return (
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span className="sayisal" style={{ minWidth: 38, color: 'var(--metin-soluk)' }}>
-              %{oran}
+              {yuzdeMetni(oran)}
             </span>
             <MiniBar
               deger={oran}
-              renk={oran >= 97 ? 'var(--basari)' : oran >= 90 ? 'var(--uyari)' : 'var(--hata)'}
+              renk={oran >= 97 ? 'var(--vurgu)' : oran >= 90 ? 'var(--uyari)' : 'var(--hata)'}
               genislik={64}
             />
           </div>
@@ -180,19 +178,13 @@ export function UretimVerileri() {
       <SayfaBaslik baslik={t('uretim.uretim_verileri')} alt={t('uretim.uretim_alt')} />
 
       <div style={{ marginBottom: 16 }}>
-        <OzetSerit
-          metrikler={ozetMetrikler}
-          renk={HAT}
-          yukleniyor={ozet.isPending}
-          veriYok={!ozet.data}
-        />
+        <OzetSerit metrikler={ozetMetrikler} yukleniyor={ozet.isPending} veriYok={!ozet.data} />
       </div>
 
       {(makineVar || oeeOzet.isPending) && (
         <div style={{ marginBottom: 16 }}>
           <PanelKart
             baslik={t('pano.makine_oee')}
-            renk={HAT}
             sag={
               (vardiyalar ?? []).length > 0 && (
                 <Select
@@ -217,7 +209,7 @@ export function UretimVerileri() {
         </div>
       )}
 
-      <PanelKart baslik={t('uretim.son_uretim')} renk={HAT}>
+      <PanelKart baslik={t('uretim.son_uretim')}>
         <SunucuTablo<UretimVerisi>
           disaAktar={{
             yol: '/uretim-verileri',

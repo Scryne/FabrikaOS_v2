@@ -8,6 +8,7 @@
 import { useTranslation } from 'react-i18next';
 import { Checkbox, Form, Input, InputNumber, Modal, Select } from 'antd';
 
+import { baslat } from '@/components/baslat';
 import { useAcilistaDoldur } from '@/components/useAcilistaDoldur';
 import { useAuthStore } from '@/store/authStore';
 
@@ -54,7 +55,7 @@ export function StokHareketFormu({
     <Modal
       open={malzeme != null}
       onCancel={kapat}
-      onOk={() => void gonder()}
+      onOk={() => baslat(gonder())}
       title={`${t('stok.hareket_ekle')} — ${malzeme?.kod ?? ''}`}
       okText={t('ortak.kaydet')}
       cancelText={t('ortak.iptal')}

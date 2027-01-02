@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Button, Descriptions, Drawer, Form, Input, Modal, Select, Space, Tag } from 'antd';
 
+import { baslat } from '@/components/baslat';
 import { DetayBekliyor } from '@/components/DetayBekliyor';
 import { SadeListe } from '@/components/SadeListe';
 import { DetayIstatSira, DurumZamanCizelgesi } from '@/components/DetayOgeleri';
@@ -29,7 +30,7 @@ import { UygunsuzlukDurumEtiketi } from './rozetler';
 const CIZELGE = ['acik', 'kok_neden', 'aksiyon_plani', 'uygulama', 'dogrulama', 'kapandi'];
 const ONEM_RENK: Record<string, string> = {
   dusuk: RENKLER.metinSoluk,
-  orta: RENKLER.mavi,
+  orta: RENKLER.vurgu,
   yuksek: RENKLER.uyari,
   kritik: RENKLER.hata,
 };
@@ -97,7 +98,7 @@ export function UygunsuzlukDetay({ id, kapat }: { id: number | null; kapat: () =
       <DetayBekliyor sorgu={kayitSorgu} />
       {u && (
         <>
-          <h3 style={{ margin: '0 0 16px', fontWeight: 600 }}>{u.baslik}</h3>
+          <h2 className="detay-baslik">{u.baslik}</h2>
 
           <DetayIstatSira
             ogeler={[
@@ -212,7 +213,7 @@ export function UygunsuzlukDetay({ id, kapat }: { id: number | null; kapat: () =
                           type="link"
                           loading={aksiyonGuncelle.isPending}
                           onClick={() =>
-                            void aksiyonGuncelle.mutateAsync({
+                            aksiyonGuncelle.mutate({
                               id: u.id,
                               aksiyonId: a.id,
                               durum: 'tamamlandi',
@@ -246,7 +247,7 @@ export function UygunsuzlukDetay({ id, kapat }: { id: number | null; kapat: () =
           <Modal
             open={gecisHedef != null}
             onCancel={() => setGecisHedef(null)}
-            onOk={() => void gecisGonder()}
+            onOk={() => baslat(gecisGonder())}
             title={gecisHedef ? t(`kalite.gecis_${gecisHedef}`) : ''}
             okText={t('ortak.kaydet')}
             cancelText={t('ortak.iptal')}
@@ -267,7 +268,7 @@ export function UygunsuzlukDetay({ id, kapat }: { id: number | null; kapat: () =
           <Modal
             open={aksiyonAcik}
             onCancel={() => setAksiyonAcik(false)}
-            onOk={() => void aksiyonGonder()}
+            onOk={() => baslat(aksiyonGonder())}
             title={t('kalite.aksiyon_ekle')}
             okText={t('ortak.kaydet')}
             cancelText={t('ortak.iptal')}

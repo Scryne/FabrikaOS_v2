@@ -6,6 +6,8 @@
  * tablo etiketi ve ekran okuyucu metni aynı kaynaktan gelsin.
  */
 
+import i18n from 'i18next';
+
 export type IsDurumu = 'zamaninda' | 'sira_gecikmesi' | 'kapasite_asimi' | 'sigmadi';
 
 export type DurumGirdisi = {
@@ -47,13 +49,14 @@ export function yerlestir(
 
 /** Dakikayı okunur süreye çevirir: 45 → "45 dk", 90 → "1 sa 30 dk", 1500 → "1 g 1 sa". */
 export function sureMetni(dk: number): string {
+  const [g, s, k] = i18n.language === 'en' ? ['d', 'h', 'min'] : ['g', 'sa', 'dk'];
   const d = Math.round(dk);
-  if (d < 60) return `${d} dk`;
+  if (d < 60) return `${d} ${k}`;
   const gun = Math.floor(d / 1440);
   const sa = Math.floor((d % 1440) / 60);
   const kalan = d % 60;
-  if (gun > 0) return sa > 0 ? `${gun} g ${sa} sa` : `${gun} g`;
-  return kalan > 0 ? `${sa} sa ${kalan} dk` : `${sa} sa`;
+  if (gun > 0) return sa > 0 ? `${gun} ${g} ${sa} ${s}` : `${gun} ${g}`;
+  return kalan > 0 ? `${sa} ${s} ${kalan} ${k}` : `${sa} ${s}`;
 }
 
 /** Günlük yük oranı (0–∞); kapasite yoksa ``null`` (o gün vardiya yok). */

@@ -1,10 +1,11 @@
 /**
  * Board/grid varlık kartı — üst satır (kod + durum/öncelik pimi) + başlık + meta çipleri + alt
  * (footer: durum geçiş butonları / yaş). Kanban kartları ve belge grid'i bu kartı kullanır.
- * ``onClick`` varsa tümüyle tıklanabilir + klavye erişilebilir (Enter/Boşluk). ``.kanban-kart`` deseni.
+ * ``onClick`` verilirse başlık düğme olur ve tıklama alanı bütün kartı kaplar; alttaki eylem
+ * düğmeleri kartın üstünde, ayrı ayrı odaklanır.
  */
 
-import type { KeyboardEvent, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 export function VeriKart({
   ustSol,
@@ -25,25 +26,8 @@ export function VeriKart({
   alt?: ReactNode;
   onClick?: () => void;
 }) {
-  const tiklanabilir = Boolean(onClick);
   return (
-    <div
-      className="kanban-kart"
-      role={tiklanabilir ? 'button' : undefined}
-      tabIndex={tiklanabilir ? 0 : undefined}
-      onClick={onClick}
-      onKeyDown={
-        tiklanabilir
-          ? (e: KeyboardEvent) => {
-              // Kart içindeki düğmenin tuşu karta da gitmesin; Boşluk sayfayı kaydırmasın.
-              if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;
-              e.preventDefault();
-              onClick?.();
-            }
-          : undefined
-      }
-      style={tiklanabilir ? undefined : { cursor: 'default' }}
-    >
+    <div className={onClick ? 'kanban-kart acilir' : 'kanban-kart'}>
       {(ustSol || ustSag) && (
         <div
           style={{
@@ -53,27 +37,33 @@ export function VeriKart({
             gap: 8,
           }}
         >
-          <span className="sayisal" style={{ fontSize: 12, color: 'var(--metin-soluk)' }}>
+          <span className="sayisal" style={{ fontSize: 13.5, color: 'var(--metin-soluk)' }}>
             {ustSol}
           </span>
           {ustSag}
         </div>
       )}
-      <div style={{ color: 'var(--metin)', fontWeight: 600, lineHeight: 1.35 }}>{baslik}</div>
+      {onClick ? (
+        <button type="button" className="kanban-baslik" onClick={onClick}>
+          {baslik}
+        </button>
+      ) : (
+        <div className="kanban-baslik">{baslik}</div>
+      )}
       {meta && (
         <div
           style={{
             display: 'flex',
             gap: 14,
             color: 'var(--metin-soluk)',
-            fontSize: 12,
+            fontSize: 13.5,
             flexWrap: 'wrap',
           }}
         >
           {meta}
         </div>
       )}
-      {alt}
+      {alt && <div className="kanban-alt">{alt}</div>}
     </div>
   );
 }

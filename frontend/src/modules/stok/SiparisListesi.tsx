@@ -16,6 +16,8 @@ import {
 import { Card, Progress, Segmented, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
+import { tarihMetni } from '@/i18n/tarih';
+import { paraBicim } from '@/modules/finans/hooks';
 import { satirAc } from '@/components/satirAc';
 import { OkunduysaBos } from '@/components/OkunduysaBos';
 import { BosDurum } from '@/components/BosDurum';
@@ -23,7 +25,6 @@ import { OzetSerit } from '@/components/OzetSerit';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
 import { SayfaKapsayici } from '@/components/SayfaKapsayici';
 import { useAuthStore } from '@/store/authStore';
-import { BOLUM_RENGI } from '@/tema/modulKimlik';
 import { RENKLER } from '@/tema/tema';
 
 import {
@@ -36,13 +37,11 @@ import {
   useSiparisler,
 } from './siparisHooks';
 
-const HAT = BOLUM_RENGI['menu.bolum_stok'];
-
 type Suzgec = 'tum' | SiparisDurum;
 const SUZGECLER: Suzgec[] = ['tum', 'acik', 'kismi_teslim', 'tamamlandi', 'kapatildi', 'iptal'];
 
 function tarih(v: string | null): string {
-  return v ? new Date(v).toLocaleDateString('tr-TR') : '—';
+  return v ? tarihMetni(v) : '—';
 }
 
 export function SiparisListesi() {
@@ -86,11 +85,11 @@ export function SiparisListesi() {
       title: t('siparis.teslim'),
       dataIndex: 'teslim_orani',
       width: 150,
-      render: (v: number, s) => (
+      render: (v: number) => (
         <Progress
           percent={Math.round(v * 100)}
           size="small"
-          strokeColor={s.durum === 'tamamlandi' ? RENKLER.basari : RENKLER.mavi}
+          strokeColor={RENKLER.vurgu}
           aria-label={t('siparis.teslim')}
         />
       ),
@@ -113,11 +112,7 @@ export function SiparisListesi() {
       dataIndex: 'toplam_tutar',
       align: 'right',
       responsive: ['lg'],
-      render: (v: number, s) => (
-        <span className="sayisal">
-          {v.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} {s.para_birimi}
-        </span>
-      ),
+      render: (v: number, s) => <span className="sayisal">{paraBicim(v, s.para_birimi)}</span>,
     },
   ];
 
@@ -160,7 +155,6 @@ export function SiparisListesi() {
     <SayfaKapsayici>
       <SayfaBaslik baslik={t('siparis.baslik')} alt={t('siparis.alt')} />
       <OzetSerit
-        renk={HAT}
         yukleniyor={tumu.isPending}
         veriYok={!tumu.data}
         metrikler={[
@@ -209,6 +203,7 @@ export function SiparisListesi() {
           columns={kolonlar}
           dataSource={liste}
           loading={tumu.isPending}
+          scroll={{ x: 'max-content' }}
           pagination={{ pageSize: 20, hideOnSinglePage: true }}
           onRow={(s) => satirAc(() => navigate(`/satinalma-siparisleri/${s.id}`))}
           locale={{
@@ -235,6 +230,7 @@ export function SiparisListesi() {
             size="small"
             columns={kabulKolonlar}
             dataSource={eslesmemis.data ?? []}
+            scroll={{ x: 'max-content' }}
             pagination={{ pageSize: 10, hideOnSinglePage: true }}
           />
         </Card>

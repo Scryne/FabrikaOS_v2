@@ -1,16 +1,17 @@
 /**
  * Saha cihazları çalışma alanı — KPI şeridi (kayıtlı cihaz + çevrimiçi + bugün ölçüm + protokol
  * türü; `/saha/ozet`) + zengin tablo (varlık hücre + protokol pimi + **çevrimiçi/çevrimdışı
- * pimi** son görülme <5dk) + canlı ``son_gorulme``. Salt-okunur (MES/SCADA entegrasyon görünümü).
+ * pimi** son görülme <5dk) + canlı ``son_gorulme``. ``saha:yaz`` cihaz ekler.
  */
 
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ApiOutlined, ClockCircleOutlined, WifiOutlined } from '@ant-design/icons';
-import { Card } from 'antd';
-import type { CSSProperties } from 'react';
+import { ApiOutlined, ClockCircleOutlined, PlusOutlined, WifiOutlined } from '@ant-design/icons';
+import { Button, Card } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 
+import { zamanMetni } from '@/i18n/tarih';
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { DurumPim } from '@/components/DurumPim';
 import { OzetSerit, type OzetMetrik } from '@/components/OzetSerit';
@@ -18,12 +19,11 @@ import { SayfaBaslik } from '@/components/SayfaBaslik';
 import { SayfaKapsayici } from '@/components/SayfaKapsayici';
 import { SunucuTablo } from '@/components/SunucuTablo';
 import { useSayfaParam } from '@/modules/ortak/useSayfaParam';
-import { BOLUM_RENGI } from '@/tema/modulKimlik';
+import { useAuthStore } from '@/store/authStore';
 import { RENKLER } from '@/tema/tema';
 
+import { CihazFormu } from './CihazFormu';
 import { type Cihaz, useCihazlar, useSahaOzet } from './hooks';
-
-const HAT = BOLUM_RENGI['menu.bolum_uretim'];
 
 /** Son görülme <5 dk → çevrimiçi. */
 function cevrimici(sonGorulme: string | null): boolean {
@@ -32,6 +32,8 @@ function cevrimici(sonGorulme: string | null): boolean {
 
 export function CihazListesi() {
   const { t } = useTranslation();
+  const yazabilir = useAuthStore((s) => s.izinVar('saha:yaz'));
+  const [formAcik, setFormAcik] = useState(false);
   const [param, paramDegistir] = useSayfaParam();
   const { data, isPending, isError } = useCihazlar(param);
   const { data: ozet, isPending: ozetYukleniyor } = useSahaOzet();
@@ -72,13 +74,6 @@ export function CihazListesi() {
       sorter: true,
       render: (_v: unknown, c: Cihaz) => (
         <span className="varlik-hucre">
-          <span
-            className="ikon-plaka kucuk"
-            aria-hidden="true"
-            style={{ '--plaka-renk': HAT } as CSSProperties}
-          >
-            <WifiOutlined />
-          </span>
           <span>
             <span className="varlik-ad" style={{ display: 'block' }}>
               {c.ad}
@@ -119,7 +114,7 @@ export function CihazListesi() {
       align: 'right',
       render: (v: string | null) =>
         v ? (
-          <span className="sayisal">{dayjs(v).format('DD.MM.YYYY HH:mm')}</span>
+          <span className="sayisal">{zamanMetni(v)}</span>
         ) : (
           <span style={{ color: 'var(--metin-soluk)' }}>—</span>
         ),
@@ -128,8 +123,18 @@ export function CihazListesi() {
 
   return (
     <SayfaKapsayici>
-      <SayfaBaslik baslik={t('menu.saha')} alt={t('saha.alt')} />
-      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
+      <SayfaBaslik
+        baslik={t('menu.saha')}
+        alt={t('saha.alt')}
+        sag={
+          yazabilir && (
+            <Button type="primary" icon={<PlusOutlined />} onClick={() => setFormAcik(true)}>
+              {t('saha.cihaz_ekle')}
+            </Button>
+          )
+        }
+      />
+      <OzetSerit metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
       <div style={{ height: 20 }} />
       <Card styles={{ body: { padding: 18 } }}>
         <SunucuTablo<Cihaz>
@@ -149,6 +154,7 @@ export function CihazListesi() {
           bosMetin={isError ? t('ortak.hata_baslik') : t('saha.bos')}
         />
       </Card>
+      <CihazFormu acik={formAcik} kapat={() => setFormAcik(false)} />
     </SayfaKapsayici>
   );
 }

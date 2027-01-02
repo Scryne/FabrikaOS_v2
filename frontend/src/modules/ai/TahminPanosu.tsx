@@ -4,6 +4,8 @@
  * stok kalan gün. Aktif model yoksa sekme eğitime yönlendirir (404 beklenen durumdur).
  */
 
+import { zamanMetni } from '@/i18n/tarih';
+import { sayiSabit, yuzdeMetni } from '@/i18n/sayi';
 import { useState } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
@@ -49,7 +51,7 @@ const TUR_IKONU: Record<ModelTuru, React.ReactNode> = {
 };
 
 function yuzde(deger: number): string {
-  return `%${(deger * 100).toFixed(1)}`;
+  return yuzdeMetni(deger * 100, 1);
 }
 
 /** Model kartındaki tek satırlık metrik özeti (türe göre anlamlı metrik). */
@@ -81,7 +83,7 @@ function ModelKarti({
   return (
     <Card size="small" className="model-karti" styles={{ body: { padding: 14 } }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-        <span className="ikon-plaka" style={{ ['--plaka-renk' as string]: 'var(--hat-zeka)' }}>
+        <span className="ikon-plaka" style={{ ['--plaka-renk' as string]: 'var(--vurgu)' }}>
           {TUR_IKONU[tur]}
         </span>
         <span style={{ fontWeight: 600 }}>{t(`ai.tur_${tur}`)}</span>
@@ -93,18 +95,18 @@ function ModelKarti({
           {durum ? t(`ai.durum_${durum}`) : t('ai.durum_yok')}
         </Tag>
       </div>
-      <div style={{ minHeight: 40, color: 'var(--metin-soluk)', fontSize: 12 }}>
+      <div style={{ minHeight: 40, color: 'var(--metin-soluk)', fontSize: 13.5 }}>
         {kayit ? (
           <>
             <div>
               <span className="sayisal">v{kayit.surum}</span>
               {' · '}
-              {new Date(kayit.olusturma_tarihi).toLocaleString()}
+              {zamanMetni(kayit.olusturma_tarihi)}
             </div>
             {durum === 'basarisiz' ? (
               <Typography.Text
                 type="danger"
-                style={{ fontSize: 12 }}
+                style={{ fontSize: 13.5 }}
                 ellipsis={{ tooltip: kayit.hata }}
               >
                 {kayit.hata}
@@ -140,7 +142,7 @@ function PanelKabuk({
         <BosDurum
           ikon={<ExperimentOutlined />}
           baslik={t('ai.model_yok_baslik')}
-          aciklama={t('ai.model_yok')}
+          aciklama={sorgu.error.message || t('ai.model_yok')}
           aksiyon={egitAksiyon}
         />
       );
@@ -149,10 +151,10 @@ function PanelKabuk({
   return (
     <>
       {cocuk(sorgu.data)}
-      <div style={{ marginTop: 10, color: 'var(--metin-soluk)', fontSize: 12 }}>
+      <div style={{ marginTop: 10, color: 'var(--metin-soluk)', fontSize: 13.5 }}>
         {t('ai.tahmin_kunyesi', {
           surum: sorgu.data.model_surum,
-          zaman: new Date(sorgu.data.zaman).toLocaleString(),
+          zaman: zamanMetni(sorgu.data.zaman),
         })}
       </div>
     </>
@@ -222,7 +224,7 @@ function AnomaliPaneli({ egitAksiyon }: { egitAksiyon: React.ReactNode }) {
       dataIndex: 'skor',
       key: 'skor',
       align: 'right',
-      render: (v: number) => <span className="sayisal">{v.toFixed(4)}</span>,
+      render: (v: number) => <span className="sayisal">{sayiSabit(v, 4)}</span>,
     },
     {
       title: t('ai.durus'),
@@ -295,7 +297,7 @@ function OeePaneli({ egitAksiyon }: { egitAksiyon: React.ReactNode }) {
         return (
           <>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-              <span style={{ color: 'var(--metin-soluk)', fontSize: 12 }}>{t('ai.makine')}</span>
+              <span style={{ color: 'var(--metin-soluk)', fontSize: 13.5 }}>{t('ai.makine')}</span>
               <Select
                 aria-label={t('ai.makine')}
                 size="small"
@@ -307,7 +309,7 @@ function OeePaneli({ egitAksiyon }: { egitAksiyon: React.ReactNode }) {
                   label: s.makine_kod || `#${s.makine_id}`,
                 }))}
               />
-              <span style={{ color: 'var(--metin-soluk)', fontSize: 12 }}>
+              <span style={{ color: 'var(--metin-soluk)', fontSize: 13.5 }}>
                 {t('ai.oee_grafik_alt')}
               </span>
             </div>

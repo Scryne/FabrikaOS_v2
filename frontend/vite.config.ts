@@ -43,7 +43,8 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
-    css: false,
+    // palet.test.ts stil dosyasını metin olarak okur; öteki stiller işlenmez.
+    css: { include: [/index\.css\?raw/] },
     // antd formlarına userEvent.type ile yazan testler (KVKK, Webhook) jsdom'da 4-6 sn sürüyor;
     // Vitest 5'te 5 sn varsayılanına takılıp rastgele düşüyorlardı (2026-09-26 ölçümü).
     testTimeout: 15_000,

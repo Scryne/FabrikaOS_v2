@@ -4,8 +4,8 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Select } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import dayjs from 'dayjs';
 
+import { tarihMetni } from '@/i18n/tarih';
 import { satirAc } from '@/components/satirAc';
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { SunucuTablo } from '@/components/SunucuTablo';
@@ -59,7 +59,7 @@ export function IsEmriListesi({ ac }: { ac: (id: number) => void }) {
       dataIndex: 'olusturma_tarihi',
       key: 'olusturma_tarihi',
       sorter: true,
-      render: (v: string) => <span className="sayisal">{dayjs(v).format('DD.MM.YYYY')}</span>,
+      render: (v: string) => <span className="sayisal">{tarihMetni(v)}</span>,
     },
   ];
 

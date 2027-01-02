@@ -4,6 +4,8 @@
  * (detay / ikizde göster / durum değiştir). Analiz: durum donut'u + makine bazlı OEE çubukları.
  */
 
+import { HalkaGrafik } from '@/components/grafik/HalkaGrafik';
+import { yuzdeMetni } from '@/i18n/sayi';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -12,11 +14,10 @@ import {
   MoreOutlined,
   PlayCircleOutlined,
   PlusOutlined,
-  RobotOutlined,
+  ControlOutlined,
   WarningOutlined,
 } from '@ant-design/icons';
 import { Button, Card, Col, Dropdown, Row, Select, Space } from 'antd';
-import type { CSSProperties } from 'react';
 import type { ColumnsType } from 'antd/es/table';
 import type { MenuProps } from 'antd';
 
@@ -25,7 +26,7 @@ import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { DurumRozet } from '@/components/DurumRozet';
 import { MAKINE_DURUMLARI } from '@/components/makineDurum';
 import { EGrafik } from '@/components/grafik/EGrafik';
-import { cubukSecenek, donutSecenek, oeeRenk } from '@/components/grafik/grafikSecenek';
+import { cubukSecenek, oeeRenk } from '@/components/grafik/grafikSecenek';
 import { GorunumGecis, type Gorunum } from '@/components/GorunumGecis';
 import { MiniBar } from '@/components/MiniBar';
 import { OzetSerit, type OzetMetrik } from '@/components/OzetSerit';
@@ -36,7 +37,6 @@ import { SunucuTablo } from '@/components/SunucuTablo';
 import { makineOeeCubuklari } from '@/modules/pano/panoVeri';
 import { useSayfaParam } from '@/modules/ortak/useSayfaParam';
 import { useAuthStore } from '@/store/authStore';
-import { BOLUM_RENGI } from '@/tema/modulKimlik';
 import { RENKLER } from '@/tema/tema';
 
 import {
@@ -47,8 +47,6 @@ import {
   useUretimOzet,
 } from './hooks';
 import { MakineFormu } from './MakineFormu';
-
-const HAT = BOLUM_RENGI['menu.bolum_uretim'];
 
 const DURUM_RENK: Record<string, string> = {
   calisiyor: RENKLER.basari,
@@ -83,7 +81,7 @@ export function MakineListesi() {
           anahtar: 'toplam',
           baslik: t('uretim.kpi_toplam'),
           deger: String(ozet.toplam_makine),
-          ikon: <RobotOutlined />,
+          ikon: <ControlOutlined />,
         },
         {
           anahtar: 'calisan',
@@ -102,7 +100,7 @@ export function MakineListesi() {
           anahtar: 'oee',
           baslik: t('uretim.kpi_oee'),
           // Ürünün geri kalanıyla aynı Türkçe yazım: "%77" (birim sonek olunca "77 %" çıkıyordu).
-          deger: `%${Math.round(ozet.ortalama_oee * 100)}`,
+          deger: yuzdeMetni(ozet.ortalama_oee * 100),
           ikon: <LineChartOutlined />,
         },
       ]
@@ -135,12 +133,8 @@ export function MakineListesi() {
       sorter: true,
       render: (_v: unknown, m: Makine) => (
         <span className="varlik-hucre">
-          <span
-            className="ikon-plaka kucuk"
-            aria-hidden="true"
-            style={{ '--plaka-renk': HAT } as CSSProperties}
-          >
-            <RobotOutlined />
+          <span className="ikon-plaka kucuk" aria-hidden="true">
+            <ControlOutlined />
           </span>
           <span>
             <span className="varlik-ad" style={{ display: 'block' }}>
@@ -171,7 +165,7 @@ export function MakineListesi() {
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
             <MiniBar deger={yuzde} renk={oeeRenk(yuzde)} />
             <span className="sayisal" style={{ width: 42 }}>
-              %{yuzde}
+              {yuzdeMetni(yuzde)}
             </span>
           </span>
         );
@@ -190,7 +184,7 @@ export function MakineListesi() {
         ),
     },
     {
-      title: '',
+      title: <span className="gorunmez">{t('ortak.islemler')}</span>,
       key: 'aksiyon',
       width: 48,
       render: (_v: unknown, m: Makine) => (
@@ -234,7 +228,7 @@ export function MakineListesi() {
     .map((d) => ({
       ad: t(`uretim.durum_${d.durum}`),
       deger: d.adet,
-      renk: DURUM_RENK[d.durum] ?? RENKLER.metinSoluk,
+      renk: d.durum === 'calisiyor' ? RENKLER.vurgu : (DURUM_RENK[d.durum] ?? RENKLER.metinSoluk),
     }));
   const oeeCubuklar = makineOeeCubuklari(oeeOzet ?? []);
 
@@ -255,7 +249,7 @@ export function MakineListesi() {
         }
       />
 
-      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
+      <OzetSerit metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
 
       <div style={{ height: 20 }} />
 
@@ -283,12 +277,12 @@ export function MakineListesi() {
       ) : (
         <Row gutter={[16, 16]}>
           <Col xs={24} lg={10}>
-            <PanelKart baslik={t('uretim.analiz_durum')} renk={HAT}>
-              <EGrafik secenek={donutSecenek(donutVeri)} yukseklik={300} />
+            <PanelKart baslik={t('uretim.analiz_durum')}>
+              <HalkaGrafik segmentler={donutVeri} etiket={t('uretim.analiz_durum')} />
             </PanelKart>
           </Col>
           <Col xs={24} lg={14}>
-            <PanelKart baslik={t('uretim.analiz_oee')} renk={HAT}>
+            <PanelKart baslik={t('uretim.analiz_oee')}>
               <EGrafik secenek={cubukSecenek(oeeCubuklar)} yukseklik={300} />
             </PanelKart>
           </Col>

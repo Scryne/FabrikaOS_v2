@@ -104,6 +104,17 @@ export function useDepolar() {
   });
 }
 
+export function useDepoOlustur() {
+  const qc = useQueryClient();
+  const hata = useHataBildir();
+  return useMutation({
+    mutationFn: (govde: { kod: string; ad: string; adres?: string }) =>
+      istek<Depo>('POST', `${PREFIX}/depolar`, govde),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: DEPO_ANAHTAR.depolar }),
+    onError: hata,
+  });
+}
+
 export function useBakiyeler(lokasyonId?: number) {
   return useQuery({
     queryKey: DEPO_ANAHTAR.bakiyeler(lokasyonId),

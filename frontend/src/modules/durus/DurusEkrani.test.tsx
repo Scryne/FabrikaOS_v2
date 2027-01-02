@@ -75,7 +75,8 @@ describe('DurusEkrani', () => {
         <DurusEkrani />
       </MemoryRouter>,
     );
-    expect(screen.getByText('30 dk')).toBeInTheDocument();
+    const toplam = screen.getByText(/Toplam duruş/).closest('.olcut') as HTMLElement;
+    expect(toplam).toHaveTextContent(/30\s*dk/);
     expect(screen.getByText('%0')).toBeInTheDocument();
   });
 
@@ -97,7 +98,7 @@ describe('DurusEkrani', () => {
     );
     fireEvent.click(screen.getByText('Pareto'));
     expect(screen.getByTestId('grafik')).toBeInTheDocument();
-    // %100.0 hem pay hem kümülatif sütununda (tek satırlı seri) görünür.
-    expect(screen.getAllByText('%100.0').length).toBeGreaterThan(0);
+    // %100 hem pay hem kümülatif sütununda (tek satırlı seri) görünür.
+    expect(screen.getAllByText('%100').length).toBeGreaterThan(0);
   });
 });

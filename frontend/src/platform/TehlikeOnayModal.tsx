@@ -43,7 +43,7 @@ export function TehlikeOnayModal({
       destroyOnHidden
     >
       <Alert type="warning" showIcon title={aciklama} style={{ marginBottom: 16 }} />
-      <p style={{ color: 'var(--metin-soluk)', fontSize: 13, marginBottom: 8 }}>
+      <p style={{ color: 'var(--metin-soluk)', fontSize: 14, marginBottom: 8 }}>
         {t('platform.onay_yaz', { slug })}
       </p>
       <Input

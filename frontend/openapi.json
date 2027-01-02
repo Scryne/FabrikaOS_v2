@@ -495,6 +495,150 @@
         ]
       }
     },
+    "/api/v1/kimlik/parola-sifirlama/durum": {
+      "get": {
+        "tags": [
+          "Kimlik"
+        ],
+        "summary": "Parola sıfırlama e-postası açık mı",
+        "operationId": "parola_sifirlama_durum_api_v1_kimlik_parola_sifirlama_durum_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Zarf_ParolaSifirlamaDurumDTO_"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/kimlik/parola-sifirlama/iste": {
+      "post": {
+        "tags": [
+          "Kimlik"
+        ],
+        "summary": "Parola sıfırlama bağlantısı iste",
+        "operationId": "parola_sifirlama_iste_api_v1_kimlik_parola_sifirlama_iste_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParolaSifirlamaIsteDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Zarf_NoneType_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/kimlik/parola-baglantisi": {
+      "post": {
+        "tags": [
+          "Kimlik"
+        ],
+        "summary": "Parola bağlantısını sorgula",
+        "operationId": "parola_baglantisi_sorgula_api_v1_kimlik_parola_baglantisi_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParolaBaglantisiSorguDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Zarf_ParolaBaglantisiBilgiDTO_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/kimlik/parola-belirle": {
+      "post": {
+        "tags": [
+          "Kimlik"
+        ],
+        "summary": "Bağlantıyla parola belirle",
+        "operationId": "parola_belirle_api_v1_kimlik_parola_belirle_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParolaBelirleDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Zarf_NoneType_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/kimlik/oturumlar": {
       "get": {
         "tags": [
@@ -1725,6 +1869,53 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Zarf_KullaniciCevapDTO_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/kullanicilar/{kullanici_id}/parola-baglantisi": {
+      "post": {
+        "tags": [
+          "Kullanıcılar"
+        ],
+        "summary": "Davet ya da parola sıfırlama bağlantısı üret",
+        "operationId": "parola_baglantisi_uret_api_v1_kullanicilar__kullanici_id__parola_baglantisi_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "kullanici_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Kullanici Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Zarf_ParolaBaglantisiCevapDTO_"
                 }
               }
             }
@@ -17685,6 +17876,63 @@
         }
       }
     },
+    "/api/v1/odemeler/{odeme_id}/iptal": {
+      "post": {
+        "tags": [
+          "Finans"
+        ],
+        "summary": "Tahsilat ya da ödemeyi ters kayıtla iptal et",
+        "operationId": "odeme_iptal_api_v1_odemeler__odeme_id__iptal_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "odeme_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Odeme Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NedenDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Zarf_OdemeCevapDTO_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/cari-hesaplar": {
       "get": {
         "tags": [
@@ -17824,6 +18072,17 @@
               ],
               "title": "Bitis"
             }
+          },
+          {
+            "name": "para_birimi",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(TRY|USD|EUR|GBP)$",
+              "default": "TRY",
+              "title": "Para Birimi"
+            }
           }
         ],
         "responses": {
@@ -17883,6 +18142,24 @@
         ],
         "summary": "Alacak/borç yaşlandırma",
         "operationId": "finans_yaslandirma_api_v1_finans_yaslandirma_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "para_birimi",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(TRY|USD|EUR|GBP)$",
+              "default": "TRY",
+              "title": "Para Birimi"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -17893,13 +18170,18 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
-        },
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ]
+        }
       }
     },
     "/api/v1/finans/maliyet": {
@@ -20152,7 +20434,6 @@
         "properties": {
           "dosya": {
             "type": "string",
-            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Dosya"
           }
@@ -20167,7 +20448,6 @@
         "properties": {
           "dosya": {
             "type": "string",
-            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Dosya"
           }
@@ -20182,7 +20462,6 @@
         "properties": {
           "dosya": {
             "type": "string",
-            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Dosya"
           }
@@ -20197,7 +20476,6 @@
         "properties": {
           "dosya": {
             "type": "string",
-            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Dosya"
           }
@@ -20212,7 +20490,6 @@
         "properties": {
           "dosya": {
             "type": "string",
-            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Dosya"
           }
@@ -20227,7 +20504,6 @@
         "properties": {
           "dosya": {
             "type": "string",
-            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Dosya"
           }
@@ -20242,7 +20518,6 @@
         "properties": {
           "dosya": {
             "type": "string",
-            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Dosya",
             "description": "Yüklenecek dosya"
@@ -20382,7 +20657,6 @@
         "properties": {
           "dosya": {
             "type": "string",
-            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Dosya"
           }
@@ -20397,7 +20671,6 @@
         "properties": {
           "dosya": {
             "type": "string",
-            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Dosya"
           }
@@ -20412,7 +20685,6 @@
         "properties": {
           "dosya": {
             "type": "string",
-            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Dosya"
           }
@@ -20427,7 +20699,6 @@
         "properties": {
           "dosya": {
             "type": "string",
-            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Dosya"
           }
@@ -20442,7 +20713,6 @@
         "properties": {
           "dosya": {
             "type": "string",
-            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Dosya"
           }
@@ -20480,6 +20750,10 @@
             "type": "string",
             "title": "Firma Ad"
           },
+          "para_birimi": {
+            "type": "string",
+            "title": "Para Birimi"
+          },
           "bakiye": {
             "type": "number",
             "title": "Bakiye"
@@ -20500,6 +20774,7 @@
         "required": [
           "firma_id",
           "firma_ad",
+          "para_birimi",
           "bakiye",
           "acilis_bakiyesi",
           "hareketler"
@@ -20557,6 +20832,10 @@
       },
       "CariHesapCevapDTO": {
         "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
           "firma_id": {
             "type": "integer",
             "title": "Firma Id"
@@ -20600,6 +20879,7 @@
         },
         "type": "object",
         "required": [
+          "id",
           "firma_id",
           "firma_ad",
           "firma_tip",
@@ -22827,6 +23107,18 @@
               }
             ],
             "title": "Aciklama"
+          },
+          "para_birimi": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(TRY|USD|EUR|GBP)$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Para Birimi"
           }
         },
         "type": "object",
@@ -23023,6 +23315,18 @@
               }
             ],
             "title": "Satinalma Siparisi Id"
+          },
+          "para_birimi": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(TRY|USD|EUR|GBP)$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Para Birimi"
           }
         },
         "type": "object",
@@ -23129,8 +23433,50 @@
         ],
         "title": "FazlaMesaiOlusturDTO"
       },
+      "FinansOzetBirimDTO": {
+        "properties": {
+          "para_birimi": {
+            "type": "string",
+            "title": "Para Birimi"
+          },
+          "acik_alacak": {
+            "type": "number",
+            "title": "Acik Alacak"
+          },
+          "acik_borc": {
+            "type": "number",
+            "title": "Acik Borc"
+          },
+          "vadesi_gecen_alacak": {
+            "type": "number",
+            "title": "Vadesi Gecen Alacak"
+          },
+          "bu_ay_satis": {
+            "type": "number",
+            "title": "Bu Ay Satis"
+          },
+          "bu_ay_tahsilat": {
+            "type": "number",
+            "title": "Bu Ay Tahsilat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "para_birimi",
+          "acik_alacak",
+          "acik_borc",
+          "vadesi_gecen_alacak",
+          "bu_ay_satis",
+          "bu_ay_tahsilat"
+        ],
+        "title": "FinansOzetBirimDTO"
+      },
       "FinansOzetDTO": {
         "properties": {
+          "para_birimi": {
+            "type": "string",
+            "title": "Para Birimi"
+          },
           "acik_alacak": {
             "type": "number",
             "title": "Acik Alacak"
@@ -23154,18 +23500,28 @@
           "onay_bekleyen": {
             "type": "integer",
             "title": "Onay Bekleyen"
+          },
+          "dovizler": {
+            "items": {
+              "$ref": "#/components/schemas/FinansOzetBirimDTO"
+            },
+            "type": "array",
+            "title": "Dovizler"
           }
         },
         "type": "object",
         "required": [
+          "para_birimi",
           "acik_alacak",
           "acik_borc",
           "vadesi_gecen_alacak",
           "bu_ay_satis",
           "bu_ay_tahsilat",
-          "onay_bekleyen"
+          "onay_bekleyen",
+          "dovizler"
         ],
-        "title": "FinansOzetDTO"
+        "title": "FinansOzetDTO",
+        "description": "Üst alanlar TRY'dir; öteki para birimleri ``dovizler``de ayrı durur, kur çevrimi yapılmaz."
       },
       "FirmaCevapDTO": {
         "properties": {
@@ -26774,9 +27130,16 @@
             "title": "Eposta"
           },
           "parola": {
-            "type": "string",
-            "maxLength": 128,
-            "minLength": 8,
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Parola"
           },
           "ad_soyad": {
@@ -26806,8 +27169,7 @@
         },
         "type": "object",
         "required": [
-          "eposta",
-          "parola"
+          "eposta"
         ],
         "title": "KullaniciOlusturDTO"
       },
@@ -28112,6 +28474,10 @@
             "type": "number",
             "title": "Tutar"
           },
+          "para_birimi": {
+            "type": "string",
+            "title": "Para Birimi"
+          },
           "yontem": {
             "type": "string",
             "title": "Yontem"
@@ -28119,6 +28485,22 @@
           "aciklama": {
             "type": "string",
             "title": "Aciklama"
+          },
+          "iptal_tarihi": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iptal Tarihi"
+          },
+          "iptal_nedeni": {
+            "type": "string",
+            "title": "Iptal Nedeni"
           },
           "olusturma_tarihi": {
             "type": "string",
@@ -28137,8 +28519,11 @@
           "fatura_kod",
           "tarih",
           "tutar",
+          "para_birimi",
           "yontem",
           "aciklama",
+          "iptal_tarihi",
+          "iptal_nedeni",
           "olusturma_tarihi"
         ],
         "title": "OdemeCevapDTO"
@@ -28211,6 +28596,18 @@
               }
             ],
             "title": "Idempotency Anahtari"
+          },
+          "para_birimi": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(TRY|USD|EUR|GBP)$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Para Birimi"
           }
         },
         "type": "object",
@@ -29400,6 +29797,96 @@
         ],
         "title": "ParetoSatirDTO"
       },
+      "ParolaBaglantisiBilgiDTO": {
+        "properties": {
+          "tur": {
+            "type": "string",
+            "title": "Tur"
+          },
+          "eposta": {
+            "type": "string",
+            "title": "Eposta"
+          },
+          "ad_soyad": {
+            "type": "string",
+            "title": "Ad Soyad"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tur",
+          "eposta",
+          "ad_soyad"
+        ],
+        "title": "ParolaBaglantisiBilgiDTO"
+      },
+      "ParolaBaglantisiCevapDTO": {
+        "properties": {
+          "yol": {
+            "type": "string",
+            "title": "Yol"
+          },
+          "tur": {
+            "type": "string",
+            "title": "Tur"
+          },
+          "bitis": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Bitis"
+          },
+          "eposta_gonderildi": {
+            "type": "boolean",
+            "title": "Eposta Gonderildi"
+          }
+        },
+        "type": "object",
+        "required": [
+          "yol",
+          "tur",
+          "bitis",
+          "eposta_gonderildi"
+        ],
+        "title": "ParolaBaglantisiCevapDTO",
+        "description": "Yöneticiye dönen bağlantı; yalnız bu yanıtta görünür, sonra yalnız özeti durur."
+      },
+      "ParolaBaglantisiSorguDTO": {
+        "properties": {
+          "belirtec": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 20,
+            "title": "Belirtec"
+          }
+        },
+        "type": "object",
+        "required": [
+          "belirtec"
+        ],
+        "title": "ParolaBaglantisiSorguDTO"
+      },
+      "ParolaBelirleDTO": {
+        "properties": {
+          "belirtec": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 20,
+            "title": "Belirtec"
+          },
+          "yeni_parola": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Yeni Parola"
+          }
+        },
+        "type": "object",
+        "required": [
+          "belirtec",
+          "yeni_parola"
+        ],
+        "title": "ParolaBelirleDTO"
+      },
       "ParolaDegistirDTO": {
         "properties": {
           "eski_parola": {
@@ -29432,6 +29919,35 @@
           "yeni_parola"
         ],
         "title": "ParolaDegistirDTO"
+      },
+      "ParolaSifirlamaDurumDTO": {
+        "properties": {
+          "eposta_acik": {
+            "type": "boolean",
+            "title": "Eposta Acik"
+          }
+        },
+        "type": "object",
+        "required": [
+          "eposta_acik"
+        ],
+        "title": "ParolaSifirlamaDurumDTO",
+        "description": "E-posta kanalı açık mı: kapalıysa giriş ekranı kişiyi yöneticisine yönlendirir."
+      },
+      "ParolaSifirlamaIsteDTO": {
+        "properties": {
+          "eposta": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 3,
+            "title": "Eposta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "eposta"
+        ],
+        "title": "ParolaSifirlamaIsteDTO"
       },
       "PersonelCevapDTO": {
         "properties": {
@@ -35600,6 +36116,10 @@
       },
       "YaslandirmaDTO": {
         "properties": {
+          "para_birimi": {
+            "type": "string",
+            "title": "Para Birimi"
+          },
           "alacak": {
             "$ref": "#/components/schemas/YaslandirmaYonuDTO"
           },
@@ -35609,6 +36129,7 @@
         },
         "type": "object",
         "required": [
+          "para_birimi",
           "alacak",
           "borc"
         ],
@@ -38210,6 +38731,114 @@
         },
         "type": "object",
         "title": "Zarf[OrtakCevapDTO]"
+      },
+      "Zarf_ParolaBaglantisiBilgiDTO_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": true
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "İşlem başarılı"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ParolaBaglantisiBilgiDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SayfaMeta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "Zarf[ParolaBaglantisiBilgiDTO]"
+      },
+      "Zarf_ParolaBaglantisiCevapDTO_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": true
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "İşlem başarılı"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ParolaBaglantisiCevapDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SayfaMeta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "Zarf[ParolaBaglantisiCevapDTO]"
+      },
+      "Zarf_ParolaSifirlamaDurumDTO_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": true
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "İşlem başarılı"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ParolaSifirlamaDurumDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SayfaMeta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "Zarf[ParolaSifirlamaDurumDTO]"
       },
       "Zarf_PersonelCevapDTO_": {
         "properties": {

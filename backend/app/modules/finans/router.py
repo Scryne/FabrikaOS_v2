@@ -11,8 +11,8 @@ from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Header, Response
-from sqlalchemy import func, or_, select
+from fastapi import APIRouter, Depends, Header, Query, Response
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.control_plane.models import Tenant
@@ -31,6 +31,7 @@ from app.modules.finans import hesap, maliyet, service
 from app.modules.finans.fatura_pdf import FaturaPdfKalem, fatura_pdf
 from app.modules.finans.models import CariHareket, CariHesap, Fatura, Odeme
 from app.modules.finans.schemas import (
+    PARA_DESENI,
     CariEkstreDTO,
     CariHareketCevapDTO,
     CariHesapCevapDTO,
@@ -40,6 +41,7 @@ from app.modules.finans.schemas import (
     FaturaKalemiCevapDTO,
     FaturaKalemiGirdiDTO,
     FaturaOlusturDTO,
+    FinansOzetBirimDTO,
     FinansOzetDTO,
     GibDurumDTO,
     IsEmriMaliyetiDTO,
@@ -225,6 +227,7 @@ async def fatura_olustur(
         aciklama=govde.aciklama,
         senaryo=govde.senaryo,
         satinalma_siparisi_id=govde.satinalma_siparisi_id,
+        para_birimi=govde.para_birimi,
         kullanici=k,
     )
     await denetim_yaz(db, eylem="olustur", kaynak="fatura", kaynak_id=str(f.id), kullanici=k)
@@ -251,6 +254,7 @@ async def fatura_guncelle(
         vade_gun=govde.vade_gun,
         kalemler=_kalemler(govde.kalemler) if govde.kalemler is not None else None,
         aciklama=govde.aciklama,
+        para_birimi=govde.para_birimi,
     )
     await denetim_yaz(db, eylem="guncelle", kaynak="fatura", kaynak_id=str(f.id), kullanici=k)
     return await _fatura_yanit(db, f, "Fatura güncellendi")
@@ -381,8 +385,11 @@ def _odeme_cevap(o: Odeme, firma_ad: str, fatura_kod: str | None) -> dict[str, A
         fatura_kod=fatura_kod,
         tarih=o.tarih,
         tutar=_f(o.tutar),
+        para_birimi=o.para_birimi,
         yontem=o.yontem,
         aciklama=o.aciklama,
+        iptal_tarihi=o.iptal_tarihi,
+        iptal_nedeni=o.iptal_nedeni,
         olusturma_tarihi=o.olusturma_tarihi,
     ).model_dump()
 
@@ -460,6 +467,7 @@ async def odeme_olustur(
         aciklama=govde.aciklama,
         idempotency_anahtari=idempotency_key or govde.idempotency_anahtari,
         kullanici=k,
+        para_birimi=govde.para_birimi,
     )
     if yeni:
         await denetim_yaz(db, eylem="olustur", kaynak="odeme", kaynak_id=str(odeme.id), kullanici=k)
@@ -473,6 +481,34 @@ async def odeme_olustur(
     return basari(
         _odeme_cevap(odeme, await _firma_ad(db, odeme.firma_id), fatura_kod),
         mesaj="Kaydedildi" if yeni else "Bu istek daha önce işlenmişti",
+    )
+
+
+@router.post(
+    "/odemeler/{odeme_id}/iptal",
+    response_model=Zarf[OdemeCevapDTO],
+    summary="Tahsilat ya da ödemeyi ters kayıtla iptal et",
+)
+async def odeme_iptal(
+    odeme_id: int, govde: NedenDTO, k: Onay, db: Oturum, _t: TenantDep
+) -> dict[str, Any]:
+    odeme = await service.odeme_iptal(db, odeme_id, neden=govde.neden, kullanici=k)
+    await denetim_yaz(
+        db,
+        eylem="iptal",
+        kaynak="odeme",
+        kaynak_id=str(odeme.id),
+        kullanici=k,
+        detay={"neden": odeme.iptal_nedeni},
+    )
+    fatura_kod = (
+        await db.scalar(select(Fatura.kod).where(Fatura.id == odeme.fatura_id))
+        if odeme.fatura_id
+        else None
+    )
+    return basari(
+        _odeme_cevap(odeme, await _firma_ad(db, odeme.firma_id), fatura_kod),
+        mesaj="Kayıt iptal edildi, cari hesap düzeltildi",
     )
 
 
@@ -495,13 +531,14 @@ async def cari_listele(
     fatura_ozet = (
         select(
             Fatura.firma_id.label("firma_id"),
+            Fatura.para_birimi.label("para_birimi"),
             func.count().label("acik_fatura"),
             func.coalesce(
                 func.sum(acik).filter(Fatura.vade_tarihi < bugun, Fatura.tur == "satis"), 0
             ).label("vadesi_gecen"),
         )
         .where(Fatura.durum == "kesildi")
-        .group_by(Fatura.firma_id)
+        .group_by(Fatura.firma_id, Fatura.para_birimi)
         .subquery()
     )
     son = (
@@ -524,7 +561,13 @@ async def cari_listele(
             son.c.son,
         )
         .join(Firma, Firma.id == CariHesap.firma_id)
-        .outerjoin(fatura_ozet, fatura_ozet.c.firma_id == CariHesap.firma_id)
+        .outerjoin(
+            fatura_ozet,
+            and_(
+                fatura_ozet.c.firma_id == CariHesap.firma_id,
+                fatura_ozet.c.para_birimi == CariHesap.para_birimi,
+            ),
+        )
         .outerjoin(son, son.c.cari_id == CariHesap.id)
         .where(*kosullar)
     )
@@ -536,7 +579,13 @@ async def cari_listele(
     )
     satirlar = (
         await db.execute(
-            sorgu.order_by(func.abs(CariHesap.bakiye).desc(), Firma.ad)
+            # Farklı para birimlerinin bakiyesi kıyaslanmaz: önce TRY, içinde büyükten küçüğe.
+            sorgu.order_by(
+                (CariHesap.para_birimi != service.ANA_PARA),
+                CariHesap.para_birimi,
+                func.abs(CariHesap.bakiye).desc(),
+                Firma.ad,
+            )
             .offset((sayfa - 1) * adet)
             .limit(adet)
         )
@@ -544,6 +593,7 @@ async def cari_listele(
     return sayfali(
         [
             CariHesapCevapDTO(
+                id=c.id,
                 firma_id=c.firma_id,
                 firma_ad=ad,
                 firma_tip=tip,
@@ -573,11 +623,16 @@ async def cari_ekstre(
     _t: TenantDep,
     baslangic: date | None = None,
     bitis: date | None = None,
+    para_birimi: Annotated[str, Query(pattern=PARA_DESENI)] = service.ANA_PARA,
 ) -> dict[str, Any]:
     firma = await db.get(Firma, firma_id)
     if firma is None:
         raise KaynakBulunamadi("Firma bulunamadı")
-    cari = await db.scalar(select(CariHesap).where(CariHesap.firma_id == firma_id))
+    cari = await db.scalar(
+        select(CariHesap).where(
+            CariHesap.firma_id == firma_id, CariHesap.para_birimi == para_birimi
+        )
+    )
     bitis = bitis or is_gunu()
     baslangic = baslangic or (bitis - timedelta(days=365))
     hareketler: list[CariHareket] = []
@@ -626,6 +681,7 @@ async def cari_ekstre(
         CariEkstreDTO(
             firma_id=firma_id,
             firma_ad=firma.ad,
+            para_birimi=para_birimi,
             bakiye=_f(cari.bakiye if cari else None),
             acilis_bakiyesi=_f(acilis),
             hareketler=satirlar,
@@ -640,9 +696,16 @@ async def cari_ekstre(
 @router.get("/finans/ozet", response_model=Zarf[FinansOzetDTO], summary="Finans özeti")
 async def finans_ozet(_k: Oku, db: Oturum, _t: TenantDep) -> dict[str, Any]:
     o = await service.ozet(db, is_gunu())
+
+    def birim(b: dict[str, Any]) -> dict[str, Any]:
+        return {"para_birimi": b["para_birimi"], **{a: _f(b[a]) for a in service.OZET_ALANLARI}}
+
+    ana, *dovizler = o["para_birimleri"]
     return basari(
         FinansOzetDTO(
-            **{a: (float(v) if isinstance(v, Decimal) else v) for a, v in o.items()}
+            **birim(ana),
+            onay_bekleyen=o["onay_bekleyen"],
+            dovizler=[FinansOzetBirimDTO(**birim(b)) for b in dovizler],
         ).model_dump(),
         mesaj="Finans özeti",
     )
@@ -673,10 +736,17 @@ def _yon(veri: dict[str, Any]) -> YaslandirmaYonuDTO:
 @router.get(
     "/finans/yaslandirma", response_model=Zarf[YaslandirmaDTO], summary="Alacak/borç yaşlandırma"
 )
-async def finans_yaslandirma(_k: Oku, db: Oturum, _t: TenantDep) -> dict[str, Any]:
-    v = await service.yaslandirma(db, is_gunu())
+async def finans_yaslandirma(
+    _k: Oku,
+    db: Oturum,
+    _t: TenantDep,
+    para_birimi: Annotated[str, Query(pattern=PARA_DESENI)] = service.ANA_PARA,
+) -> dict[str, Any]:
+    v = await service.yaslandirma(db, is_gunu(), para_birimi)
     return basari(
-        YaslandirmaDTO(alacak=_yon(v["alacak"]), borc=_yon(v["borc"])).model_dump(),
+        YaslandirmaDTO(
+            para_birimi=para_birimi, alacak=_yon(v["alacak"]), borc=_yon(v["borc"])
+        ).model_dump(),
         mesaj="Yaşlandırma",
     )
 

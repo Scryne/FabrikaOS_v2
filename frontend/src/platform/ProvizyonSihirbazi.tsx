@@ -7,8 +7,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { App as AntdApp, Button, Card, Descriptions, Form, Input, Radio, Steps } from 'antd';
+import { App as AntdApp, Button, Descriptions, Form, Input, Radio, Steps } from 'antd';
 
+import { PanelKart } from '@/components/PanelKart';
+import { PlatformBaslik } from './PlatformBaslik';
+import { baslat } from '@/components/baslat';
 import { useTenantProvizyon, usePlanlar } from './hooks';
 
 type Alanlar = {
@@ -69,110 +72,116 @@ export function ProvizyonSihirbazi() {
   const degerler = adim === 3 ? (form.getFieldsValue(true) as Partial<Alanlar>) : {};
 
   return (
-    <Card style={{ maxWidth: 640 }} title={t('platform.provizyon_baslik')}>
-      <Steps size="small" current={adim} items={adimlar} style={{ marginBottom: 24 }} />
+    <div className="platform-sihirbaz">
+      <PlatformBaslik baslik={t('platform.provizyon_baslik')} />
+      <PanelKart>
+        <Steps size="small" current={adim} items={adimlar} style={{ marginBottom: 24 }} />
 
-      <Form<Alanlar> form={form} layout="vertical" requiredMark={false}>
-        {/* Alanlar DOM'da kalır (display:none) — adım değişince değer kaybolmaz. */}
-        <div style={{ display: adim === 0 ? 'block' : 'none' }}>
-          <Form.Item
-            name="slug"
-            label={t('platform.slug')}
-            extra={t('platform.provizyon_aciklama')}
-            rules={[
-              { required: true, message: t('platform.slug_gerekli') },
-              {
-                pattern: /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/,
-                message: t('platform.slug_gerekli'),
-              },
-            ]}
-          >
-            <Input placeholder="fabrika-a" className="sayisal" />
-          </Form.Item>
-          <Form.Item
-            name="ad"
-            label={t('platform.ad')}
-            rules={[{ required: true, message: t('platform.ad_gerekli') }]}
-          >
-            <Input placeholder="Fabrika A.Ş." />
-          </Form.Item>
-        </div>
+        <Form<Alanlar> form={form} layout="vertical" requiredMark={false}>
+          {/* Alanlar DOM'da kalır (display:none) — adım değişince değer kaybolmaz. */}
+          <div style={{ display: adim === 0 ? 'block' : 'none' }}>
+            <Form.Item
+              name="slug"
+              label={t('platform.slug')}
+              extra={t('platform.provizyon_aciklama')}
+              rules={[
+                { required: true, message: t('platform.slug_gerekli') },
+                {
+                  pattern: /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/,
+                  message: t('platform.slug_gerekli'),
+                },
+              ]}
+            >
+              <Input placeholder="fabrika-a" className="sayisal" />
+            </Form.Item>
+            <Form.Item
+              name="ad"
+              label={t('platform.ad')}
+              rules={[{ required: true, message: t('platform.ad_gerekli') }]}
+            >
+              <Input placeholder="Fabrika A.Ş." />
+            </Form.Item>
+          </div>
 
-        <div style={{ display: adim === 1 ? 'block' : 'none' }}>
-          <Form.Item
-            name="plan_kodu"
-            label={t('platform.plan')}
-            rules={[{ required: true, message: t('platform.plan_gerekli') }]}
-          >
-            <Radio.Group style={{ display: 'grid', gap: 8 }}>
-              {(planlar.data ?? []).map((p) => (
-                <Radio key={p.kod} value={p.kod}>
-                  <strong>{p.ad}</strong>{' '}
-                  <span style={{ color: 'var(--metin-soluk)', fontSize: 12 }}>
-                    — {p.moduller.length} {t('abonelik.moduller').toLowerCase()} ·{' '}
-                    {p.koltuk_limiti ?? t('platform.koltuk_sinirsiz')}{' '}
-                    {t('platform.koltuk').toLowerCase()}
-                  </span>
-                </Radio>
-              ))}
-            </Radio.Group>
-          </Form.Item>
-        </div>
+          <div style={{ display: adim === 1 ? 'block' : 'none' }}>
+            <Form.Item
+              name="plan_kodu"
+              label={t('platform.plan')}
+              rules={[{ required: true, message: t('platform.plan_gerekli') }]}
+            >
+              <Radio.Group style={{ display: 'grid', gap: 8 }}>
+                {(planlar.data ?? []).map((p) => (
+                  <Radio key={p.kod} value={p.kod}>
+                    <strong>{p.ad}</strong>{' '}
+                    <span style={{ color: 'var(--metin-soluk)', fontSize: 13.5 }}>
+                      {p.moduller.length} {t('abonelik.moduller').toLowerCase()} ·{' '}
+                      {p.koltuk_limiti ?? t('platform.koltuk_sinirsiz')}{' '}
+                      {t('platform.koltuk').toLowerCase()}
+                    </span>
+                  </Radio>
+                ))}
+              </Radio.Group>
+            </Form.Item>
+          </div>
 
-        <div style={{ display: adim === 2 ? 'block' : 'none' }}>
-          <Form.Item
-            name="admin_eposta"
-            label={t('platform.admin_eposta')}
-            rules={[{ required: true, message: t('platform.eposta_gerekli') }]}
-          >
-            <Input type="email" placeholder="admin@fabrika-a.test" />
-          </Form.Item>
-          <Form.Item
-            name="admin_parola"
-            label={t('platform.admin_parola')}
-            rules={[{ required: true, min: 8, message: t('platform.parola_gerekli') }]}
-          >
-            <Input.Password />
-          </Form.Item>
-        </div>
+          <div style={{ display: adim === 2 ? 'block' : 'none' }}>
+            <Form.Item
+              name="admin_eposta"
+              label={t('platform.admin_eposta')}
+              rules={[{ required: true, message: t('platform.eposta_gerekli') }]}
+            >
+              <Input type="email" placeholder="admin@fabrika-a.test" />
+            </Form.Item>
+            <Form.Item
+              name="admin_parola"
+              label={t('platform.admin_parola')}
+              rules={[{ required: true, min: 8, message: t('platform.parola_gerekli') }]}
+            >
+              <Input.Password />
+            </Form.Item>
+          </div>
 
-        {adim === 3 && (
-          <Descriptions
-            column={1}
-            size="small"
-            bordered
-            items={[
-              {
-                key: 'slug',
-                label: t('platform.slug'),
-                children: <span className="sayisal">{degerler.slug}</span>,
-              },
-              { key: 'ad', label: t('platform.ad'), children: degerler.ad },
-              { key: 'plan', label: t('platform.plan'), children: degerler.plan_kodu },
-              {
-                key: 'eposta',
-                label: t('platform.admin_eposta'),
-                children: degerler.admin_eposta,
-              },
-            ]}
-          />
-        )}
-      </Form>
+          {adim === 3 && (
+            <Descriptions
+              column={1}
+              size="small"
+              bordered
+              items={[
+                {
+                  key: 'slug',
+                  label: t('platform.slug'),
+                  children: <span className="sayisal">{degerler.slug}</span>,
+                },
+                { key: 'ad', label: t('platform.ad'), children: degerler.ad },
+                { key: 'plan', label: t('platform.plan'), children: degerler.plan_kodu },
+                {
+                  key: 'eposta',
+                  label: t('platform.admin_eposta'),
+                  children: degerler.admin_eposta,
+                },
+              ]}
+            />
+          )}
+        </Form>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 24 }}>
-        <Button disabled={adim === 0 || provizyon.isPending} onClick={() => setAdim((a) => a - 1)}>
-          {t('ortak.geri')}
-        </Button>
-        {adim < 3 ? (
-          <Button type="primary" onClick={() => void ileri()}>
-            {t('platform.ileri')}
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 24 }}>
+          <Button
+            disabled={adim === 0 || provizyon.isPending}
+            onClick={() => setAdim((a) => a - 1)}
+          >
+            {t('ortak.geri')}
           </Button>
-        ) : (
-          <Button type="primary" loading={provizyon.isPending} onClick={() => void gonder()}>
-            {t('platform.provizyonla')}
-          </Button>
-        )}
-      </div>
-    </Card>
+          {adim < 3 ? (
+            <Button type="primary" onClick={() => baslat(ileri())}>
+              {t('platform.ileri')}
+            </Button>
+          ) : (
+            <Button type="primary" loading={provizyon.isPending} onClick={() => baslat(gonder())}>
+              {t('platform.provizyonla')}
+            </Button>
+          )}
+        </div>
+      </PanelKart>
+    </div>
   );
 }

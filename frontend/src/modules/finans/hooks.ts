@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { App } from 'antd';
 
+import { sayiMetni, sayiSabit } from '@/i18n/sayi';
 import { ApiHata, istek, istekIndir, PREFIX } from '@/api/client';
 import type { SayfaParam } from '@/api/sayfalama';
 import type { components } from '@/api/types.gen';
@@ -20,6 +21,7 @@ export type OdemeOlustur = components['schemas']['OdemeOlusturDTO'];
 export type CariHesap = components['schemas']['CariHesapCevapDTO'];
 export type CariEkstre = components['schemas']['CariEkstreDTO'];
 export type FinansOzet = components['schemas']['FinansOzetDTO'];
+export type FinansOzetBirim = components['schemas']['FinansOzetBirimDTO'];
 export type Yaslandirma = components['schemas']['YaslandirmaDTO'];
 export type IsEmriMaliyeti = components['schemas']['IsEmriMaliyetiDTO'];
 
@@ -28,7 +30,7 @@ export const FINANS_ANAHTAR = {
   fatura: (id: number) => ['fatura', id] as const,
   odemeler: ['odemeler'] as const,
   cariler: ['cari-hesaplar'] as const,
-  ekstre: (firmaId: number) => ['cari-ekstre', firmaId] as const,
+  ekstre: (firmaId: number, para: string) => ['cari-ekstre', firmaId, para] as const,
   ozet: ['finans-ozet'] as const,
   yaslandirma: ['finans-yaslandirma'] as const,
   maliyet: (gun: number) => ['finans-maliyet', gun] as const,
@@ -36,22 +38,28 @@ export const FINANS_ANAHTAR = {
 
 /** Türkçe para biçimi: 1234567.5 → "1.234.567,50 ₺" (TRY dışı birimler kodla). */
 export function paraBicim(deger: number, birim = 'TRY'): string {
-  const metin = deger.toLocaleString('tr-TR', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+  const metin = sayiSabit(deger, 2);
   return birim === 'TRY' ? `${metin} ₺` : `${metin} ${birim}`;
 }
 
 /**
  * KPI kartı için kısa tutar: kuruşsuz ("316.440 ₺"), milyon üstü "1,25 mn ₺". Tam tutar tablolarda.
  */
-export function paraKisa(deger: number): string {
+export function paraKisa(deger: number, birim = 'TRY'): string {
+  const isaret = birim === 'TRY' ? '₺' : birim;
   if (Math.abs(deger) >= 1_000_000) {
-    const mn = (deger / 1_000_000).toLocaleString('tr-TR', { maximumFractionDigits: 2 });
-    return `${mn} mn ₺`;
+    const mn = sayiMetni(deger / 1_000_000, 2);
+    return `${mn} mn ${isaret}`;
   }
-  return `${Math.round(deger).toLocaleString('tr-TR')} ₺`;
+  return `${sayiMetni(deger, 0)} ${isaret}`;
+}
+
+/** Fatura ve ödemede seçilebilen para birimleri (sunucudaki ``PARA_DESENI`` ile aynı). */
+export const PARA_BIRIMLERI = ['TRY', 'USD', 'EUR', 'GBP'];
+
+/** Özetin TRY satırı ve varsa dövizler, tek listede. */
+export function ozetBirimleri(o: FinansOzet): FinansOzetBirim[] {
+  return [o, ...o.dovizler];
 }
 
 function useHataGoster() {
@@ -79,17 +87,18 @@ function useGecersizlestir() {
   };
 }
 
-export function useFinansOzet() {
+export function useFinansOzet(etkin = true) {
   return useQuery({
     queryKey: FINANS_ANAHTAR.ozet,
     queryFn: () => istek<FinansOzet>('GET', `${PREFIX}/finans/ozet`),
+    enabled: etkin,
   });
 }
 
-export function useYaslandirma() {
+export function useYaslandirma(para: string) {
   return useQuery({
-    queryKey: FINANS_ANAHTAR.yaslandirma,
-    queryFn: () => istek<Yaslandirma>('GET', `${PREFIX}/finans/yaslandirma`),
+    queryKey: [...FINANS_ANAHTAR.yaslandirma, para],
+    queryFn: () => istek<Yaslandirma>('GET', `${PREFIX}/finans/yaslandirma?para_birimi=${para}`),
   });
 }
 
@@ -181,14 +190,31 @@ export function useOdemeOlustur() {
   });
 }
 
+export function useOdemeIptal() {
+  const hata = useHataGoster();
+  const yenile = useGecersizlestir();
+  const { message } = App.useApp();
+  const { t } = useTranslation();
+  return useMutation({
+    mutationFn: ({ id, neden }: { id: number; neden: string }) =>
+      istek<Odeme>('POST', `${PREFIX}/odemeler/${id}/iptal`, { neden }),
+    onSuccess: () => {
+      yenile();
+      void message.success(t('finans.odeme_iptal_tamam'));
+    },
+    onError: hata,
+  });
+}
+
 export function useCariler(param: SayfaParam) {
   return useSayfaliSorgu<CariHesap>(FINANS_ANAHTAR.cariler, '/cari-hesaplar', param);
 }
 
-export function useEkstre(firmaId: number) {
+export function useEkstre(firmaId: number, para: string) {
   return useQuery({
-    queryKey: FINANS_ANAHTAR.ekstre(firmaId),
-    queryFn: () => istek<CariEkstre>('GET', `${PREFIX}/cari-hesaplar/${firmaId}/ekstre`),
+    queryKey: FINANS_ANAHTAR.ekstre(firmaId, para),
+    queryFn: () =>
+      istek<CariEkstre>('GET', `${PREFIX}/cari-hesaplar/${firmaId}/ekstre?para_birimi=${para}`),
     enabled: firmaId > 0,
   });
 }

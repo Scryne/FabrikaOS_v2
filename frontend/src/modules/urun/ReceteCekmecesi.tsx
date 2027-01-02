@@ -10,6 +10,7 @@ import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, Drawer, Empty, InputNumber, Select, Space, Table, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
+import { baslat } from '@/components/baslat';
 import { useAuthStore } from '@/store/authStore';
 
 import { type Urun, useMalzemeSecenekleri, useRecete, useReceteKaydet } from './hooks';
@@ -161,7 +162,7 @@ export function ReceteCekmecesi({ urun, kapat }: { urun: Urun | null; kapat: () 
             type="primary"
             disabled={!recete}
             loading={kaydet.isPending}
-            onClick={() => void gonder()}
+            onClick={() => baslat(gonder())}
           >
             {t('ortak.kaydet')}
           </Button>

@@ -11,7 +11,6 @@
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SafetyCertificateOutlined } from '@ant-design/icons';
 import {
   App,
   Button,
@@ -26,6 +25,7 @@ import {
   Typography,
 } from 'antd';
 
+import { baslat } from '@/components/baslat';
 import {
   baslangicDegerleri,
   type GuvenlikAlanlari,
@@ -70,14 +70,7 @@ export function GuvenlikAyarPaneli({
   }
 
   return (
-    <Card
-      size="small"
-      title={
-        <span>
-          <SafetyCertificateOutlined /> {t('platform.guvenlik_baslik')}
-        </span>
-      }
-    >
+    <Card title={t('platform.guvenlik_baslik')}>
       <Form<GuvenlikAlanlari>
         form={form}
         layout="vertical"
@@ -203,13 +196,13 @@ export function GuvenlikAyarPaneli({
           <Button type="primary" htmlType="submit" loading={kaydet.isPending}>
             {t('platform.kaydet')}
           </Button>
-          <Button danger onClick={() => void sifirla()} loading={kaydet.isPending}>
+          <Button danger onClick={() => baslat(sifirla())} loading={kaydet.isPending}>
             {t('platform.varsayilana_don')}
           </Button>
         </div>
         <Typography.Paragraph
           type="secondary"
-          style={{ marginTop: 12, marginBottom: 0, fontSize: 12 }}
+          style={{ marginTop: 12, marginBottom: 0, fontSize: 13.5 }}
         >
           {t('platform.guvenlik_not')}
         </Typography.Paragraph>

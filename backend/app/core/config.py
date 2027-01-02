@@ -74,6 +74,9 @@ class Settings(BaseSettings):
     smtp_kullanici: str = ""
     smtp_parola: str = ""
     smtp_gonderen: str = "bildirim@fabrikaos.test"
+    # Arayüzün dış adresi (ör. https://fabrikaos.ornek.com). E-postadaki parola bağlantısı bununla
+    # kurulur: istek başlığındaki adrese güvenilmez (Host başlığıyla bağlantı çalınabilirdi).
+    arayuz_adresi: str = ""
 
     # --- Webhook (S18) ---
     # Özel ağdaki (10/8, 172.16/12, 192.168/16) alıcılara teslimat; varsayılan kapalı (SSRF).

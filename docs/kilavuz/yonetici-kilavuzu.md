@@ -60,6 +60,9 @@ Kullanıcılar kendi 2FA'larını Güvenlik ekranından açar. Fabrika genelinde
 tenant güvenlik ayarlarıdır; platform operatörü açar (B4). Kurumsal kimlikle giriş (Azure AD,
 Google Workspace, Keycloak … OIDC) için: [sso-kurulum.md](../uyum/sso-kurulum.md).
 
+Yeni kullanıcıya parola vermezsiniz: kaydı açınca tek kullanımlık bir parola bağlantısı çıkar, kişi
+parolasını kendisi belirler. Parolasını unutan kullanıcı için aynı ekrandan yeni bağlantı üretilir.
+
 Bir çalışan ayrıldığında: kullanıcıyı pasifleştir, açık oturumlarını kapat, varsa ona ait API
 anahtarlarını iptal et, zimmetlerini (Personel › Zimmetler) kapat.
 
@@ -112,6 +115,8 @@ Komutlar repo kökünden, uygulamayla aynı ortamda (`DATABASE_URL`, `SECRET_KEY
 | `DATABASE_URL`, `REDIS_URL` | PostgreSQL 16 + TimescaleDB; Redis 7 |
 | `MINIO_*` | Belge deposu (S3 uyumlu); `MINIO_SECURE=true`. Prod'da depodaki varsayılan `MINIO_SECRET_KEY` ile uygulama açılmaz |
 | `MQTT_HOST`, `MQTT_PORT`, `MQTT_KULLANICI`, `MQTT_PAROLA`, `MQTT_TLS` | Saha ağ geçitleri için broker; üretim broker'ı anonim bağlantı kabul etmez ([pilot.md](../operasyon/pilot.md)) |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_KULLANICI`, `SMTP_PAROLA`, `SMTP_GONDEREN` | Bildirim, davet ve parola sıfırlama e-postası; boşsa e-posta gitmez, davet bağlantısı yöneticiye ekranda gösterilir |
+| `ARAYUZ_ADRESI` | Arayüzün dış adresi (ör. `https://fabrika-a.ornek.com`); parola bağlantısı bununla kurulur |
 | `WEBHOOK_OZEL_AG` | `true`: webhook özel ağdaki (10/8, 172.16/12, 192.168/16) adreslere de gider; varsayılan kapalı |
 | `CORS_ORIGINS` | JSON listesi, ön yüz adresleri |
 | `SENTRY_DSN`, `OTEL_ENDPOINT`, `METRIK_TOKEN` | Gözlemlenebilirlik ([gozlemlenebilirlik.md](../operasyon/gozlemlenebilirlik.md)) |

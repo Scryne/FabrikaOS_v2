@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DatePicker, Form, Input, InputNumber, Modal, Select } from 'antd';
 
+import { baslat } from '@/components/baslat';
 import { useMakineSecenekleri } from '@/modules/uretim/hooks';
 import { useMalzemeSecenekleri } from '@/modules/urun/hooks';
 import { useAuthStore } from '@/store/authStore';
@@ -44,7 +45,7 @@ export function BakimPlaniFormu({ acik, kapat }: { acik: boolean; kapat: () => v
     <Modal
       open={acik}
       onCancel={kapat}
-      onOk={() => void gonder()}
+      onOk={() => baslat(gonder())}
       title={t('bakim.yeni')}
       okText={t('ortak.kaydet')}
       cancelText={t('ortak.iptal')}

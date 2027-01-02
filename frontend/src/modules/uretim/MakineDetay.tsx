@@ -5,6 +5,8 @@
  * (sağlam oranı mini-bar + duruş). ``uretim:yaz`` ile durum güncelleme + üretim girişi açılır.
  */
 
+import { HalkaGrafik } from '@/components/grafik/HalkaGrafik';
+import { sayiMetni, yuzdeMetni } from '@/i18n/sayi';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -12,6 +14,7 @@ import {
   ArrowLeftOutlined,
   CheckCircleOutlined,
   DashboardOutlined,
+  EditOutlined,
   LineChartOutlined,
   PauseCircleOutlined,
   PlusOutlined,
@@ -25,12 +28,7 @@ import { DetayBekliyor } from '@/components/DetayBekliyor';
 import { DurumRozet } from '@/components/DurumRozet';
 import { MAKINE_DURUMLARI } from '@/components/makineDurum';
 import { EGrafik } from '@/components/grafik/EGrafik';
-import {
-  alanSecenek,
-  donutSecenek,
-  gostergeSecenek,
-  oeeRenk,
-} from '@/components/grafik/grafikSecenek';
+import { alanSecenek, gostergeSecenek, oeeRenk } from '@/components/grafik/grafikSecenek';
 import { MiniBar } from '@/components/MiniBar';
 import { OranSatiri } from '@/components/OranSatiri';
 import { OzetSerit, type OzetMetrik } from '@/components/OzetSerit';
@@ -53,10 +51,8 @@ import {
   useMakineUretimSerisi,
   useUretimVerileri,
 } from './hooks';
+import { MakineFormu } from './MakineFormu';
 import { UretimGirisFormu } from './UretimGirisFormu';
-
-// Üretim hat rengi (hex) — OzetSerit/PanelKart + sparkline gradyanı hex bekler (BOLUM_RENGI deseni).
-const HAT = RENKLER.cyan;
 
 export function MakineDetay() {
   const { t } = useTranslation();
@@ -77,6 +73,7 @@ export function MakineDetay() {
   });
   const uretim = useUretimVerileri(param);
   const [formAcik, setFormAcik] = useState(false);
+  const [duzenleAcik, setDuzenleAcik] = useState(false);
   const [arizaIeAcik, setArizaIeAcik] = useState(false);
   const isEmriYazabilir = useAuthStore((s) => s.izinVar('isemri:yaz'));
 
@@ -124,37 +121,36 @@ export function MakineDetay() {
   const trendSecenek = useMemo(
     () =>
       alanSecenek(turev.kategoriler, [
-        { ad: t('uretim.seri_toplam'), veri: turev.toplamSeri, renk: RENKLER.cyan },
-        { ad: t('uretim.seri_saglam'), veri: turev.saglamSeri, renk: RENKLER.basari },
+        { ad: t('uretim.seri_toplam'), veri: turev.toplamSeri, renk: GRAFIK_PALETI[1] },
+        { ad: t('uretim.seri_saglam'), veri: turev.saglamSeri, renk: RENKLER.vurgu },
       ]),
     [turev, t],
   );
-  const vardiyaSecenek = useMemo(() => donutSecenek(turev.vardiyaSeg), [turev.vardiyaSeg]);
 
   const ozetMetrikler: OzetMetrik[] = [
     {
       anahtar: 'oee',
       baslik: t('uretim.oee_skoru'),
-      deger: `%${Math.round(yuzde)}`,
+      deger: yuzdeMetni(yuzde),
       ikon: <DashboardOutlined />,
     },
     {
       anahtar: 'saglam',
       baslik: t('uretim.saglam_orani'),
-      deger: `%${turev.saglamOrani}`,
+      deger: yuzdeMetni(turev.saglamOrani),
       ikon: <CheckCircleOutlined />,
     },
     {
       anahtar: 'toplam',
       baslik: t('uretim.toplam_uretim'),
-      deger: turev.toplamUretim.toLocaleString('tr-TR'),
+      deger: sayiMetni(turev.toplamUretim),
       ikon: <LineChartOutlined />,
       seri: turev.toplamSeri.length >= 2 ? turev.toplamSeri : undefined,
     },
     {
       anahtar: 'durus',
       baslik: t('uretim.toplam_durus'),
-      deger: turev.toplamDurus.toLocaleString('tr-TR'),
+      deger: sayiMetni(turev.toplamDurus),
       birim: t('pano.birim_dk'),
       ikon: <PauseCircleOutlined />,
     },
@@ -175,7 +171,7 @@ export function MakineDetay() {
       key: 'toplam_adet',
       align: 'right',
       sorter: true,
-      render: (v: number) => <span className="sayisal">{v.toLocaleString('tr-TR')}</span>,
+      render: (v: number) => <span className="sayisal">{sayiMetni(v)}</span>,
     },
     {
       title: t('uretim.saglam_orani'),
@@ -186,11 +182,11 @@ export function MakineDetay() {
         return (
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span className="sayisal" style={{ minWidth: 38, color: 'var(--metin-soluk)' }}>
-              %{oran}
+              {yuzdeMetni(oran)}
             </span>
             <MiniBar
               deger={oran}
-              renk={oran >= 97 ? 'var(--basari)' : oran >= 90 ? 'var(--uyari)' : 'var(--hata)'}
+              renk={oran >= 97 ? 'var(--vurgu)' : oran >= 90 ? 'var(--uyari)' : 'var(--hata)'}
               genislik={64}
             />
           </div>
@@ -271,6 +267,11 @@ export function MakineDetay() {
               <DurumRozet durum={m.durum} />
             )}
             {yazabilir && (
+              <Button icon={<EditOutlined />} onClick={() => setDuzenleAcik(true)}>
+                {t('ortak.duzenle')}
+              </Button>
+            )}
+            {yazabilir && (
               <Button icon={<PlusOutlined />} onClick={() => setFormAcik(true)}>
                 {t('uretim.uretim_girisi')}
               </Button>
@@ -298,17 +299,12 @@ export function MakineDetay() {
       )}
 
       <div style={{ marginBottom: 16 }}>
-        <OzetSerit
-          metrikler={ozetMetrikler}
-          renk={HAT}
-          yukleniyor={oee.isPending}
-          veriYok={!oee.data}
-        />
+        <OzetSerit metrikler={ozetMetrikler} yukleniyor={oee.isPending} veriYok={!oee.data} />
       </div>
 
       <Row gutter={[16, 16]}>
         <Col xs={24} xl={9}>
-          <PanelKart baslik={t('uretim.oee_skoru')} renk={HAT} sinif="tam-yukseklik">
+          <PanelKart baslik={t('uretim.oee_skoru')} sinif="tam-yukseklik">
             {oee.isPending ? (
               <Skeleton active />
             ) : (
@@ -318,17 +314,17 @@ export function MakineDetay() {
                   <OranSatiri
                     etiket={t('pano.kullanilabilirlik')}
                     yuzde={(oee.data?.kullanilabilirlik ?? 0) * 100}
-                    renk={RENKLER.basari}
+                    renk={RENKLER.vurgu}
                   />
                   <OranSatiri
                     etiket={t('pano.performans')}
                     yuzde={(oee.data?.performans ?? 0) * 100}
-                    renk={RENKLER.mavi}
+                    renk={RENKLER.vurgu}
                   />
                   <OranSatiri
                     etiket={t('pano.kalite')}
                     yuzde={(oee.data?.kalite ?? 0) * 100}
-                    renk={RENKLER.uyari}
+                    renk={RENKLER.vurgu}
                   />
                 </div>
                 <div
@@ -343,14 +339,14 @@ export function MakineDetay() {
                   <Statistic
                     title={t('uretim.kayit_sayisi')}
                     value={oee.data?.kayit_sayisi ?? 0}
-                    styles={{ content: { fontFamily: 'var(--font-mono)', fontSize: 20 } }}
+                    styles={{ content: { fontFamily: 'var(--font-govde)', fontSize: 20 } }}
                   />
                   <Statistic
                     title={t('uretim.oee_hedefi')}
-                    value={m.oee_hedefi != null ? `%${Math.round(m.oee_hedefi * 100)}` : '—'}
+                    value={m.oee_hedefi != null ? yuzdeMetni(m.oee_hedefi * 100) : '—'}
                     styles={{
                       content: {
-                        fontFamily: 'var(--font-mono)',
+                        fontFamily: 'var(--font-govde)',
                         fontSize: 20,
                         color: oeeRenk(yuzde),
                       },
@@ -363,13 +359,13 @@ export function MakineDetay() {
         </Col>
 
         <Col xs={24} xl={15}>
-          <PanelKart baslik={t('pano.uretim_trendi')} renk={HAT} sinif="tam-yukseklik">
+          <PanelKart baslik={t('pano.uretim_trendi')} sinif="tam-yukseklik">
             {seriSorgu.isPending ? (
               <Skeleton active paragraph={{ rows: 5 }} />
             ) : turev.bos ? (
               <div className="widget-bos">{t('uretim.bu_makine_uretim_yok')}</div>
             ) : (
-              <EGrafik secenek={trendSecenek} yukseklik={286} />
+              <EGrafik secenek={trendSecenek} yukseklik={430} />
             )}
           </PanelKart>
         </Col>
@@ -377,43 +373,23 @@ export function MakineDetay() {
 
       <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
         <Col xs={24} xl={9}>
-          <PanelKart baslik={t('uretim.vardiya_kirilimi')} renk={HAT} sinif="tam-yukseklik">
+          <PanelKart baslik={t('uretim.vardiya_kirilimi')} sinif="tam-yukseklik">
             {seriSorgu.isPending ? (
               <Skeleton active />
             ) : turev.vardiyaSeg.length === 0 ? (
               <div className="widget-bos">{t('uretim.bu_makine_uretim_yok')}</div>
             ) : (
-              <>
-                <EGrafik secenek={vardiyaSecenek} yukseklik={200} />
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 16px', marginTop: 8 }}>
-                  {turev.vardiyaSeg.map((s) => (
-                    <span
-                      key={s.ad}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 6,
-                        fontSize: 12.5,
-                      }}
-                    >
-                      <span
-                        style={{ width: 9, height: 9, borderRadius: 3, background: s.renk }}
-                        aria-hidden="true"
-                      />
-                      <span style={{ color: 'var(--metin-soluk)' }}>{s.ad}</span>
-                      <span className="sayisal" style={{ color: 'var(--metin)' }}>
-                        {s.deger.toLocaleString('tr-TR')}
-                      </span>
-                    </span>
-                  ))}
-                </div>
-              </>
+              <HalkaGrafik
+                segmentler={turev.vardiyaSeg}
+                etiket={t('uretim.vardiya')}
+                yukseklik={180}
+              />
             )}
           </PanelKart>
         </Col>
 
         <Col xs={24} xl={15}>
-          <PanelKart baslik={t('uretim.son_uretim')} renk={HAT} sinif="tam-yukseklik">
+          <PanelKart baslik={t('uretim.son_uretim')} sinif="tam-yukseklik">
             <SunucuTablo<UretimVerisi>
               kolonlar={kolonlar}
               veri={uretim.data?.veri ?? []}
@@ -433,7 +409,6 @@ export function MakineDetay() {
           <Col xs={24}>
             <PanelKart
               baslik={t('bakim.metrik_baslik')}
-              renk={HAT}
               sag={
                 <Segmented<number>
                   aria-label={t('ortak.aralik')}
@@ -456,24 +431,24 @@ export function MakineDetay() {
                     title={t('bakim.mtbf')}
                     value={metrikler.data?.mtbf_saat ?? '—'}
                     suffix={metrikler.data?.mtbf_saat != null ? t('bakim.saat') : ''}
-                    styles={{ content: { fontFamily: 'var(--font-mono)', fontSize: 22 } }}
+                    styles={{ content: { fontFamily: 'var(--font-govde)', fontSize: 22 } }}
                   />
                   <Statistic
                     title={t('bakim.mttr')}
                     value={metrikler.data?.mttr_saat ?? '—'}
                     suffix={metrikler.data?.mttr_saat != null ? t('bakim.saat') : ''}
-                    styles={{ content: { fontFamily: 'var(--font-mono)', fontSize: 22 } }}
+                    styles={{ content: { fontFamily: 'var(--font-govde)', fontSize: 22 } }}
                   />
                   <Statistic
                     title={t('bakim.ariza_sayisi')}
                     value={metrikler.data?.ariza_sayisi ?? 0}
-                    styles={{ content: { fontFamily: 'var(--font-mono)', fontSize: 22 } }}
+                    styles={{ content: { fontFamily: 'var(--font-govde)', fontSize: 22 } }}
                   />
                   <Statistic
                     title={t('bakim.toplam_ariza_saat')}
                     value={metrikler.data?.toplam_ariza_saat ?? 0}
                     suffix={t('bakim.saat')}
-                    styles={{ content: { fontFamily: 'var(--font-mono)', fontSize: 22 } }}
+                    styles={{ content: { fontFamily: 'var(--font-govde)', fontSize: 22 } }}
                   />
                 </div>
               )}
@@ -482,6 +457,7 @@ export function MakineDetay() {
         </Row>
       )}
 
+      <MakineFormu acik={duzenleAcik} kapat={() => setDuzenleAcik(false)} duzenlenen={m} />
       <UretimGirisFormu acik={formAcik} kapat={() => setFormAcik(false)} makineId={id} />
       {m.acik_ariza_kaydi_id != null && (
         <IsEmriFormu

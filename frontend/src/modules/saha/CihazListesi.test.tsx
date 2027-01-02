@@ -24,6 +24,7 @@ vi.mock('./hooks', () => ({
     isPending: false,
     isError: false,
   }),
+  useCihazOlustur: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useSahaOzet: () => ({
     data: {
       toplam_cihaz: 1,

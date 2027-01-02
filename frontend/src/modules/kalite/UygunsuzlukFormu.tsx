@@ -9,6 +9,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Form, Input, InputNumber, Modal, Select } from 'antd';
 
+import { baslat } from '@/components/baslat';
 import { useKullaniciSecenekleri } from '@/modules/isemri/hooks';
 import { useFirmaSecenekleri } from '@/modules/kimlik/hooks';
 import { useAuthStore } from '@/store/authStore';
@@ -125,7 +126,7 @@ export function UygunsuzlukFormu({
     <Modal
       open={acik}
       onCancel={kapat}
-      onOk={() => void gonder()}
+      onOk={() => baslat(gonder())}
       title={t('kalite.yeni_uygunsuzluk')}
       okText={t('ortak.kaydet')}
       cancelText={t('ortak.iptal')}

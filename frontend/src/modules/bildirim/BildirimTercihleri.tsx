@@ -32,10 +32,10 @@ export function BildirimTercihleri() {
       dataIndex: 'olay_turu',
       render: (olayTuru: string) => (
         <span>
-          <span style={{ display: 'block', fontWeight: 600, fontSize: 13 }}>
+          <span style={{ display: 'block', fontWeight: 600, fontSize: 14 }}>
             {t(`bildirim.olay.${olayTuru.replace('.', '_')}`)}
           </span>
-          <span className="sayisal" style={{ fontSize: 11.5, color: 'var(--metin-soluk)' }}>
+          <span className="sayisal" style={{ fontSize: 13, color: 'var(--metin-soluk)' }}>
             {olayTuru}
           </span>
         </span>

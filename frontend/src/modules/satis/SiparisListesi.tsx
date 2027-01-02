@@ -15,8 +15,8 @@ import {
 } from '@ant-design/icons';
 import { Button, Card, Checkbox, Select, Space } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import dayjs from 'dayjs';
 
+import { tarihMetni } from '@/i18n/tarih';
 import { satirAc } from '@/components/satirAc';
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { OzetSerit } from '@/components/OzetSerit';
@@ -27,14 +27,12 @@ import { paraBicim } from '@/modules/finans/hooks';
 import { useDerinKayit } from '@/modules/ortak/useDerinKayit';
 import { useSayfaParam } from '@/modules/ortak/useSayfaParam';
 import { useAuthStore } from '@/store/authStore';
-import { BOLUM_RENGI } from '@/tema/modulKimlik';
 
 import { type Siparis, useSatisOzet, useSiparisler } from './hooks';
 import { SiparisDetay } from './SiparisDetay';
 import { SiparisFormu } from './SiparisFormu';
 import { SiparisPim } from './SiparisPim';
 
-const HAT = BOLUM_RENGI['menu.bolum_ticari'];
 const DURUMLAR = ['taslak', 'onaylandi', 'sevk_edildi', 'kapandi', 'iptal'];
 
 export function SatisSiparisListesi() {
@@ -83,8 +81,8 @@ export function SatisSiparisListesi() {
       key: 'teslim_tarihi',
       sorter: true,
       render: (v: string, s) => (
-        <span className="sayisal" style={{ color: s.gecikti ? 'var(--hata-metin)' : undefined }}>
-          {dayjs(v).format('DD.MM.YYYY')}
+        <span className="sayisal" style={{ color: s.gecikti ? 'var(--hata)' : undefined }}>
+          {tarihMetni(v)}
           {s.gecikti && <span className="varlik-alt"> · {t('satis.gecikti')}</span>}
         </span>
       ),
@@ -117,7 +115,6 @@ export function SatisSiparisListesi() {
         }
       />
       <OzetSerit
-        renk={HAT}
         yukleniyor={ozet.isPending}
         veriYok={!ozet.data}
         metrikler={

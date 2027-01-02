@@ -9,6 +9,9 @@
  *    yerine satır bazlı sonlandırma sunulur, kullanıcı kendi cihazını IP/tarayıcıdan tanır.
  */
 
+import { zamanMetni } from '@/i18n/tarih';
+import { istemciAdi } from './istemciAdi';
+import { baslat } from '@/components/baslat';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LockOutlined, SafetyCertificateOutlined, StopOutlined } from '@ant-design/icons';
@@ -27,11 +30,6 @@ import { IkiAsamaKurulum } from './IkiAsamaKurulum';
 import { ParolaDegistirme } from './ParolaDegistirme';
 
 const OTURUM_ANAHTAR = ['kimlik-oturumlar'] as const;
-
-function tarihYaz(deger: string | null | undefined): string {
-  if (!deger) return '—';
-  return new Date(deger).toLocaleString('tr-TR');
-}
 
 export function GuvenlikSayfasi() {
   const { t } = useTranslation();
@@ -77,7 +75,7 @@ export function GuvenlikSayfasi() {
       title: t('guvenlik.cihaz'),
       dataIndex: 'istemci',
       render: (istemci: string) => (
-        <span style={{ fontSize: 12.5 }}>{istemci || t('guvenlik.bilinmeyen_cihaz')}</span>
+        <span title={istemci}>{istemciAdi(istemci) || t('guvenlik.bilinmeyen_cihaz')}</span>
       ),
     },
     {
@@ -90,16 +88,16 @@ export function GuvenlikSayfasi() {
       title: t('guvenlik.son_kullanim'),
       dataIndex: 'son_kullanim',
       width: 190,
-      render: (deger: string | null) => <span className="sayisal">{tarihYaz(deger)}</span>,
+      render: (deger: string | null) => <span className="sayisal">{zamanMetni(deger)}</span>,
     },
     {
       title: t('guvenlik.bitis'),
       dataIndex: 'bitis',
       width: 190,
-      render: (deger: string) => <span className="sayisal">{tarihYaz(deger)}</span>,
+      render: (deger: string) => <span className="sayisal">{zamanMetni(deger)}</span>,
     },
     {
-      title: '',
+      title: <span className="gorunmez">{t('ortak.islemler')}</span>,
       key: 'islem',
       width: 130,
       align: 'right',
@@ -126,7 +124,7 @@ export function GuvenlikSayfasi() {
           baslik={t('guvenlik.iki_asama_baslik')}
           sag={
             ikiAsamaAktif ? (
-              <Tag color="green">{t('guvenlik.etkin')}</Tag>
+              <Tag color="success">{t('guvenlik.etkin')}</Tag>
             ) : (
               <Tag>{t('guvenlik.etkin_degil')}</Tag>
             )
@@ -170,10 +168,11 @@ export function GuvenlikSayfasi() {
           <Table<OturumSatiri>
             rowKey="id"
             size="small"
+            scroll={{ x: 'max-content' }}
             loading={oturumlar.isLoading}
             dataSource={oturumlar.data ?? []}
             columns={kolonlar}
-            pagination={false}
+            pagination={{ pageSize: 10, hideOnSinglePage: true }}
           />
         </PanelKart>
       </Space>
@@ -186,7 +185,7 @@ export function GuvenlikSayfasi() {
         cancelText={t('ortak.iptal')}
         onCancel={() => setKapatmaAcik(false)}
         onOk={() => {
-          void form.validateFields().then((d) => kapat.mutate(d));
+          baslat(form.validateFields().then((d) => kapat.mutate(d)));
         }}
         destroyOnHidden
       >

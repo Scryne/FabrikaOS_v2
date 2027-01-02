@@ -12,6 +12,7 @@ import { DeleteOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons'
 import { Button, Card, Form, Input, Modal, Popconfirm, Select, Switch, Tabs, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
+import { baslat } from '@/components/baslat';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
 import { SayfaKapsayici } from '@/components/SayfaKapsayici';
 import { SunucuTablo } from '@/components/SunucuTablo';
@@ -81,7 +82,7 @@ function WebhookAbonelikleri() {
             ))}
           </span>
         ) : (
-          <Tag variant="filled" color="blue">
+          <Tag variant="filled" color="default">
             {t('entegrasyon.tum_olaylar')}
           </Tag>
         ),
@@ -109,7 +110,7 @@ function WebhookAbonelikleri() {
     ...(yazabilir
       ? [
           {
-            title: '',
+            title: <span className="gorunmez">{t('ortak.islemler')}</span>,
             key: 'aksiyon',
             align: 'right' as const,
             render: (_v: unknown, kayit: Webhook) => (
@@ -164,7 +165,7 @@ function WebhookAbonelikleri() {
       <Modal
         open={formAcik}
         onCancel={() => setFormAcik(false)}
-        onOk={() => void gonder()}
+        onOk={() => baslat(gonder())}
         title={t('entegrasyon.yeni_webhook')}
         okText={t('ortak.kaydet')}
         cancelText={t('ortak.iptal')}
@@ -212,7 +213,7 @@ export function WebhookSayfasi() {
   const { t } = useTranslation();
 
   return (
-    <SayfaKapsayici enGenis={1240}>
+    <SayfaKapsayici>
       <SayfaBaslik baslik={t('menu.webhooklar')} alt={t('entegrasyon.alt')} />
       <Card styles={{ body: { padding: 18 } }}>
         <Tabs

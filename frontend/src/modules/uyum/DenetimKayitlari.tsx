@@ -12,8 +12,9 @@ import { FileSearchOutlined } from '@ant-design/icons';
 import { Descriptions, Drawer, Select, Space, Tag, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { DatePicker } from 'antd';
-import dayjs, { type Dayjs } from 'dayjs';
+import type { Dayjs } from 'dayjs';
 
+import { zamanMetni } from '@/i18n/tarih';
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
 import { SayfaKapsayici } from '@/components/SayfaKapsayici';
@@ -24,19 +25,19 @@ import { type DenetimKaydi, useDenetimKayitlari, useDenetimKaynaklari } from './
 
 /** Yazma eylemleri vurgulanır; okuma/oturum eylemleri sakin kalır. */
 const EYLEM_RENK: Record<string, string> = {
-  olustur: 'green',
-  guncelle: 'blue',
-  sil: 'red',
+  olustur: 'success',
+  guncelle: 'default',
+  sil: 'error',
   giris: 'default',
   sso_giris: 'default',
   cikis: 'default',
-  onayla: 'green',
-  reddet: 'red',
-  anonimlestir: 'red',
-  kvkk_ihrac: 'purple',
-  parola_degistir: 'orange',
-  '2fa_etkinlestir': 'green',
-  '2fa_kapat': 'orange',
+  onayla: 'success',
+  reddet: 'error',
+  anonimlestir: 'error',
+  kvkk_ihrac: 'default',
+  parola_degistir: 'warning',
+  '2fa_etkinlestir': 'success',
+  '2fa_kapat': 'warning',
 };
 
 export function DenetimKayitlari() {
@@ -55,9 +56,7 @@ export function DenetimKayitlari() {
       title: t('uyum.zaman'),
       dataIndex: 'olusturma_tarihi',
       width: 180,
-      render: (deger: string) => (
-        <span className="sayisal">{dayjs(deger).format('DD.MM.YYYY HH:mm:ss')}</span>
-      ),
+      render: (deger: string) => <span className="sayisal">{zamanMetni(deger)}</span>,
     },
     {
       title: t('uyum.kullanici'),
@@ -157,9 +156,7 @@ export function DenetimKayitlari() {
           <Space orientation="vertical" size={16} style={{ width: '100%' }}>
             <Descriptions column={1} size="small" bordered>
               <Descriptions.Item label={t('uyum.zaman')}>
-                <span className="sayisal">
-                  {dayjs(secili.olusturma_tarihi).format('DD.MM.YYYY HH:mm:ss')}
-                </span>
+                <span className="sayisal">{zamanMetni(secili.olusturma_tarihi)}</span>
               </Descriptions.Item>
               <Descriptions.Item label={t('uyum.kullanici')}>
                 {secili.kullanici_eposta ?? '—'}
@@ -193,7 +190,7 @@ export function DenetimKayitlari() {
                   borderRadius: 8,
                   border: '1px solid var(--kenarlik)',
                   background: 'var(--yuzey-ust)',
-                  fontSize: 12,
+                  fontSize: 13.5,
                   whiteSpace: 'pre-wrap',
                   wordBreak: 'break-word',
                 }}

@@ -7,7 +7,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { Badge, Calendar } from 'antd';
+import { Calendar, DatePicker, Segmented, Space } from 'antd';
 import type { Dayjs } from 'dayjs';
 
 import { istekHepsi, PREFIX } from '@/api/client';
@@ -74,25 +74,43 @@ export function BakimTakvimi({ planlar }: { planlar: BakimPlani[] }) {
     const gunun = girdiler.get(tarih.format('YYYY-MM-DD')) ?? [];
     if (gunun.length === 0) return null;
     return (
-      <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-        {gunun.slice(0, 3).map((g, i) => (
-          <li key={i} style={{ fontSize: 11.5, lineHeight: 1.5, whiteSpace: 'nowrap' }}>
-            <Badge
-              color={g.tur === 'bakim' ? 'var(--hat-uretim)' : 'var(--hat-isg-ik)'}
-              text={
-                <span style={{ fontSize: 11.5, color: 'var(--metin-soluk)' }}>
-                  {g.tur === 'bakim' ? g.etiket : `${t('bakim.takvim_izin')} ${g.etiket}`}
-                </span>
-              }
-            />
-          </li>
-        ))}
-        {gunun.length > 3 && (
-          <li style={{ fontSize: 11, color: 'var(--metin-soluk)' }}>+{gunun.length - 3}</li>
-        )}
+      <ul className="takvim-isler">
+        {gunun.slice(0, 3).map((g, i) => {
+          const metin = g.tur === 'bakim' ? g.etiket : `${t('bakim.takvim_izin')} ${g.etiket}`;
+          return (
+            <li key={i} className={g.tur} title={metin}>
+              <span>{metin}</span>
+            </li>
+          );
+        })}
+        {gunun.length > 3 && <li className="fazla">+{gunun.length - 3}</li>}
       </ul>
     );
   };
 
-  return <Calendar cellRender={(tarih, info) => (info.type === 'date' ? hucre(tarih) : null)} />;
+  return (
+    <Calendar
+      cellRender={(tarih, info) => (info.type === 'date' ? hucre(tarih) : null)}
+      headerRender={({ value, type, onChange, onTypeChange }) => (
+        <Space wrap style={{ justifyContent: 'flex-end', width: '100%', paddingBottom: 12 }}>
+          <DatePicker
+            picker="month"
+            format="MMMM YYYY"
+            allowClear={false}
+            value={value}
+            aria-label={t('bakim.takvim_ay')}
+            onChange={(d: Dayjs | null) => d && onChange(d)}
+          />
+          <Segmented
+            value={type}
+            onChange={onTypeChange}
+            options={[
+              { value: 'month', label: t('bakim.gorunum_ay') },
+              { value: 'year', label: t('bakim.gorunum_yil') },
+            ]}
+          />
+        </Space>
+      )}
+    />
+  );
 }

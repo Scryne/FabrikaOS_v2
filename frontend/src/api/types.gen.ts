@@ -250,6 +250,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/kimlik/parola-sifirlama/durum": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Parola sıfırlama e-postası açık mı */
+        get: operations["parola_sifirlama_durum_api_v1_kimlik_parola_sifirlama_durum_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kimlik/parola-sifirlama/iste": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Parola sıfırlama bağlantısı iste */
+        post: operations["parola_sifirlama_iste_api_v1_kimlik_parola_sifirlama_iste_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kimlik/parola-baglantisi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Parola bağlantısını sorgula */
+        post: operations["parola_baglantisi_sorgula_api_v1_kimlik_parola_baglantisi_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kimlik/parola-belirle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bağlantıyla parola belirle */
+        post: operations["parola_belirle_api_v1_kimlik_parola_belirle_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/kimlik/oturumlar": {
         parameters: {
             query?: never;
@@ -631,6 +699,23 @@ export interface paths {
          *     Yeniden aktifleştirme koltuk limitine tabidir (oluşturma ile aynı seri kontrol).
          */
         patch: operations["guncelle_api_v1_kullanicilar__kullanici_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/kullanicilar/{kullanici_id}/parola-baglantisi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Davet ya da parola sıfırlama bağlantısı üret */
+        post: operations["parola_baglantisi_uret_api_v1_kullanicilar__kullanici_id__parola_baglantisi_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/roller": {
@@ -4442,6 +4527,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/odemeler/{odeme_id}/iptal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tahsilat ya da ödemeyi ters kayıtla iptal et */
+        post: operations["odeme_iptal_api_v1_odemeler__odeme_id__iptal_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cari-hesaplar": {
         parameters: {
             query?: never;
@@ -5160,57 +5262,38 @@ export interface components {
         };
         /** Body_olcum_csv_api_v1_saha_olcumler_csv_post */
         Body_olcum_csv_api_v1_saha_olcumler_csv_post: {
-            /**
-             * Dosya
-             * Format: binary
-             */
+            /** Dosya */
             dosya: string;
         };
         /** Body_onizle_api_v1_ice_aktarma_acilis_stogu_onizle_post */
         Body_onizle_api_v1_ice_aktarma_acilis_stogu_onizle_post: {
-            /**
-             * Dosya
-             * Format: binary
-             */
+            /** Dosya */
             dosya: string;
         };
         /** Body_onizle_api_v1_ice_aktarma_firma_onizle_post */
         Body_onizle_api_v1_ice_aktarma_firma_onizle_post: {
-            /**
-             * Dosya
-             * Format: binary
-             */
+            /** Dosya */
             dosya: string;
         };
         /** Body_onizle_api_v1_ice_aktarma_makine_onizle_post */
         Body_onizle_api_v1_ice_aktarma_makine_onizle_post: {
-            /**
-             * Dosya
-             * Format: binary
-             */
+            /** Dosya */
             dosya: string;
         };
         /** Body_onizle_api_v1_ice_aktarma_malzeme_onizle_post */
         Body_onizle_api_v1_ice_aktarma_malzeme_onizle_post: {
-            /**
-             * Dosya
-             * Format: binary
-             */
+            /** Dosya */
             dosya: string;
         };
         /** Body_onizle_api_v1_ice_aktarma_personel_onizle_post */
         Body_onizle_api_v1_ice_aktarma_personel_onizle_post: {
-            /**
-             * Dosya
-             * Format: binary
-             */
+            /** Dosya */
             dosya: string;
         };
         /** Body_surum_yukle_api_v1_belgeler__belge_id__surumler_post */
         Body_surum_yukle_api_v1_belgeler__belge_id__surumler_post: {
             /**
              * Dosya
-             * Format: binary
              * @description Yüklenecek dosya
              */
             dosya: string;
@@ -5270,42 +5353,27 @@ export interface components {
         };
         /** Body_uygula_api_v1_ice_aktarma_acilis_stogu_uygula_post */
         Body_uygula_api_v1_ice_aktarma_acilis_stogu_uygula_post: {
-            /**
-             * Dosya
-             * Format: binary
-             */
+            /** Dosya */
             dosya: string;
         };
         /** Body_uygula_api_v1_ice_aktarma_firma_uygula_post */
         Body_uygula_api_v1_ice_aktarma_firma_uygula_post: {
-            /**
-             * Dosya
-             * Format: binary
-             */
+            /** Dosya */
             dosya: string;
         };
         /** Body_uygula_api_v1_ice_aktarma_makine_uygula_post */
         Body_uygula_api_v1_ice_aktarma_makine_uygula_post: {
-            /**
-             * Dosya
-             * Format: binary
-             */
+            /** Dosya */
             dosya: string;
         };
         /** Body_uygula_api_v1_ice_aktarma_malzeme_uygula_post */
         Body_uygula_api_v1_ice_aktarma_malzeme_uygula_post: {
-            /**
-             * Dosya
-             * Format: binary
-             */
+            /** Dosya */
             dosya: string;
         };
         /** Body_uygula_api_v1_ice_aktarma_personel_uygula_post */
         Body_uygula_api_v1_ice_aktarma_personel_uygula_post: {
-            /**
-             * Dosya
-             * Format: binary
-             */
+            /** Dosya */
             dosya: string;
         };
         /** CapaAcDTO */
@@ -5319,6 +5387,8 @@ export interface components {
             firma_id: number;
             /** Firma Ad */
             firma_ad: string;
+            /** Para Birimi */
+            para_birimi: string;
             /** Bakiye */
             bakiye: number;
             /** Acilis Bakiyesi */
@@ -5350,6 +5420,8 @@ export interface components {
         };
         /** CariHesapCevapDTO */
         CariHesapCevapDTO: {
+            /** Id */
+            id: number;
             /** Firma Id */
             firma_id: number;
             /** Firma Ad */
@@ -6192,6 +6264,8 @@ export interface components {
             kalemler?: components["schemas"]["FaturaKalemiGirdiDTO"][] | null;
             /** Aciklama */
             aciklama?: string | null;
+            /** Para Birimi */
+            para_birimi?: string | null;
         };
         /** FaturaKalemiCevapDTO */
         FaturaKalemiCevapDTO: {
@@ -6267,6 +6341,8 @@ export interface components {
             senaryo: string;
             /** Satinalma Siparisi Id */
             satinalma_siparisi_id?: number | null;
+            /** Para Birimi */
+            para_birimi?: string | null;
         };
         /** FazlaMesaiCevapDTO */
         FazlaMesaiCevapDTO: {
@@ -6310,8 +6386,28 @@ export interface components {
              */
             aciklama: string;
         };
-        /** FinansOzetDTO */
+        /** FinansOzetBirimDTO */
+        FinansOzetBirimDTO: {
+            /** Para Birimi */
+            para_birimi: string;
+            /** Acik Alacak */
+            acik_alacak: number;
+            /** Acik Borc */
+            acik_borc: number;
+            /** Vadesi Gecen Alacak */
+            vadesi_gecen_alacak: number;
+            /** Bu Ay Satis */
+            bu_ay_satis: number;
+            /** Bu Ay Tahsilat */
+            bu_ay_tahsilat: number;
+        };
+        /**
+         * FinansOzetDTO
+         * @description Üst alanlar TRY'dir; öteki para birimleri ``dovizler``de ayrı durur, kur çevrimi yapılmaz.
+         */
         FinansOzetDTO: {
+            /** Para Birimi */
+            para_birimi: string;
             /** Acik Alacak */
             acik_alacak: number;
             /** Acik Borc */
@@ -6324,6 +6420,8 @@ export interface components {
             bu_ay_tahsilat: number;
             /** Onay Bekleyen */
             onay_bekleyen: number;
+            /** Dovizler */
+            dovizler: components["schemas"]["FinansOzetBirimDTO"][];
         };
         /** FirmaCevapDTO */
         FirmaCevapDTO: {
@@ -7598,7 +7696,7 @@ export interface components {
             /** Eposta */
             eposta: string;
             /** Parola */
-            parola: string;
+            parola?: string | null;
             /**
              * Ad Soyad
              * @default
@@ -8040,10 +8138,16 @@ export interface components {
             tarih: string;
             /** Tutar */
             tutar: number;
+            /** Para Birimi */
+            para_birimi: string;
             /** Yontem */
             yontem: string;
             /** Aciklama */
             aciklama: string;
+            /** Iptal Tarihi */
+            iptal_tarihi: string | null;
+            /** Iptal Nedeni */
+            iptal_nedeni: string;
             /**
              * Olusturma Tarihi
              * Format: date-time
@@ -8077,6 +8181,8 @@ export interface components {
             aciklama: string;
             /** Idempotency Anahtari */
             idempotency_anahtari?: string | null;
+            /** Para Birimi */
+            para_birimi?: string | null;
         };
         /** OeeCevapDTO */
         OeeCevapDTO: {
@@ -8511,6 +8617,44 @@ export interface components {
             /** Kumulatif Yuzde */
             kumulatif_yuzde: number;
         };
+        /** ParolaBaglantisiBilgiDTO */
+        ParolaBaglantisiBilgiDTO: {
+            /** Tur */
+            tur: string;
+            /** Eposta */
+            eposta: string;
+            /** Ad Soyad */
+            ad_soyad: string;
+        };
+        /**
+         * ParolaBaglantisiCevapDTO
+         * @description Yöneticiye dönen bağlantı; yalnız bu yanıtta görünür, sonra yalnız özeti durur.
+         */
+        ParolaBaglantisiCevapDTO: {
+            /** Yol */
+            yol: string;
+            /** Tur */
+            tur: string;
+            /**
+             * Bitis
+             * Format: date-time
+             */
+            bitis: string;
+            /** Eposta Gonderildi */
+            eposta_gonderildi: boolean;
+        };
+        /** ParolaBaglantisiSorguDTO */
+        ParolaBaglantisiSorguDTO: {
+            /** Belirtec */
+            belirtec: string;
+        };
+        /** ParolaBelirleDTO */
+        ParolaBelirleDTO: {
+            /** Belirtec */
+            belirtec: string;
+            /** Yeni Parola */
+            yeni_parola: string;
+        };
         /** ParolaDegistirDTO */
         ParolaDegistirDTO: {
             /** Eski Parola */
@@ -8519,6 +8663,19 @@ export interface components {
             yeni_parola: string;
             /** Refresh Token */
             refresh_token?: string | null;
+        };
+        /**
+         * ParolaSifirlamaDurumDTO
+         * @description E-posta kanalı açık mı: kapalıysa giriş ekranı kişiyi yöneticisine yönlendirir.
+         */
+        ParolaSifirlamaDurumDTO: {
+            /** Eposta Acik */
+            eposta_acik: boolean;
+        };
+        /** ParolaSifirlamaIsteDTO */
+        ParolaSifirlamaIsteDTO: {
+            /** Eposta */
+            eposta: string;
         };
         /** PersonelCevapDTO */
         PersonelCevapDTO: {
@@ -10676,6 +10833,8 @@ export interface components {
         };
         /** YaslandirmaDTO */
         YaslandirmaDTO: {
+            /** Para Birimi */
+            para_birimi: string;
             alacak: components["schemas"]["YaslandirmaYonuDTO"];
             borc: components["schemas"]["YaslandirmaYonuDTO"];
         };
@@ -11758,6 +11917,51 @@ export interface components {
              */
             message: string;
             data?: components["schemas"]["OrtakCevapDTO"] | null;
+            meta?: components["schemas"]["SayfaMeta"] | null;
+        };
+        /** Zarf[ParolaBaglantisiBilgiDTO] */
+        Zarf_ParolaBaglantisiBilgiDTO_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            /**
+             * Message
+             * @default İşlem başarılı
+             */
+            message: string;
+            data?: components["schemas"]["ParolaBaglantisiBilgiDTO"] | null;
+            meta?: components["schemas"]["SayfaMeta"] | null;
+        };
+        /** Zarf[ParolaBaglantisiCevapDTO] */
+        Zarf_ParolaBaglantisiCevapDTO_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            /**
+             * Message
+             * @default İşlem başarılı
+             */
+            message: string;
+            data?: components["schemas"]["ParolaBaglantisiCevapDTO"] | null;
+            meta?: components["schemas"]["SayfaMeta"] | null;
+        };
+        /** Zarf[ParolaSifirlamaDurumDTO] */
+        Zarf_ParolaSifirlamaDurumDTO_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            /**
+             * Message
+             * @default İşlem başarılı
+             */
+            message: string;
+            data?: components["schemas"]["ParolaSifirlamaDurumDTO"] | null;
             meta?: components["schemas"]["SayfaMeta"] | null;
         };
         /** Zarf[PersonelCevapDTO] */
@@ -14180,6 +14384,125 @@ export interface operations {
             };
         };
     };
+    parola_sifirlama_durum_api_v1_kimlik_parola_sifirlama_durum_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Zarf_ParolaSifirlamaDurumDTO_"];
+                };
+            };
+        };
+    };
+    parola_sifirlama_iste_api_v1_kimlik_parola_sifirlama_iste_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParolaSifirlamaIsteDTO"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Zarf_NoneType_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    parola_baglantisi_sorgula_api_v1_kimlik_parola_baglantisi_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParolaBaglantisiSorguDTO"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Zarf_ParolaBaglantisiBilgiDTO_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    parola_belirle_api_v1_kimlik_parola_belirle_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParolaBelirleDTO"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Zarf_NoneType_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     oturumlar_api_v1_kimlik_oturumlar_get: {
         parameters: {
             query?: never;
@@ -14960,6 +15283,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Zarf_KullaniciCevapDTO_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    parola_baglantisi_uret_api_v1_kullanicilar__kullanici_id__parola_baglantisi_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kullanici_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Zarf_ParolaBaglantisiCevapDTO_"];
                 };
             };
             /** @description Validation Error */
@@ -23928,6 +24282,41 @@ export interface operations {
             };
         };
     };
+    odeme_iptal_api_v1_odemeler__odeme_id__iptal_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                odeme_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NedenDTO"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Zarf_OdemeCevapDTO_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     cari_listele_api_v1_cari_hesaplar_get: {
         parameters: {
             query?: {
@@ -23967,6 +24356,7 @@ export interface operations {
             query?: {
                 baslangic?: string | null;
                 bitis?: string | null;
+                para_birimi?: string;
             };
             header?: never;
             path: {
@@ -24018,7 +24408,9 @@ export interface operations {
     };
     finans_yaslandirma_api_v1_finans_yaslandirma_get: {
         parameters: {
-            query?: never;
+            query?: {
+                para_birimi?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -24032,6 +24424,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Zarf_YaslandirmaDTO_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -61,7 +61,7 @@ export function KanbanPano<T>({
                 <div key={kartAnahtar(o)}>{kartCiz(o)}</div>
               ))}
               {grup.length === 0 && (
-                <div style={{ color: 'var(--metin-soluk)', fontSize: 12, padding: '8px 4px' }}>
+                <div style={{ color: 'var(--metin-soluk)', fontSize: 13.5, padding: '8px 4px' }}>
                   {bosMetin}
                 </div>
               )}

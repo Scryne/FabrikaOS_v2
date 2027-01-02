@@ -240,3 +240,13 @@ export async function istekIndir(yol: string): Promise<{ blob: Blob; dosyaAdi: s
 }
 
 export { ApiHata, oturumDusur, PREFIX, tenantTemizle };
+
+/** Sunucu ayakta mı: kimlik istemeyen `/saglik` ucu, 5 sn sınırla. Hata fırlatmaz. */
+export async function sunucuAyaktaMi(): Promise<boolean> {
+  try {
+    const cevap = await fetch(`${API_TABANI}/saglik`, { signal: AbortSignal.timeout(5000) });
+    return cevap.ok;
+  } catch {
+    return false;
+  }
+}

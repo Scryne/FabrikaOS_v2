@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Form, Input, InputNumber, Modal, Select } from 'antd';
 
+import { baslat } from '@/components/baslat';
 import { useKaliteMakineSecenekleri, useKontrolOlustur } from './hooks';
 
 const KONTROL_TURLERI = ['uretim', 'giris', 'final'];
@@ -33,7 +34,7 @@ export function KaliteKontrolFormu({ acik, kapat }: { acik: boolean; kapat: () =
     <Modal
       open={acik}
       onCancel={kapat}
-      onOk={() => void gonder()}
+      onOk={() => baslat(gonder())}
       title={t('kalite.yeni')}
       okText={t('ortak.kaydet')}
       cancelText={t('ortak.iptal')}

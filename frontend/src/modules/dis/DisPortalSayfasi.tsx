@@ -1,11 +1,7 @@
 /**
- * Dış self-servis portal `/dis` — kabuksuz hafif kabuk (uiplani §11.1):
- * sidebar YOK; üst bar = marka + firma adı (tenant markalama alanı) + çıkış;
- * sekmeler: Taleplerim · Yeni Talep. Durum adları müşteri dilindedir
- * (`dis.durum_*`); talep detayında durum zaman çizelgesi (Steps) gösterilir.
- *
- * Aynı antrasit ailenin sadeleştirilmiş tek-modül kabuğu — iç kabuk (menü, komut
- * paleti, bildirim) bilinçli olarak yoktur; dış kullanıcının tek yüzeyi budur.
+ * Dış self-servis portal `/dis`: üst şerit (marka, kullanıcı, çıkış), başlıkta müşteri firmanın adı,
+ * altında Taleplerim ve Yeni talep. Durum adları müşteri dilindedir (`dis.durum_*`); talep
+ * detayında durumun adımları gösterilir. Menü, komut paleti ve bildirim bilerek yoktur.
  */
 
 import { useState } from 'react';
@@ -15,9 +11,13 @@ import { Button, Card, Drawer, Form, Grid, Input, Select, Steps, Tag, Tabs } fro
 import type { ColumnsType } from 'antd/es/table';
 import { useNavigate } from 'react-router-dom';
 
+import { baslat } from '@/components/baslat';
 import { satirAc } from '@/components/satirAc';
 import { useSekmeBasligi } from '@/components/sekmeBasligi';
 import { cikisYap } from '@/api/kimlik';
+import { DilDugmesi } from '@/components/DilDugmesi';
+import { DurumPim } from '@/components/DurumPim';
+import { TemaDugmesi } from '@/components/TemaDugmesi';
 import { LogoIsareti } from '@/components/Marka';
 import { SunucuTablo } from '@/components/SunucuTablo';
 import { useSayfaParam } from '@/modules/ortak/useSayfaParam';
@@ -28,7 +28,7 @@ import { type DisTalep, useDisDurum, useDisTalepler, useDisTalepOlustur } from '
 
 const DURUM_RENGI: Record<string, string> = {
   acik: RENKLER.uyari,
-  inceleniyor: RENKLER.mavi,
+  inceleniyor: RENKLER.vurgu,
   cozuldu: RENKLER.basari,
   kapandi: RENKLER.metinSoluk,
   iptal: RENKLER.hata,
@@ -43,15 +43,16 @@ const ONCELIKLER = ['dusuk', 'orta', 'yuksek'] as const;
 function DurumEtiketi({ durum }: { durum: string }) {
   const { t } = useTranslation();
   return (
-    <Tag variant="filled" style={{ color: DURUM_RENGI[durum], fontWeight: 600 }}>
-      {t(`dis.durum_${durum}`, durum)}
-    </Tag>
+    <DurumPim
+      renk={DURUM_RENGI[durum] ?? RENKLER.metinSoluk}
+      etiket={t(`dis.durum_${durum}`, durum)}
+    />
   );
 }
 
 /** Talep detayı: açıklama + müşteri-dili durum zaman çizelgesi. */
 function TalepDetayCekmece({ talep, kapat }: { talep: DisTalep | null; kapat: () => void }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const indeks = talep ? DURUM_SIRASI.indexOf(talep.durum as (typeof DURUM_SIRASI)[number]) : -1;
 
   return (
@@ -66,8 +67,8 @@ function TalepDetayCekmece({ talep, kapat }: { talep: DisTalep | null; kapat: ()
           <div>
             <DurumEtiketi durum={talep.durum} />
             <Tag variant="filled">{t(`dis.tur_${talep.tur}`, talep.tur)}</Tag>
-            <span style={{ color: 'var(--metin-soluk)', fontSize: 12, marginLeft: 8 }}>
-              {new Date(talep.olusturma_tarihi).toLocaleString('tr-TR')}
+            <span style={{ color: 'var(--metin-soluk)', fontSize: 13.5, marginLeft: 8 }}>
+              {new Date(talep.olusturma_tarihi).toLocaleString(i18n.language)}
             </span>
           </div>
           {talep.aciklama && <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{talep.aciklama}</p>}
@@ -90,7 +91,7 @@ function TalepDetayCekmece({ talep, kapat }: { talep: DisTalep | null; kapat: ()
 }
 
 function Taleplerim() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [param, paramDegistir] = useSayfaParam();
   const { data, isPending, isError } = useDisTalepler(param);
   const [secili, setSecili] = useState<DisTalep | null>(null);
@@ -140,7 +141,7 @@ function Taleplerim() {
             dataIndex: 'olusturma_tarihi',
             key: 'olusturma_tarihi',
             render: (v: string) => (
-              <span className="sayisal">{new Date(v).toLocaleDateString('tr-TR')}</span>
+              <span className="sayisal">{new Date(v).toLocaleDateString(i18n.language)}</span>
             ),
           },
         ]),
@@ -205,7 +206,7 @@ function YeniTalep({ tamamlandi }: { tamamlandi: () => void }) {
         type="primary"
         icon={<PlusOutlined />}
         loading={olustur.isPending}
-        onClick={() => void gonder()}
+        onClick={() => baslat(gonder())}
       >
         {t('dis.gonder')}
       </Button>
@@ -222,23 +223,15 @@ export function DisPortalSayfasi() {
   const [aktifSekme, setAktifSekme] = useState('taleplerim');
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      {/* Üst bar: marka + firma (tenant markalama alanı) + kullanıcı/çıkış */}
+    <div className="dis-sayfa">
       <header className="dis-ust">
         <LogoIsareti boyut={28} />
-        <div>
-          <div style={{ fontWeight: 700, lineHeight: 1.2 }}>{t('dis.portal_baslik')}</div>
-          <div style={{ fontSize: 12, color: 'var(--metin-soluk)' }}>{durum?.firma_ad ?? '…'}</div>
-        </div>
-        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 12 }}>
-          {durum && (
-            <span className="dis-ust-ikincil" style={{ color: 'var(--metin-soluk)' }}>
-              {t('dis.acik_talep', { adet: durum.acik })}
-            </span>
-          )}
+        <span className="dis-ust-ad">{t('dis.portal_baslik')}</span>
+        <div className="dis-ust-sag">
           <span className="dis-ust-ikincil">{kullanici?.ad_soyad || kullanici?.eposta}</span>
+          <DilDugmesi className="bar-dugme metinli" />
+          <TemaDugmesi />
           <Button
-            size="small"
             icon={<LogoutOutlined />}
             onClick={() => {
               void cikisYap().then(() => navigate('/giris', { replace: true }));
@@ -249,7 +242,19 @@ export function DisPortalSayfasi() {
         </div>
       </header>
 
-      <main style={{ width: '100%', maxWidth: 960, margin: '0 auto', padding: '24px 20px' }}>
+      <main className="dis-icerik">
+        <div className="sayfa-baslik">
+          <div className="sayfa-baslik-metin">
+            <h1>{durum?.firma_ad ?? t('dis.portal_baslik')}</h1>
+            <div className="sayfa-alt">
+              {durum
+                ? durum.acik > 0
+                  ? t('dis.acik_talep', { adet: durum.acik })
+                  : t('dis.acik_talep_yok')
+                : ' '}
+            </div>
+          </div>
+        </div>
         <Card styles={{ body: { padding: 18 } }}>
           <Tabs
             activeKey={aktifSekme}

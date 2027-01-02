@@ -139,7 +139,7 @@ export function FirmaDetay({ id, kapat }: { id: number | null; kapat: () => void
                   }}
                 >
                   {skor.skor.toFixed(0)}
-                  <span style={{ fontSize: 13, color: 'var(--metin-soluk)', fontWeight: 400 }}>
+                  <span style={{ fontSize: 14, color: 'var(--metin-soluk)', fontWeight: 400 }}>
                     /100
                   </span>
                 </span>
@@ -202,7 +202,7 @@ export function FirmaDetay({ id, kapat }: { id: number | null; kapat: () => void
                     <span>
                       {o.ad_soyad}{' '}
                       {o.birincil && (
-                        <Tag color="blue" variant="filled">
+                        <Tag color="default" variant="filled">
                           {t('crm.birincil')}
                         </Tag>
                       )}

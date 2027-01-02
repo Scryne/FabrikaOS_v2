@@ -161,3 +161,17 @@ class Oturum(KimlikMixin, ZamanDamgaliMixin, TenantBase):
     son_kullanim: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     bitis: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)  # refresh exp
     iptal: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+
+
+class ParolaBaglantisi(KimlikMixin, ZamanDamgaliMixin, TenantBase):
+    """Parola sıfırlama/davet bağlantısı: süreli, tek kullanımlık; yalnız özeti saklanır."""
+
+    __tablename__ = "parola_baglantilari"
+
+    kullanici_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("kullanici.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    tur: Mapped[str] = mapped_column(String(12), nullable=False)  # sifirlama | davet
+    belirtec_ozet: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)
+    bitis: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    kullanildi: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)

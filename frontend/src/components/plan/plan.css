@@ -1,0 +1,112 @@
+/* Tesis yerleşim planı (ikiz ve kiosk). */
+.plan {
+  overflow-x: auto;
+  border-radius: 10px;
+  background: var(--zemin);
+}
+.plan-alan {
+  position: relative;
+  min-width: 780px;
+  aspect-ratio: 16 / 9;
+  background-image:
+    linear-gradient(var(--kenarlik) 1px, transparent 1px),
+    linear-gradient(90deg, var(--kenarlik) 1px, transparent 1px);
+  background-size: 5% calc(100% / 9);
+}
+.plan-yer {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.plan-makine {
+  display: flex;
+  flex-direction: column;
+  width: 104px;
+  padding: 9px 11px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--yuzey);
+  box-shadow: var(--golge);
+  color: var(--metin);
+  font: 400 13px/1.35 var(--font-govde);
+  text-align: left;
+}
+button.plan-makine {
+  cursor: pointer;
+}
+button.plan-makine:hover {
+  background: var(--yuzey-2);
+}
+.plan-makine.secili {
+  box-shadow: 0 0 0 2px var(--vurgu);
+}
+.plan-makine.ariza {
+  background: var(--hata-zemin);
+}
+.plan-makine.tasinir {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.plan-makine.tasinir.secili {
+  cursor: grabbing;
+  box-shadow:
+    0 0 0 2px var(--vurgu),
+    var(--golge-ust);
+}
+.plan-kod {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.plan-kod b {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.plan-durum {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lamba-durdu);
+}
+.plan-durum.calisiyor {
+  background: var(--lamba-calisiyor);
+}
+.plan-durum.bakimda {
+  background: var(--lamba-bakimda);
+}
+.plan-durum.ariza {
+  background: var(--lamba-ariza);
+}
+.plan-alt {
+  color: var(--metin-soluk);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.plan-makine.ariza .plan-alt {
+  color: var(--hata);
+}
+.plan-oee {
+  height: 5px;
+  margin-top: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--vurgu) var(--oran), var(--ince) var(--oran));
+}
+.plan-kaldir {
+  position: absolute;
+  top: -11px;
+  right: -11px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--metin);
+  color: var(--zemin);
+  font-size: 11px;
+  cursor: pointer;
+}

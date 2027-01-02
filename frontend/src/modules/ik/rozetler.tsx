@@ -12,12 +12,12 @@ const IZIN_DURUM_RENK: Record<string, string> = {
 };
 
 const IZIN_TUR_RENK: Record<string, string> = {
-  yillik: 'blue',
-  mazeret: 'gold',
-  hastalik: 'volcano',
+  yillik: 'default',
+  mazeret: 'default',
+  hastalik: 'default',
   ucretsiz: 'default',
-  dogum: 'magenta',
-  babalik: 'geekblue',
+  dogum: 'default',
+  babalik: 'default',
 };
 
 const ZIMMET_DURUM_RENK: Record<string, string> = {

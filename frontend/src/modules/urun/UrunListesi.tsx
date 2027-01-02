@@ -10,6 +10,7 @@ import { PartitionOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, Card, Form, Input, Modal, Select, Switch, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
+import { baslat } from '@/components/baslat';
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
 import { SayfaKapsayici } from '@/components/SayfaKapsayici';
@@ -44,7 +45,7 @@ function UrunFormu({ acik, kapat }: { acik: boolean; kapat: () => void }) {
       okText={t('ortak.kaydet')}
       cancelText={t('ortak.iptal')}
       confirmLoading={olustur.isPending}
-      onOk={() => void gonder()}
+      onOk={() => baslat(gonder())}
       onCancel={() => {
         form.resetFields();
         kapat();
@@ -117,10 +118,13 @@ export function UrunListesi() {
             aria-label={t('urun.aktif')}
           />
         ) : (
-          <Tag color={aktif ? 'green' : 'default'}>{aktif ? t('urun.aktif') : t('urun.pasif')}</Tag>
+          <Tag color={aktif ? 'success' : 'default'}>
+            {aktif ? t('urun.aktif') : t('urun.pasif')}
+          </Tag>
         ),
     },
     {
+      title: <span className="gorunmez">{t('ortak.islemler')}</span>,
       key: 'recete',
       width: 130,
       render: (_, kayit) => (

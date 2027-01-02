@@ -18,8 +18,8 @@ import {
 } from '@ant-design/icons';
 import { App, Button, Form, Input, InputNumber, Select, Space, Table, Tag, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import dayjs from 'dayjs';
 
+import { zamanMetni } from '@/i18n/tarih';
 import { ApiHata } from '@/api/client';
 import { PanelKart } from '@/components/PanelKart';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
@@ -41,9 +41,9 @@ import {
 
 const DURUM_RENK: Record<string, string> = {
   kuyrukta: 'default',
-  hazirlaniyor: 'blue',
-  hazir: 'green',
-  basarisiz: 'red',
+  hazirlaniyor: 'default',
+  hazir: 'success',
+  basarisiz: 'error',
   // Saklama süresi dolmuş: artefakt silindi, kayıt denetim için duruyor (indirilemez).
   suresi_doldu: 'default',
 };
@@ -113,12 +113,10 @@ export function KvkkSayfasi() {
       title: t('uyum.olusturma'),
       dataIndex: 'olusturma_tarihi',
       width: 170,
-      render: (deger: string) => (
-        <span className="sayisal">{dayjs(deger).format('DD.MM.YYYY HH:mm')}</span>
-      ),
+      render: (deger: string) => <span className="sayisal">{zamanMetni(deger)}</span>,
     },
     {
-      title: '',
+      title: <span className="gorunmez">{t('ortak.islemler')}</span>,
       key: 'islem',
       width: 120,
       align: 'right',
@@ -148,7 +146,7 @@ export function KvkkSayfasi() {
       dataIndex: 'kabul',
       width: 130,
       render: (kabul: boolean) => (
-        <Tag color={kabul ? 'green' : 'red'}>
+        <Tag color={kabul ? 'success' : 'error'}>
           {kabul ? t('uyum.kabul_edildi') : t('uyum.geri_cekildi')}
         </Tag>
       ),
@@ -157,9 +155,7 @@ export function KvkkSayfasi() {
       title: t('uyum.zaman'),
       dataIndex: 'olusturma_tarihi',
       width: 170,
-      render: (deger: string) => (
-        <span className="sayisal">{dayjs(deger).format('DD.MM.YYYY HH:mm')}</span>
-      ),
+      render: (deger: string) => <span className="sayisal">{zamanMetni(deger)}</span>,
     },
   ];
 
@@ -175,7 +171,7 @@ export function KvkkSayfasi() {
             </Typography.Paragraph>
             {/* Saklama süresi kullanıcıya AÇIKÇA söylenir: indirilmeyen dosya kaybolduğunda
                 "sistem bozuk" izlenimi oluşmasın (beklenti yönetimi). */}
-            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+            <Typography.Text type="secondary" style={{ fontSize: 13.5 }}>
               {t('uyum.saklama_notu')}
             </Typography.Text>
             <Form
@@ -242,11 +238,7 @@ export function KvkkSayfasi() {
           }
         />
 
-        <PanelKart
-          baslik={t('uyum.anonim_baslik')}
-          ikon={<UserDeleteOutlined />}
-          renk="var(--hata)"
-        >
+        <PanelKart baslik={t('uyum.anonim_baslik')} ikon={<UserDeleteOutlined />}>
           <Space orientation="vertical" size={12} style={{ width: '100%' }}>
             <Typography.Paragraph type="danger" style={{ marginBottom: 0 }}>
               {t('uyum.anonim_uyari')}
@@ -307,12 +299,13 @@ export function KvkkSayfasi() {
           <Table<ConsentKaydi>
             rowKey="id"
             size="small"
+            scroll={{ x: 'max-content' }}
             loading={consentler.isLoading}
             dataSource={consentler.data ?? []}
             columns={consentKolonlari}
             pagination={false}
             footer={() => (
-              <Space>
+              <Space wrap>
                 <Button
                   size="small"
                   loading={consentEkle.isPending}

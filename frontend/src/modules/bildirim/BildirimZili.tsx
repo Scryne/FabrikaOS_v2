@@ -35,7 +35,7 @@ const KAYNAK_ROTASI: Record<string, (id: number | null) => string> = {
 };
 
 const ONEM_RENGI: Record<string, string> = {
-  bilgi: 'var(--mavi)',
+  bilgi: 'var(--vurgu)',
   uyari: 'var(--uyari)',
   kritik: 'var(--hata)',
 };
@@ -66,7 +66,7 @@ function BildirimSatiri({ bildirim, tikla }: { bildirim: Bildirim; tikla: (b: Bi
         className="durum-nokta"
         aria-hidden="true"
         style={{
-          background: ONEM_RENGI[bildirim.onem] ?? 'var(--mavi)',
+          background: ONEM_RENGI[bildirim.onem] ?? 'var(--vurgu)',
           opacity: bildirim.okundu ? 0.35 : 1,
           marginTop: 6,
           flexShrink: 0,
@@ -76,7 +76,7 @@ function BildirimSatiri({ bildirim, tikla }: { bildirim: Bildirim; tikla: (b: Bi
         <span
           style={{
             display: 'block',
-            fontSize: 13,
+            fontSize: 14,
             fontWeight: bildirim.okundu ? 400 : 600,
             color: bildirim.okundu ? 'var(--metin-soluk)' : 'var(--metin)',
             overflow: 'hidden',
@@ -86,7 +86,7 @@ function BildirimSatiri({ bildirim, tikla }: { bildirim: Bildirim; tikla: (b: Bi
         >
           {bildirim.baslik}
         </span>
-        <span style={{ display: 'block', fontSize: 11.5, color: 'var(--metin-soluk)' }}>
+        <span style={{ display: 'block', fontSize: 13, color: 'var(--metin-soluk)' }}>
           {goreliZaman(bildirim.olusturma_tarihi, i18n.language)}
         </span>
       </span>
@@ -122,7 +122,7 @@ export function BildirimZili() {
           borderBottom: '1px solid var(--kenarlik)',
         }}
       >
-        <span style={{ fontWeight: 600, fontSize: 13 }}>{t('ortak.bildirimler')}</span>
+        <span style={{ fontWeight: 600, fontSize: 14 }}>{t('ortak.bildirimler')}</span>
         <span style={{ display: 'flex', gap: 4 }}>
           <Button
             type="text"
@@ -177,7 +177,12 @@ export function BildirimZili() {
       arrow={false}
     >
       <button type="button" className="bar-dugme" aria-label={t('ortak.bildirimler')}>
-        <Badge count={ozet.data?.okunmamis ?? 0} size="small" offset={[0, 2]} color="var(--mavi)">
+        <Badge
+          count={ozet.data?.okunmamis ?? 0}
+          size="small"
+          offset={[0, 2]}
+          color="var(--lamba-ariza)"
+        >
           <BellOutlined style={{ fontSize: 17, color: 'inherit' }} />
         </Badge>
       </button>

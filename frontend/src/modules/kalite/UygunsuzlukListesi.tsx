@@ -17,6 +17,7 @@ import { Button, Card, Empty, Select, Skeleton, Space } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 
+import { tarihMetni } from '@/i18n/tarih';
 import { satirAc } from '@/components/satirAc';
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { pimUret } from '@/components/DurumPim';
@@ -29,7 +30,6 @@ import { SunucuTablo } from '@/components/SunucuTablo';
 import { VeriKart } from '@/components/VeriKart';
 import { useSayfaParam } from '@/modules/ortak/useSayfaParam';
 import { useAuthStore } from '@/store/authStore';
-import { BOLUM_RENGI } from '@/tema/modulKimlik';
 import { RENKLER } from '@/tema/tema';
 import { useDerinKayit } from '@/modules/ortak/useDerinKayit';
 
@@ -37,20 +37,18 @@ import { type Uygunsuzluk, useKaliteOzet, useUygunsuzluklar, useUygunsuzlukPano 
 import { UygunsuzlukDetay } from './UygunsuzlukDetay';
 import { UygunsuzlukFormu } from './UygunsuzlukFormu';
 
-const HAT = BOLUM_RENGI['menu.bolum_kalite'];
-
 const DURUM_RENK: Record<string, string> = {
   acik: RENKLER.metinSoluk,
-  kok_neden: RENKLER.cyan,
-  aksiyon_plani: RENKLER.mavi,
+  kok_neden: RENKLER.bilgi,
+  aksiyon_plani: RENKLER.vurgu,
   uygulama: RENKLER.uyari,
   dogrulama: RENKLER.mor,
   kapandi: RENKLER.basari,
-  iptal: '#4b4b52',
+  iptal: 'var(--lamba-durdu)',
 };
 const ONEM_RENK: Record<string, string> = {
   dusuk: RENKLER.metinSoluk,
-  orta: RENKLER.mavi,
+  orta: RENKLER.vurgu,
   yuksek: RENKLER.uyari,
   kritik: RENKLER.hata,
 };
@@ -130,7 +128,7 @@ export function UygunsuzlukListesi() {
       key: 'olusturma_tarihi',
       sorter: true,
       align: 'right',
-      render: (v: string) => <span className="sayisal">{dayjs(v).format('DD.MM.YYYY')}</span>,
+      render: (v: string) => <span className="sayisal">{tarihMetni(v)}</span>,
     },
   ];
 
@@ -157,7 +155,7 @@ export function UygunsuzlukListesi() {
         }
       />
 
-      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
+      <OzetSerit metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
 
       <div style={{ height: 20 }} />
 

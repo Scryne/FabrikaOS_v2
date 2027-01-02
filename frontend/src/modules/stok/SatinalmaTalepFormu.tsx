@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, Form, Input, InputNumber, Modal, Select, Space } from 'antd';
 
+import { baslat } from '@/components/baslat';
 import { useMalzemeSecenekleri } from './depoHooks';
 import { useTalepOlustur } from './hooks';
 
@@ -46,7 +47,7 @@ export function SatinalmaTalepFormu({ acik, kapat }: { acik: boolean; kapat: () 
     <Modal
       open={acik}
       onCancel={kapat}
-      onOk={() => void gonder()}
+      onOk={() => baslat(gonder())}
       title={t('satinalma.yeni')}
       okText={t('ortak.kaydet')}
       cancelText={t('ortak.iptal')}

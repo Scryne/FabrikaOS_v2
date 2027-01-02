@@ -12,6 +12,7 @@ import type { components } from '@/api/types.gen';
 import { useSayfaliSorgu } from '@/modules/ortak/useSayfaliSorgu';
 
 export type Duyuru = components['schemas']['DuyuruCevapDTO'];
+export type DuyuruGuncelle = components['schemas']['DuyuruGuncelleDTO'];
 export type DuyuruOlustur = components['schemas']['DuyuruOlusturDTO'];
 
 export const DUYURU_ANAHTAR = {
@@ -66,6 +67,23 @@ export function useDuyuruYayin() {
       void qc.invalidateQueries({ queryKey: DUYURU_ANAHTAR.liste });
       void qc.invalidateQueries({ queryKey: DUYURU_ANAHTAR.detay(id) });
       message.success(t('duyuru.durum_guncellendi'));
+    },
+    onError: hataGoster,
+  });
+}
+
+export function useDuyuruGuncelle() {
+  const qc = useQueryClient();
+  const { message } = App.useApp();
+  const { t } = useTranslation();
+  const hataGoster = useHataGoster();
+  return useMutation({
+    mutationFn: ({ id, govde }: { id: number; govde: DuyuruGuncelle }) =>
+      istek<Duyuru>('PATCH', `${PREFIX}/duyurular/${id}`, govde),
+    onSuccess: (_v, { id }) => {
+      void qc.invalidateQueries({ queryKey: DUYURU_ANAHTAR.liste });
+      void qc.invalidateQueries({ queryKey: DUYURU_ANAHTAR.detay(id) });
+      message.success(t('duyuru.guncellendi'));
     },
     onError: hataGoster,
   });

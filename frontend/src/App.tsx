@@ -137,6 +137,12 @@ const SpcKarti = lazy(() =>
 const IkizSayfasi = lazy(() =>
   import('@/modules/ikiz/IkizSayfasi').then((m) => ({ default: m.IkizSayfasi })),
 );
+const ParolaUnuttum = lazy(() =>
+  import('@/modules/kimlik/ParolaUnuttum').then((m) => ({ default: m.ParolaUnuttum })),
+);
+const ParolaBelirle = lazy(() =>
+  import('@/modules/kimlik/ParolaBelirle').then((m) => ({ default: m.ParolaBelirle })),
+);
 const GirisSayfasi = lazy(() =>
   import('@/modules/kimlik/GirisSayfasi').then((m) => ({ default: m.GirisSayfasi })),
 );
@@ -352,12 +358,12 @@ function TamEkranYukleniyor() {
     >
       <LogoIsareti boyut={40} />
       <Spin />
-      <span style={{ color: 'var(--metin-soluk)', fontSize: 13 }}>{t('ortak.yukleniyor')}</span>
+      <span style={{ color: 'var(--metin-soluk)', fontSize: 14 }}>{t('ortak.yukleniyor')}</span>
     </div>
   );
 }
 
-const OTURUMSUZ_YOL = /^\/($|giris|sso|platform)/;
+const OTURUMSUZ_YOL = /^\/($|giris|parola|sso|platform)/;
 
 function SunucuyaUlasilamadi({ tekrarDene }: { tekrarDene: () => void }) {
   const { t } = useTranslation();
@@ -411,6 +417,8 @@ export function App() {
         {/* Kök `/` = kurumsal tanıtım (public landing) — doğrudan açılır, oturum gerektirmez. */}
         <Route path="/" element={<TanitimSayfasi />} />
         <Route path="/giris" element={<GirisSayfasi />} />
+        <Route path="/parola-unuttum" element={<ParolaUnuttum />} />
+        <Route path="/parola-belirle" element={<ParolaBelirle />} />
         {/* SSO dönüş adresi — IdP'de kayıtlı redirect_uri ile birebir aynı olmalı (S23). */}
         <Route path="/sso/donus" element={<SsoDonusSayfasi />} />
 

@@ -6,9 +6,8 @@
 
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircleOutlined, GoldOutlined, ShoppingCartOutlined } from '@ant-design/icons';
+import { CheckCircleOutlined, ShoppingCartOutlined } from '@ant-design/icons';
 import { Button, Card, Table } from 'antd';
-import type { CSSProperties } from 'react';
 import type { ColumnsType } from 'antd/es/table';
 
 import { sayiMetni } from '@/i18n/sayi';
@@ -36,13 +35,6 @@ export function KritikStok() {
       key: 'ad',
       render: (_v: unknown, m: Malzeme) => (
         <span className="varlik-hucre">
-          <span
-            className="ikon-plaka kucuk"
-            aria-hidden="true"
-            style={{ '--plaka-renk': RENKLER.hata } as CSSProperties}
-          >
-            <GoldOutlined />
-          </span>
           <span>
             <span className="varlik-ad" style={{ display: 'block' }}>
               {m.ad}
@@ -86,7 +78,7 @@ export function KritikStok() {
     ...(yazabilir
       ? [
           {
-            title: '',
+            title: <span className="gorunmez">{t('ortak.islemler')}</span>,
             key: 'aksiyon',
             align: 'right' as const,
             render: () => (
@@ -104,7 +96,7 @@ export function KritikStok() {
   ];
 
   return (
-    <SayfaKapsayici enGenis={1100}>
+    <SayfaKapsayici>
       <SayfaBaslik baslik={t('stok.kritik_baslik')} alt={t('stok.alt')} />
 
       {kritikler.length > 0 && (

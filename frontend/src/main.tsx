@@ -1,5 +1,5 @@
 /**
- * Uygulama girişi — sağlayıcı yığını: ConfigProvider (koyu tema) → AntD App (message bağlamı)
+ * Uygulama girişi — sağlayıcı yığını: ConfigProvider (tema) → AntD App (message bağlamı)
  * → QueryClient → Router → App. i18n yan etkiyle başlatılır.
  */
 
@@ -7,8 +7,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { QueryClientProvider } from '@tanstack/react-query';
 
-import '@fontsource-variable/inter';
-import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/geist/index.css';
 import 'antd/dist/reset.css';
 import './index.css';
 import './i18n';

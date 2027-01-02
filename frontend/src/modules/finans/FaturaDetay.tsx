@@ -4,6 +4,8 @@
  * kişide pasiftir ve nedenini söyler (görev ayrımı; sunucu da 403 döner).
  */
 
+import { tarihMetni } from '@/i18n/tarih';
+import { sayiMetni, yuzdeMetni } from '@/i18n/sayi';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -17,7 +19,6 @@ import {
 } from '@ant-design/icons';
 import { Alert, App, Button, Drawer, Input, Modal, Space, Table, Tooltip } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import dayjs from 'dayjs';
 
 import { DetayBekliyor } from '@/components/DetayBekliyor';
 import { DetayIstatSira, DurumZamanCizelgesi } from '@/components/DetayOgeleri';
@@ -76,7 +77,7 @@ export function FaturaDetay({ id, kapat }: { id: number | null; kapat: () => voi
       align: 'right',
       render: (_v, k) => (
         <span className="sayisal">
-          {k.miktar.toLocaleString('tr-TR')} {k.birim}
+          {sayiMetni(k.miktar)} {k.birim}
         </span>
       ),
     },
@@ -92,7 +93,7 @@ export function FaturaDetay({ id, kapat }: { id: number | null; kapat: () => voi
       dataIndex: 'kdv_orani',
       key: 'kdv_orani',
       align: 'right',
-      render: (v: number) => <span className="sayisal">%{v}</span>,
+      render: (v: number) => <span className="sayisal">{yuzdeMetni(v, 2)}</span>,
     },
     {
       title: t('finans.tutar'),
@@ -143,9 +144,9 @@ export function FaturaDetay({ id, kapat }: { id: number | null; kapat: () => voi
         <>
           <p className="varlik-alt" style={{ marginTop: 0 }}>
             {f.firma_ad} · {t(`finans.tur_${f.tur}`)} · {t('finans.fatura_tarihi')}{' '}
-            {dayjs(f.fatura_tarihi).format('DD.MM.YYYY')} · {t('finans.vade')}{' '}
-            <span style={{ color: f.vadesi_gecti ? 'var(--hata-metin)' : undefined }}>
-              {dayjs(f.vade_tarihi).format('DD.MM.YYYY')}
+            {tarihMetni(f.fatura_tarihi)} · {t('finans.vade')}{' '}
+            <span style={{ color: f.vadesi_gecti ? 'var(--hata)' : undefined }}>
+              {tarihMetni(f.vade_tarihi)}
             </span>
           </p>
 
@@ -165,7 +166,7 @@ export function FaturaDetay({ id, kapat }: { id: number | null; kapat: () => voi
                 anahtar: 'acik',
                 etiket: t('finans.acik'),
                 deger: paraBicim(f.acik_tutar, f.para_birimi),
-                ton: f.vadesi_gecti ? 'var(--hata-metin)' : undefined,
+                ton: f.vadesi_gecti ? 'var(--hata)' : undefined,
               },
             ]}
           />
@@ -254,9 +255,9 @@ export function FaturaDetay({ id, kapat }: { id: number | null; kapat: () => voi
             </p>
           )}
 
-          <h3 className="bolum-baslik" style={{ marginTop: 24 }}>
+          <h2 className="detay-bolum-baslik" style={{ marginTop: 24 }}>
             {t('finans.surec')}
-          </h3>
+          </h2>
           <DurumZamanCizelgesi
             adimlar={mutluYol}
             mevcut={f.durum}

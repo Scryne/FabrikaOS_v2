@@ -12,6 +12,7 @@ import {
   InboxOutlined,
 } from '@ant-design/icons';
 import { Card, Col, Row, Table, Tag } from 'antd';
+import { tarihMetni } from '@/i18n/tarih';
 import { SadeListe } from '@/components/SadeListe';
 import type { ColumnsType } from 'antd/es/table';
 
@@ -24,7 +25,7 @@ import { type TicariOzet, useTicariOzet } from './hooks';
 type Yaklasan = TicariOzet['yaklasan_sozlesmeler'][number];
 type Duyuru = TicariOzet['son_duyurular'][number];
 
-const ONEM_RENK: Record<string, string> = { bilgi: 'blue', uyari: 'orange', kritik: 'error' };
+const ONEM_RENK: Record<string, string> = { bilgi: 'default', uyari: 'warning', kritik: 'error' };
 
 export function TicariPano() {
   const { t } = useTranslation();
@@ -39,7 +40,12 @@ export function TicariPano() {
       render: (v: string) => <span className="sayisal">{v}</span>,
     },
     { title: t('sozlesme.baslik'), dataIndex: 'baslik', key: 'baslik' },
-    { title: t('sozlesme.bitis'), dataIndex: 'bitis_tarihi', key: 'bitis_tarihi' },
+    {
+      title: t('sozlesme.bitis'),
+      dataIndex: 'bitis_tarihi',
+      key: 'bitis_tarihi',
+      render: tarihMetni,
+    },
     {
       title: t('ticari.kalan'),
       dataIndex: 'kalan_gun',
@@ -60,7 +66,7 @@ export function TicariPano() {
         <Col xs={12} md={8} lg={4}>
           <KpiKart
             baslik={t('ticari.firma_sayisi')}
-            renk="var(--hat-ticari)"
+            renk="var(--vurgu)"
             deger={String(s?.firma_sayisi ?? '—')}
             ikon={<BankOutlined />}
             altMetin={t('ticari.aktif_n', { n: s?.aktif_firma ?? 0 })}
@@ -69,7 +75,7 @@ export function TicariPano() {
         <Col xs={12} md={8} lg={5}>
           <KpiKart
             baslik={t('ticari.aktif_sozlesme')}
-            renk="var(--mavi)"
+            renk="var(--vurgu)"
             deger={String(s?.aktif_sozlesme ?? '—')}
             ikon={<FileProtectOutlined />}
           />
@@ -86,7 +92,7 @@ export function TicariPano() {
         <Col xs={12} md={8} lg={5}>
           <KpiKart
             baslik={t('ticari.acik_talep')}
-            renk="var(--cyan)"
+            renk="var(--bilgi)"
             deger={String(s?.acik_talep ?? '—')}
             ikon={<InboxOutlined />}
           />
@@ -94,7 +100,7 @@ export function TicariPano() {
         <Col xs={12} md={8} lg={5}>
           <KpiKart
             baslik={t('ticari.yayinli_duyuru')}
-            renk="var(--hat-dokuman)"
+            renk="var(--vurgu)"
             deger={String(s?.yayinli_duyuru ?? '—')}
             ikon={<BellOutlined />}
           />
@@ -109,6 +115,7 @@ export function TicariPano() {
               size="small"
               loading={isPending}
               pagination={false}
+              scroll={{ x: 'max-content' }}
               dataSource={data?.yaklasan_sozlesmeler ?? []}
               columns={yaklasanKolon}
               locale={{ emptyText: t('ticari.yaklasan_bos') }}

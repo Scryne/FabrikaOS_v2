@@ -8,18 +8,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { DownloadOutlined, ExportOutlined } from '@ant-design/icons';
-import {
-  App as AntdApp,
-  Button,
-  Card,
-  Col,
-  Progress,
-  Row,
-  Select,
-  Skeleton,
-  Switch,
-  Tag,
-} from 'antd';
+import { App as AntdApp, Button, Card, Col, Progress, Row, Select, Switch, Tag } from 'antd';
+
+import { DetayBekliyor } from '@/components/DetayBekliyor';
+import { DurumPim } from '@/components/DurumPim';
+import { RENKLER } from '@/tema/tema';
 
 import type { GuvenlikAyarlari } from './guvenlikAyarBicim';
 import { GuvenlikAyarPaneli } from './GuvenlikAyarPaneli';
@@ -36,6 +29,7 @@ import {
   useTenantSil,
 } from './hooks';
 import type { IhracCevap, ModulDurum, OzellikDurum } from './hooks';
+import { PlatformBaslik } from './PlatformBaslik';
 import { TehlikeOnayModal } from './TehlikeOnayModal';
 
 const IHRAC_DURUM_RENGI: Record<string, string> = {
@@ -55,13 +49,14 @@ function dosyaKaydet(blob: Blob, ad: string) {
 }
 
 export function TenantDetay() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { message } = AntdApp.useApp();
   const { id: idParam } = useParams();
   const id = idParam ? Number(idParam) : null;
 
-  const { data, isLoading } = useTenantDetay(id);
+  const sorgu = useTenantDetay(id);
+  const { data } = sorgu;
   const planlar = usePlanlar();
   const ihraclar = useIhraclar(id);
 
@@ -75,7 +70,7 @@ export function TenantDetay() {
   const [silModal, setSilModal] = useState(false);
   const [askiModal, setAskiModal] = useState(false);
 
-  if (isLoading || data == null) return <Skeleton active paragraph={{ rows: 8 }} />;
+  if (data == null) return <DetayBekliyor sorgu={sorgu} />;
 
   const koltukOran =
     data.koltuk_limiti != null && data.koltuk_limiti > 0 && data.koltuk_kullanilan != null
@@ -99,21 +94,25 @@ export function TenantDetay() {
   }
 
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-        <h2 style={{ margin: 0, fontSize: 17 }}>
-          <span className="sayisal">{data.slug}</span> — {data.ad}
-        </h2>
-        {data.aktif ? (
-          <Tag color="success">{t('platform.aktif')}</Tag>
-        ) : (
-          <Tag color="warning">{t('platform.askida')}</Tag>
-        )}
-      </div>
+    <div className="platform-detay">
+      <PlatformBaslik
+        baslik={data.ad}
+        alt={
+          <>
+            {t('platform.slug')}: <span className="sayisal">{data.slug}</span>
+          </>
+        }
+        sag={
+          <DurumPim
+            renk={data.aktif ? RENKLER.basari : RENKLER.uyari}
+            etiket={data.aktif ? t('platform.aktif') : t('platform.askida')}
+          />
+        }
+      />
 
       <Row gutter={[16, 16]}>
         <Col xs={24} md={12}>
-          <Card size="small" title={t('platform.plan')}>
+          <Card title={t('platform.plan')}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <Select
                 aria-label={t('platform.plan')}
@@ -122,20 +121,23 @@ export function TenantDetay() {
                 loading={guncelle.isPending}
                 options={(planlar.data ?? []).map((p) => ({
                   value: p.kod,
-                  label: `${p.ad} (${p.kod})`,
+                  label: p.ad,
                 }))}
                 onChange={(plan_kodu) =>
                   void hataYut(guncelle.mutateAsync({ plan_kodu }), t('platform.plan_degisti'))
                 }
               />
-              <span style={{ color: 'var(--metin-soluk)', fontSize: 13 }}>
-                {t('platform.durum')}: {data.abonelik_durum ?? '—'}
+              <span style={{ color: 'var(--metin-soluk)', fontSize: 14 }}>
+                {t('platform.durum')}:{' '}
+                {data.abonelik_durum
+                  ? t(`platform.ab_${data.abonelik_durum}`, data.abonelik_durum)
+                  : '—'}
               </span>
             </div>
           </Card>
         </Col>
         <Col xs={24} md={12}>
-          <Card size="small" title={t('platform.koltuk')}>
+          <Card title={t('platform.koltuk')}>
             <div className="sayisal" style={{ fontSize: 18 }}>
               {data.koltuk_kullanilan ?? '—'} /{' '}
               {data.koltuk_limiti ?? t('platform.koltuk_sinirsiz')}
@@ -151,109 +153,67 @@ export function TenantDetay() {
         </Col>
       </Row>
 
-      <Card size="small" title={t('platform.modul_matrisi')}>
-        <Row gutter={[10, 10]}>
+      <Card title={t('platform.modul_matrisi')}>
+        <ul className="platform-haklar">
           {data.moduller.map((m: ModulDurum) => (
-            <Col xs={24} sm={12} lg={8} key={m.kod}>
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 8,
-                  padding: '8px 12px',
-                  border: '1px solid var(--kenarlik)',
-                  borderRadius: 8,
-                }}
-              >
-                <div style={{ minWidth: 0 }}>
-                  <div
-                    style={{
-                      fontSize: 13,
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                    }}
-                    title={m.ad}
+            <li key={m.kod}>
+              <div>
+                {m.ad}
+                {m.kaynak === 'hak' && (
+                  <Button
+                    type="link"
+                    size="small"
+                    onClick={() =>
+                      void hataYut(modulAyarla.mutateAsync({ modulKodu: m.kod, acik: null }))
+                    }
                   >
-                    <span className="sayisal">{m.kod}</span>
-                  </div>
-                  {m.kaynak === 'hak' && (
-                    <Button
-                      type="link"
-                      size="small"
-                      style={{ padding: 0, height: 'auto', fontSize: 12 }}
-                      onClick={() =>
-                        void hataYut(modulAyarla.mutateAsync({ modulKodu: m.kod, acik: null }))
-                      }
-                    >
-                      {t('platform.plana_don')}
-                    </Button>
-                  )}
-                </div>
-                <Switch
-                  aria-label={m.kod}
-                  size="small"
-                  checked={m.acik}
-                  loading={modulAyarla.isPending}
-                  onChange={(acik) =>
-                    void hataYut(modulAyarla.mutateAsync({ modulKodu: m.kod, acik }))
-                  }
-                />
+                    {t('platform.plana_don')}
+                  </Button>
+                )}
               </div>
-            </Col>
+              <Switch
+                aria-label={m.ad}
+                checked={m.acik}
+                loading={modulAyarla.isPending && modulAyarla.variables?.modulKodu === m.kod}
+                onChange={(acik) =>
+                  void hataYut(modulAyarla.mutateAsync({ modulKodu: m.kod, acik }))
+                }
+              />
+            </li>
           ))}
-        </Row>
+        </ul>
       </Card>
 
-      <Card size="small" title={t('platform.ozellik_bayraklari')}>
-        <Row gutter={[10, 10]}>
+      <Card title={t('platform.ozellik_bayraklari')}>
+        <ul className="platform-haklar">
           {data.ozellikler.map((o: OzellikDurum) => (
-            <Col xs={24} sm={12} key={o.kod}>
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 8,
-                  padding: '8px 12px',
-                  border: '1px solid var(--kenarlik)',
-                  borderRadius: 8,
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-                  <span className="sayisal" style={{ fontSize: 13 }}>
-                    {o.kod}
-                  </span>
-                  {o.deneysel && <Tag color="warning">{t('abonelik.deneysel')}</Tag>}
-                  {o.kaynak === 'bayrak' && (
-                    <Button
-                      type="link"
-                      size="small"
-                      style={{ padding: 0, height: 'auto', fontSize: 12 }}
-                      onClick={() =>
-                        void hataYut(bayrakAyarla.mutateAsync({ kod: o.kod, acik: null }))
-                      }
-                    >
-                      {t('platform.plana_don')}
-                    </Button>
-                  )}
-                </div>
-                <Switch
-                  aria-label={o.kod}
-                  size="small"
-                  checked={o.acik}
-                  loading={bayrakAyarla.isPending}
-                  onChange={(acik) => void hataYut(bayrakAyarla.mutateAsync({ kod: o.kod, acik }))}
-                />
+            <li key={o.kod}>
+              <div>
+                {o.ad} {o.deneysel && <Tag color="warning">{t('abonelik.deneysel')}</Tag>}
+                {o.kaynak === 'bayrak' && (
+                  <Button
+                    type="link"
+                    size="small"
+                    onClick={() =>
+                      void hataYut(bayrakAyarla.mutateAsync({ kod: o.kod, acik: null }))
+                    }
+                  >
+                    {t('platform.plana_don')}
+                  </Button>
+                )}
               </div>
-            </Col>
+              <Switch
+                aria-label={o.ad}
+                checked={o.acik}
+                loading={bayrakAyarla.isPending && bayrakAyarla.variables?.kod === o.kod}
+                onChange={(acik) => void hataYut(bayrakAyarla.mutateAsync({ kod: o.kod, acik }))}
+              />
+            </li>
           ))}
-        </Row>
+        </ul>
       </Card>
 
       <Card
-        size="small"
         title={t('platform.ihrac')}
         extra={
           <Button
@@ -266,32 +226,21 @@ export function TenantDetay() {
           </Button>
         }
       >
-        <p style={{ color: 'var(--metin-soluk)', fontSize: 13, marginTop: 0 }}>
+        <p style={{ color: 'var(--metin-soluk)', fontSize: 14, marginTop: 0 }}>
           {t('platform.ihrac_aciklama')}
         </p>
-        <div style={{ display: 'grid', gap: 8 }}>
+        <ul className="platform-ihrac">
           {(ihraclar.data?.veri ?? []).map((k) => (
-            <div
-              key={k.id}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 8,
-                padding: '6px 12px',
-                border: '1px solid var(--kenarlik)',
-                borderRadius: 8,
-              }}
-            >
+            <li key={k.id}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                <span className="sayisal" style={{ fontSize: 13 }}>
+                <span className="sayisal" style={{ fontSize: 14 }}>
                   #{k.id}
                 </span>
                 <Tag color={IHRAC_DURUM_RENGI[k.durum]}>
                   {t(`platform.durum_${k.durum}`, { defaultValue: k.durum })}
                 </Tag>
-                <span style={{ color: 'var(--metin-soluk)', fontSize: 12 }}>
-                  {new Date(k.olusturma_tarihi).toLocaleString()}
+                <span style={{ color: 'var(--metin-soluk)', fontSize: 13.5 }}>
+                  {new Date(k.olusturma_tarihi).toLocaleString(i18n.language)}
                   {k.tablo_sayisi != null && ` · ${k.tablo_sayisi} ${t('platform.tablolar')}`}
                 </span>
               </span>
@@ -304,9 +253,9 @@ export function TenantDetay() {
                   {t('platform.indir')}
                 </Button>
               )}
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       </Card>
 
       {/* S23: parola politikası · zorunlu 2FA · IP izin listesi · kurumsal SSO (OIDC). */}
@@ -315,10 +264,7 @@ export function TenantDetay() {
         ayarlar={data.guvenlik_ayarlari as GuvenlikAyarlari | null | undefined}
       />
 
-      <Card
-        size="small"
-        title={<span style={{ color: 'var(--hata)' }}>{t('platform.tehlikeli_bolge')}</span>}
-      >
+      <Card title={<span style={{ color: 'var(--hata)' }}>{t('platform.tehlikeli_bolge')}</span>}>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
           {data.aktif ? (
             <Button danger onClick={() => setAskiModal(true)}>

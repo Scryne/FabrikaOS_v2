@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { DatePicker, Form, Input, InputNumber, Modal, Select } from 'antd';
 import type { Dayjs } from 'dayjs';
 
+import { baslat } from '@/components/baslat';
 import { KayitSecici } from '@/components/KayitSecici';
 import { useMakineSecenekleri } from '@/modules/uretim/hooks';
 import { useAuthStore } from '@/store/authStore';
@@ -47,7 +48,7 @@ export function EnerjiGirisFormu({ acik, kapat }: { acik: boolean; kapat: () => 
     <Modal
       open={acik}
       onCancel={kapat}
-      onOk={() => void gonder()}
+      onOk={() => baslat(gonder())}
       title={t('enerji.olcum_ekle')}
       okText={t('ortak.kaydet')}
       cancelText={t('ortak.iptal')}

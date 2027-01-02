@@ -120,7 +120,7 @@ export function SayimDetay() {
   }
 
   return (
-    <SayfaKapsayici enGenis={960}>
+    <SayfaKapsayici>
       <SayfaBaslik
         baslik={
           <Space wrap>

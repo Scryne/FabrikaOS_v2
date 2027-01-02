@@ -23,8 +23,8 @@ import { OncelikRozet } from './rozetler';
 /** Kolon başlığı durum rengi (nokta + etiket birlikte anlam taşır). */
 const KOLON_RENK: Record<string, string> = {
   acik: RENKLER.metinSoluk,
-  atandi: RENKLER.cyan,
-  devam_ediyor: RENKLER.mavi,
+  atandi: RENKLER.bilgi,
+  devam_ediyor: RENKLER.vurgu,
   kapandi: RENKLER.basari,
 };
 

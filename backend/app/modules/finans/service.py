@@ -32,10 +32,14 @@ from app.kimlik.models import Kullanici
 from app.modules.crm.models import Firma
 from app.modules.finans import durum, hesap
 from app.modules.finans.models import CariHareket, CariHesap, Fatura, FaturaKalemi, Odeme
+from app.modules.stok.models import SatinalmaSiparisi
+
+ANA_PARA = "TRY"
 
 OLAY_FATURA_KESILDI = "fatura.kesildi"
 OLAY_ODEME_ALINDI = "odeme.alindi"
 OLAY_ODEME_YAPILDI = "odeme.yapildi"
+OLAY_ODEME_IPTAL = "odeme.iptal"
 
 
 @dataclass(frozen=True)
@@ -64,15 +68,17 @@ def odeme_kalici_kod(o: Odeme) -> str:
 # ── Cari ─────────────────────────────────────────────────────────────────────
 
 
-async def _cari_kilitle(db: AsyncSession, firma_id: int) -> CariHesap:
-    """Firmanın cari hesabını kilitli döndürür; yoksa açar (eşzamanlı açılışta tek satır)."""
+async def _cari_kilitle(db: AsyncSession, firma_id: int, para_birimi: str) -> CariHesap:
+    """Firmanın bu para birimindeki hesabını kilitli döndürür; yoksa açar (tek satır)."""
     await db.execute(
         insert(CariHesap)
-        .values(firma_id=firma_id)
-        .on_conflict_do_nothing(index_elements=["firma_id"])
+        .values(firma_id=firma_id, para_birimi=para_birimi)
+        .on_conflict_do_nothing(index_elements=["firma_id", "para_birimi"])
     )
     cari = await db.scalar(
-        select(CariHesap).where(CariHesap.firma_id == firma_id).with_for_update()
+        select(CariHesap)
+        .where(CariHesap.firma_id == firma_id, CariHesap.para_birimi == para_birimi)
+        .with_for_update()
     )
     assert cari is not None
     return cari
@@ -82,6 +88,7 @@ async def cari_uygula(
     db: AsyncSession,
     *,
     firma_id: int,
+    para_birimi: str,
     tur: str,
     tutar: Decimal,
     tarih: date,
@@ -90,7 +97,7 @@ async def cari_uygula(
     kullanici: Kullanici | None,
 ) -> CariHareket:
     """Bakiyeye ``tutar`` (işaretli) ekler; aynı ``kaynak`` daha önce işlendiyse dokunmaz."""
-    cari = await _cari_kilitle(db, firma_id)
+    cari = await _cari_kilitle(db, firma_id, para_birimi)
     onceki = await db.scalar(select(CariHareket).where(CariHareket.kaynak == kaynak))
     if onceki is not None:
         return onceki
@@ -169,6 +176,7 @@ async def fatura_olustur(
     aciklama: str,
     senaryo: str,
     satinalma_siparisi_id: int | None,
+    para_birimi: str | None,
     kullanici: Kullanici,
 ) -> Fatura:
     if tur not in hesap.FATURA_TURLERI:
@@ -176,6 +184,12 @@ async def fatura_olustur(
             "Geçersiz fatura türü", detaylar=[{"alan": "tur", "mesaj": "satis | alis"}]
         )
     await _firma_dogrula(db, firma_id)
+    if para_birimi is None and satinalma_siparisi_id is not None:
+        para_birimi = await db.scalar(
+            select(SatinalmaSiparisi.para_birimi).where(
+                SatinalmaSiparisi.id == satinalma_siparisi_id
+            )
+        )
     fatura = Fatura(
         kod=_gecici_kod(),
         tur=tur,
@@ -185,6 +199,7 @@ async def fatura_olustur(
         aciklama=aciklama,
         senaryo=senaryo,
         satinalma_siparisi_id=satinalma_siparisi_id,
+        para_birimi=para_birimi or ANA_PARA,
         olusturan_kullanici_id=kullanici.id,
     )
     _kalemleri_kur(fatura, kalemler)
@@ -211,6 +226,7 @@ async def fatura_guncelle(
     vade_gun: int | None,
     kalemler: list[KalemGirdisi] | None,
     aciklama: str | None,
+    para_birimi: str | None = None,
 ) -> Fatura:
     if fatura.durum != "taslak":
         raise CakismaHatasi("Yalnız taslak fatura düzenlenebilir")
@@ -225,6 +241,8 @@ async def fatura_guncelle(
         fatura.vade_tarihi = fatura.fatura_tarihi + timedelta(days=vade_gun)
     if aciklama is not None:
         fatura.aciklama = aciklama
+    if para_birimi is not None:
+        fatura.para_birimi = para_birimi
     if kalemler is not None:
         _kalemleri_kur(fatura, kalemler)
     fatura.iade_nedeni = ""
@@ -279,6 +297,7 @@ async def fatura_kes(db: AsyncSession, fatura: Fatura, *, kesen: Kullanici) -> F
     await cari_uygula(
         db,
         firma_id=fatura.firma_id,
+        para_birimi=fatura.para_birimi,
         tur=f"fatura_{fatura.tur}",
         tutar=hesap.fatura_cari_etkisi(fatura.tur, fatura.genel_toplam),
         tarih=fatura.fatura_tarihi,
@@ -312,7 +331,7 @@ async def fatura_iptal(
     if kesilmisti:
         if fatura.odenen_tutar > 0:
             raise CakismaHatasi(
-                "Ödemesi/tahsilatı olan fatura iptal edilemez; önce ödeme kayıtlarını düzeltin"
+                "Ödemesi/tahsilatı olan fatura iptal edilemez; önce bağlı ödemeyi iptal edin"
             )
         if not neden.strip():
             raise DogrulamaHatasi(
@@ -325,6 +344,7 @@ async def fatura_iptal(
         await cari_uygula(
             db,
             firma_id=fatura.firma_id,
+            para_birimi=fatura.para_birimi,
             tur="fatura_iptal",
             tutar=-hesap.fatura_cari_etkisi(fatura.tur, fatura.genel_toplam),
             tarih=is_gunu(),
@@ -356,6 +376,7 @@ async def odeme_kaydet(
     aciklama: str,
     idempotency_anahtari: str | None,
     kullanici: Kullanici,
+    para_birimi: str | None = None,
 ) -> tuple[Odeme, bool]:
     """Tahsilat ya da ödemeyi kaydeder; ``(odeme, yeni_mi)`` döner (tekrar istekte ``False``)."""
     if idempotency_anahtari:
@@ -405,6 +426,12 @@ async def odeme_kaydet(
             )
         if fatura.durum != "kesildi":
             raise CakismaHatasi(f"Yalnız kesilmiş ve açık faturaya ödeme bağlanır ({fatura.durum})")
+        if para_birimi is not None and para_birimi != fatura.para_birimi:
+            raise DogrulamaHatasi(
+                "Ödeme faturanın para biriminde girilir",
+                detaylar=[{"alan": "para_birimi", "mesaj": fatura.para_birimi}],
+            )
+        para_birimi = fatura.para_birimi
         acik = hesap.acik_tutar(fatura.genel_toplam, fatura.odenen_tutar)
         if tutar > acik:
             raise OdemeFazla(
@@ -419,6 +446,7 @@ async def odeme_kaydet(
         fatura_id=fatura_id,
         tarih=tarih,
         tutar=tutar,
+        para_birimi=para_birimi or ANA_PARA,
         yontem=yontem,
         aciklama=aciklama,
         idempotency_anahtari=idempotency_anahtari,
@@ -434,6 +462,7 @@ async def odeme_kaydet(
     await cari_uygula(
         db,
         firma_id=firma_id,
+        para_birimi=odeme.para_birimi,
         tur=tur,
         tutar=hesap.odeme_cari_etkisi(tur, tutar),
         tarih=tarih,
@@ -450,6 +479,7 @@ async def odeme_kaydet(
             "firma_id": firma_id,
             "fatura_id": fatura_id,
             "tutar": str(tutar),
+            "para_birimi": odeme.para_birimi,
             "tarih": tarih.isoformat(),
         },
     )
@@ -457,16 +487,65 @@ async def odeme_kaydet(
     return odeme, True
 
 
+async def odeme_iptal(
+    db: AsyncSession, odeme_id: int, *, neden: str, kullanici: Kullanici
+) -> Odeme:
+    """Yanlış girilen tahsilat/ödemeyi iptal eder: kayıt durur, cariye ters hareket yazılır,
+    bağlı faturanın ödenen tutarı geri düşer (kapanmışsa yeniden açılır)."""
+    if not neden.strip():
+        raise DogrulamaHatasi("İptal nedeni gerekli", detaylar=[{"alan": "neden", "mesaj": "Boş"}])
+    odeme = await db.scalar(select(Odeme).where(Odeme.id == odeme_id).with_for_update())
+    if odeme is None:
+        raise KaynakBulunamadi("Ödeme kaydı bulunamadı")
+    if odeme.iptal_tarihi is not None:
+        raise CakismaHatasi("Bu kayıt zaten iptal edilmiş")
+    if odeme.fatura_id is not None:
+        fatura = await fatura_kilitle(db, odeme.fatura_id)
+        fatura.odenen_tutar = fatura.odenen_tutar - odeme.tutar
+        if fatura.durum == "kapandi":
+            fatura.durum = "kesildi"
+    odeme.iptal_tarihi = datetime.now(UTC)
+    odeme.iptal_nedeni = neden.strip()[:500]
+    odeme.iptal_kullanici_id = kullanici.id
+    await cari_uygula(
+        db,
+        firma_id=odeme.firma_id,
+        para_birimi=odeme.para_birimi,
+        tur="odeme_iptal",
+        tutar=-hesap.odeme_cari_etkisi(odeme.tur, odeme.tutar),
+        tarih=is_gunu(),
+        kaynak=f"odeme-iptal:{odeme.id}",
+        aciklama=f"{odeme.kod} iptali",
+        kullanici=kullanici,
+    )
+    await olay_yayinla(
+        db,
+        olay_turu=OLAY_ODEME_IPTAL,
+        govde={
+            "kaynak_id": odeme.id,
+            "kod": odeme.kod,
+            "tur": odeme.tur,
+            "firma_id": odeme.firma_id,
+            "fatura_id": odeme.fatura_id,
+            "tutar": str(odeme.tutar),
+            "para_birimi": odeme.para_birimi,
+            "neden": odeme.iptal_nedeni,
+        },
+    )
+    await db.flush()
+    return odeme
+
+
 # ── Raporlar ─────────────────────────────────────────────────────────────────
 
 
-async def yaslandirma(db: AsyncSession, bugun: date) -> dict[str, Any]:
-    """Açık (kesilmiş) faturaların vade yaşına göre dağılımı; alacak ve borç ayrı."""
+async def yaslandirma(db: AsyncSession, bugun: date, para_birimi: str = ANA_PARA) -> dict[str, Any]:
+    """Bir para birimindeki açık faturaların vade yaşına göre dağılımı; alacak ve borç ayrı."""
     satirlar = (
         await db.execute(
             select(Fatura, Firma.ad)
             .join(Firma, Firma.id == Fatura.firma_id)
-            .where(Fatura.durum == "kesildi")
+            .where(Fatura.durum == "kesildi", Fatura.para_birimi == para_birimi)
         )
     ).all()
     sonuc: dict[str, Any] = {}
@@ -494,37 +573,66 @@ async def yaslandirma(db: AsyncSession, bugun: date) -> dict[str, Any]:
     return sonuc
 
 
-async def ozet(db: AsyncSession, bugun: date) -> dict[str, Decimal | int]:
+OZET_ALANLARI = (
+    "acik_alacak",
+    "acik_borc",
+    "vadesi_gecen_alacak",
+    "bu_ay_satis",
+    "bu_ay_tahsilat",
+)
+
+
+async def ozet(db: AsyncSession, bugun: date) -> dict[str, Any]:
+    """Özet tutarlar para birimi başına ayrıdır; kur çevrimi yapılmaz. Ana para hep listededir."""
     ay_basi = bugun.replace(day=1)
-
-    async def toplam(*kosul: Any, alan: Any = Fatura.genel_toplam) -> Decimal:
-        deger = await db.scalar(select(func.coalesce(func.sum(alan), 0)).where(*kosul))
-        return Decimal(deger or 0)
-
     acik = Fatura.genel_toplam - Fatura.odenen_tutar
-    return {
-        "acik_alacak": await toplam(Fatura.durum == "kesildi", Fatura.tur == "satis", alan=acik),
-        "acik_borc": await toplam(Fatura.durum == "kesildi", Fatura.tur == "alis", alan=acik),
-        "vadesi_gecen_alacak": await toplam(
-            Fatura.durum == "kesildi",
-            Fatura.tur == "satis",
-            Fatura.vade_tarihi < bugun,
-            alan=acik,
-        ),
-        "bu_ay_satis": await toplam(
-            Fatura.tur == "satis",
-            Fatura.durum.in_(("kesildi", "kapandi")),
-            Fatura.fatura_tarihi >= ay_basi,
-            Fatura.fatura_tarihi <= bugun,
-        ),
-        "bu_ay_tahsilat": Decimal(
-            await db.scalar(
-                select(func.coalesce(func.sum(Odeme.tutar), 0)).where(
-                    Odeme.tur == "tahsilat", Odeme.tarih >= ay_basi, Odeme.tarih <= bugun
-                )
+    kesildi, satis = Fatura.durum == "kesildi", Fatura.tur == "satis"
+    faturalar = (
+        await db.execute(
+            select(
+                Fatura.para_birimi,
+                func.coalesce(func.sum(acik).filter(kesildi, satis), 0),
+                func.coalesce(func.sum(acik).filter(kesildi, Fatura.tur == "alis"), 0),
+                func.coalesce(func.sum(acik).filter(kesildi, satis, Fatura.vade_tarihi < bugun), 0),
+                func.coalesce(
+                    func.sum(Fatura.genel_toplam).filter(
+                        satis, Fatura.fatura_tarihi >= ay_basi, Fatura.fatura_tarihi <= bugun
+                    ),
+                    0,
+                ),
             )
-            or 0
-        ),
+            .where(Fatura.durum.in_(("kesildi", "kapandi")))
+            .group_by(Fatura.para_birimi)
+        )
+    ).all()
+    tahsilatlar = (
+        await db.execute(
+            select(Odeme.para_birimi, func.sum(Odeme.tutar))
+            .where(
+                Odeme.tur == "tahsilat",
+                Odeme.iptal_tarihi.is_(None),
+                Odeme.tarih >= ay_basi,
+                Odeme.tarih <= bugun,
+            )
+            .group_by(Odeme.para_birimi)
+        )
+    ).all()
+
+    birimler: dict[str, dict[str, Decimal]] = {}
+
+    def satir(para: str) -> dict[str, Decimal]:
+        return birimler.setdefault(para, {a: Decimal("0.00") for a in OZET_ALANLARI})
+
+    satir(ANA_PARA)
+    for para, *tutarlar in faturalar:
+        satir(para).update(zip(OZET_ALANLARI[:4], map(Decimal, tutarlar), strict=True))
+    for para, tutar in tahsilatlar:
+        satir(para)["bu_ay_tahsilat"] = Decimal(tutar)
+    return {
+        "para_birimleri": [
+            {"para_birimi": p, **birimler[p]}
+            for p in sorted(birimler, key=lambda x: (x != ANA_PARA, x))
+        ],
         "onay_bekleyen": int(
             await db.scalar(
                 select(func.count()).select_from(Fatura).where(Fatura.durum == "onay_bekliyor")

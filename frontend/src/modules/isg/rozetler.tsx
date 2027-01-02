@@ -6,20 +6,20 @@ import { Tag } from 'antd';
 const TUR_RENK: Record<string, string> = {
   kaza: 'error',
   ramak_kala: 'warning',
-  meslek_hastaligi: 'volcano',
+  meslek_hastaligi: 'warning',
 };
 
 const AGIRLIK_RENK: Record<string, string> = {
   hafif: 'default',
-  orta: 'blue',
-  agir: 'orange',
+  orta: 'default',
+  agir: 'warning',
   olumcul: 'error',
 };
 
 const SEVIYE_RENK: Record<string, string> = {
   dusuk: 'success',
-  orta: 'blue',
-  yuksek: 'orange',
+  orta: 'default',
+  yuksek: 'warning',
   cok_yuksek: 'error',
 };
 

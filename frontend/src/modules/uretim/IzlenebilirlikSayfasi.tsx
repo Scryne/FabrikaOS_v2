@@ -12,19 +12,17 @@ import {
   ExperimentOutlined,
   FileDoneOutlined,
 } from '@ant-design/icons';
-import { Card, Col, Empty, Input, Row, Table, Tag, Typography } from 'antd';
+import { Card, Col, Empty, Input, Row, Table, Typography } from 'antd';
 
-import { sayiMetni } from '@/i18n/sayi';
+import { zamanMetni } from '@/i18n/tarih';
+import { sayiMetni, yuzdeMetni } from '@/i18n/sayi';
 import { BosDurum } from '@/components/BosDurum';
 import { OzetSerit, type OzetMetrik } from '@/components/OzetSerit';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
 import { SayfaKapsayici } from '@/components/SayfaKapsayici';
 import { DurumEtiketi } from '@/modules/isemri/rozetler';
-import { BOLUM_RENGI } from '@/tema/modulKimlik';
 
 import { useIzlenebilirlik } from './hooks';
-
-const HAT = BOLUM_RENGI['menu.bolum_uretim'];
 
 export function IzlenebilirlikSayfasi() {
   const { t } = useTranslation();
@@ -50,7 +48,7 @@ export function IzlenebilirlikSayfasi() {
         {
           anahtar: 'saglam',
           baslik: t('uretim.iz_kpi_saglam'),
-          deger: toplamUretim > 0 ? `%${Math.round((toplamSaglam / toplamUretim) * 100)}` : '—',
+          deger: toplamUretim > 0 ? yuzdeMetni((toplamSaglam / toplamUretim) * 100) : '—',
           ikon: <CheckCircleOutlined />,
         },
         {
@@ -85,10 +83,10 @@ export function IzlenebilirlikSayfasi() {
       ) : (
         data && (
           <>
-            <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={isFetching} />
+            <OzetSerit metrikler={metrikler} yukleniyor={isFetching} />
             <div style={{ height: 20 }} />
             <Row gutter={[16, 16]}>
-              <Col xs={24} lg={8}>
+              <Col xs={24} xxl={8}>
                 <Card
                   title={t('uretim.iz_geri_izleme')}
                   styles={{ body: { padding: 18 } }}
@@ -101,6 +99,7 @@ export function IzlenebilirlikSayfasi() {
                     size="small"
                     rowKey="id"
                     pagination={false}
+                    scroll={{ x: 'max-content' }}
                     dataSource={data.is_emirleri}
                     locale={{
                       emptyText: (
@@ -135,7 +134,7 @@ export function IzlenebilirlikSayfasi() {
                   />
                 </Card>
               </Col>
-              <Col xs={24} lg={8}>
+              <Col xs={24} xxl={8}>
                 <Card
                   title={t('uretim.iz_tuketilen')}
                   styles={{ body: { padding: 18 } }}
@@ -148,6 +147,7 @@ export function IzlenebilirlikSayfasi() {
                     size="small"
                     rowKey={(k) => `${k.is_emri_kod}-${k.malzeme_id}`}
                     pagination={false}
+                    scroll={{ x: 'max-content' }}
                     dataSource={data.tuketilen_malzemeler}
                     locale={{
                       emptyText: (
@@ -176,16 +176,16 @@ export function IzlenebilirlikSayfasi() {
                         render: (v: number) => <span className="sayisal">{sayiMetni(v)}</span>,
                       },
                       {
-                        title: t('isemri.kod'),
+                        title: t('uretim.iz_is_emri'),
                         dataIndex: 'is_emri_kod',
                         key: 'is_emri_kod',
-                        render: (v: string) => <Tag>{v}</Tag>,
+                        render: (v: string) => <span className="sayisal">{v}</span>,
                       },
                     ]}
                   />
                 </Card>
               </Col>
-              <Col xs={24} lg={8}>
+              <Col xs={24} xxl={8}>
                 <Card
                   title={t('uretim.iz_ileri_izleme')}
                   styles={{ body: { padding: 18 } }}
@@ -198,6 +198,7 @@ export function IzlenebilirlikSayfasi() {
                     size="small"
                     rowKey="makine_id"
                     pagination={false}
+                    scroll={{ x: 'max-content' }}
                     dataSource={data.uretim}
                     locale={{
                       emptyText: (
@@ -233,7 +234,7 @@ export function IzlenebilirlikSayfasi() {
                         dataIndex: 'son_zaman',
                         key: 'son_zaman',
                         render: (v: string | null) =>
-                          v ? <span className="sayisal">{new Date(v).toLocaleString()}</span> : '—',
+                          v ? <span className="sayisal">{zamanMetni(v)}</span> : '—',
                       },
                     ]}
                   />

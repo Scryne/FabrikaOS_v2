@@ -104,7 +104,7 @@ export function RaporListesi() {
         }).format(new Date(v)),
     },
     {
-      title: '',
+      title: <span className="gorunmez">{t('ortak.islemler')}</span>,
       key: 'aksiyon',
       align: 'right',
       render: (_v, kayit) => (

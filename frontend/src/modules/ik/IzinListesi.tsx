@@ -15,8 +15,8 @@ import {
 } from '@ant-design/icons';
 import { Button, Card, Empty, Select, Skeleton, Space } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import dayjs from 'dayjs';
 
+import { tarihMetni } from '@/i18n/tarih';
 import { satirAc } from '@/components/satirAc';
 import { kolonlardanSutunlar } from '@/components/disaAktar';
 import { useDerinKayit } from '@/modules/ortak/useDerinKayit';
@@ -30,7 +30,6 @@ import { SunucuTablo } from '@/components/SunucuTablo';
 import { VeriKart } from '@/components/VeriKart';
 import { useSayfaParam } from '@/modules/ortak/useSayfaParam';
 import { useAuthStore } from '@/store/authStore';
-import { BOLUM_RENGI } from '@/tema/modulKimlik';
 import { RENKLER } from '@/tema/tema';
 
 import { type IzinTalebi, useIzinPano, useIzinler } from './hooks';
@@ -39,7 +38,6 @@ import { IzinFormu } from './IzinFormu';
 import { personelAdi } from './sunum';
 import { IzinTuruEtiketi } from './rozetler';
 
-const HAT = BOLUM_RENGI['menu.bolum_isg_ik'];
 const DURUMLAR = ['taslak', 'onay_bekliyor', 'onaylandi', 'reddedildi', 'iptal'];
 
 const DURUM_RENK: Record<string, string> = {
@@ -47,7 +45,7 @@ const DURUM_RENK: Record<string, string> = {
   onay_bekliyor: RENKLER.uyari,
   onaylandi: RENKLER.basari,
   reddedildi: RENKLER.hata,
-  iptal: '#4b4b52',
+  iptal: 'var(--lamba-durdu)',
 };
 const BOARD_DURUMLAR = ['taslak', 'onay_bekliyor', 'onaylandi', 'reddedildi'];
 const IzinDurumPim = pimUret(DURUM_RENK, 'ik.durum_');
@@ -124,7 +122,7 @@ export function IzinListesi() {
       dataIndex: 'baslangic_tarihi',
       key: 'baslangic_tarihi',
       sorter: true,
-      render: (v: string) => <span className="sayisal">{dayjs(v).format('DD.MM.YYYY')}</span>,
+      render: (v: string) => <span className="sayisal">{tarihMetni(v)}</span>,
     },
     {
       title: t('ik.gun_sayisi'),
@@ -164,12 +162,7 @@ export function IzinListesi() {
         }
       />
 
-      <OzetSerit
-        renk={HAT}
-        metrikler={metrikler}
-        yukleniyor={pano.isPending}
-        veriYok={!pano.data}
-      />
+      <OzetSerit metrikler={metrikler} yukleniyor={pano.isPending} veriYok={!pano.data} />
 
       <div style={{ height: 20 }} />
 
@@ -220,9 +213,7 @@ export function IzinListesi() {
               ustSol={x.kod}
               ustSag={<IzinTuruEtiketi tur={x.izin_turu} />}
               baslik={`${personelAdi(x)} · ${x.gun_sayisi} ${t('ik.gun_sayisi').toLocaleLowerCase('tr')}`}
-              meta={
-                <span className="sayisal">{dayjs(x.baslangic_tarihi).format('DD.MM.YYYY')}</span>
-              }
+              meta={<span className="sayisal">{tarihMetni(x.baslangic_tarihi)}</span>}
               onClick={() => setDetayId(x.id)}
             />
           )}

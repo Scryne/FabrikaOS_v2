@@ -3,6 +3,7 @@
  * filtreler). Liste görünümünde bu iş ``SunucuTablo``'nun kendi araç çubuğunda yapılır; bu çubuk
  * tabloyu olmayan görünümlere (kanban, kart grid) aynı düzeni taşır.
  */
+import { sayiMetni } from '@/i18n/sayi';
 
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -32,7 +33,7 @@ export function FiltreCubugu({
     >
       {sayac != null && (
         <span className="kayit-sayaci">
-          <strong className="sayisal">{sayac.toLocaleString('tr-TR')}</strong>
+          <strong className="sayisal">{sayiMetni(sayac)}</strong>
           {t('tablo.kayit')}
         </span>
       )}

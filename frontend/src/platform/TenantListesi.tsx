@@ -10,12 +10,16 @@ import { SearchOutlined } from '@ant-design/icons';
 import { Input, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
+import { BosDurum } from '@/components/BosDurum';
+import { OkunduysaBos } from '@/components/OkunduysaBos';
+import { PanelKart } from '@/components/PanelKart';
 import { satirAc } from '@/components/satirAc';
 import { useTenantlar } from './hooks';
 import type { TenantOzet } from './hooks';
+import { PlatformBaslik } from './PlatformBaslik';
 
 export function TenantListesi() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [sayfa, setSayfa] = useState(1);
   const [arama, setArama] = useState('');
@@ -31,7 +35,7 @@ export function TenantListesi() {
     {
       title: t('platform.plan'),
       dataIndex: 'plan_kodu',
-      render: (v: string | null) => (v ? <Tag color="processing">{v}</Tag> : '—'),
+      render: (v: string | null) => (v ? <Tag variant="filled">{v}</Tag> : '—'),
     },
     {
       title: t('platform.durum'),
@@ -55,51 +59,55 @@ export function TenantListesi() {
     {
       title: t('platform.olusturma'),
       dataIndex: 'olusturma_tarihi',
-      render: (v: string) => new Date(v).toLocaleDateString(),
+      render: (v: string) => new Date(v).toLocaleDateString(i18n.language),
     },
   ];
 
   return (
     <div>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: 12,
-          marginBottom: 16,
-        }}
-      >
-        <h2 style={{ margin: 0, fontSize: 17 }}>{t('platform.tenantlar')}</h2>
-        <Input
-          aria-label={t('platform.ara')}
-          allowClear
-          prefix={<SearchOutlined style={{ color: 'var(--metin-soluk)' }} />}
-          placeholder={t('platform.ara')}
-          style={{ maxWidth: 280 }}
-          onChange={(e) => {
-            setArama(e.target.value);
-            setSayfa(1);
+      <PlatformBaslik
+        baslik={t('platform.tenantlar')}
+        alt={data && t('platform.firma_sayisi', { count: data.meta.toplam })}
+        sag={
+          <Input
+            aria-label={t('platform.ara')}
+            allowClear
+            prefix={<SearchOutlined style={{ color: 'var(--metin-soluk)' }} />}
+            placeholder={t('platform.ara')}
+            style={{ width: 300, maxWidth: '100%' }}
+            onChange={(e) => {
+              setArama(e.target.value);
+              setSayfa(1);
+            }}
+          />
+        }
+      />
+      <PanelKart>
+        {' '}
+        <Table<TenantOzet>
+          scroll={{ x: 'max-content' }}
+          rowKey="id"
+          size="middle"
+          loading={isLoading}
+          columns={kolonlar}
+          dataSource={data?.veri ?? []}
+          locale={{
+            emptyText: (
+              <OkunduysaBos veri={data}>
+                <BosDurum baslik={t('platform.firma_bos')} />
+              </OkunduysaBos>
+            ),
+          }}
+          onRow={(k) => satirAc(() => navigate(`/platform/tenantlar/${k.id}`))}
+          pagination={{
+            current: data?.meta.sayfa ?? sayfa,
+            pageSize: data?.meta.adet ?? 20,
+            total: data?.meta.toplam ?? 0,
+            showSizeChanger: false,
+            onChange: setSayfa,
           }}
         />
-      </div>
-
-      <Table<TenantOzet>
-        scroll={{ x: 'max-content' }}
-        rowKey="id"
-        size="middle"
-        loading={isLoading}
-        columns={kolonlar}
-        dataSource={data?.veri ?? []}
-        onRow={(k) => satirAc(() => navigate(`/platform/tenantlar/${k.id}`))}
-        pagination={{
-          current: data?.meta.sayfa ?? sayfa,
-          pageSize: data?.meta.adet ?? 20,
-          total: data?.meta.toplam ?? 0,
-          showSizeChanger: false,
-          onChange: setSayfa,
-        }}
-      />
+      </PanelKart>{' '}
     </div>
   );
 }

@@ -21,19 +21,18 @@ yönetici dağınık tablolar yerine tek panodan tesisi yönetir.
 
 ## Brand Personality
 **Üç kelime:** kontrollü, kesin, uyanık (controlled, precise, alert).
-Ses: net ve teknik, abartısız. Bir kontrol odası panosu gibi — gürültü yok, sinyal var. Renk ve
+Ses: net ve teknik, abartısız. Gürültü yok, sinyal var. Renk ve
 hareket *bilgi taşır* (durum, uyarı, canlılık), dekorasyon değildir. Güven, "her şey gözümün
 önünde ve elimde" hissinden gelir.
 
 ## Anti-references
-- Genel "SaaS-cream/aydınlık-pastel" yönetim paneli görünümü — fabrika hissi vermez.
-- Varsayılan, temasız Ant Design ("herkesin tanıdığı" şablon) — eşsiz değil.
-- Tüketici uygulaması neşesi, yuvarlak-pastel kartlar, dekoratif gradyan/animasyon.
-- Veriyi gömen düşük kontrast; kontrol odasında okunaksızlık kabul edilemez.
+- Varsayılan, temasız Ant Design ("herkesin tanıdığı" şablon).
+- Süs olarak kullanılan renk, gradyan, çizim ya da hareket; tüketici uygulaması neşesi.
+- Veriyi gömen düşük kontrast.
 
 ## Design Principles
 1. **Tek bakışta durum.** En önemli sinyal (makine/OEE/uyarı) hiyerarşinin tepesinde, anında okunur.
-2. **Renk ve hareket = bilgi.** Amber/cyan vurgu yalnızca durum/aksiyon için; sakin koyu zeminde sinyal öne çıkar.
+2. **Renk ve hareket = bilgi.** Kobalt yalnız etkin ve önemli olan için, kırmızı yalnız sorun için; zemin nötrdür (açık ve koyu tema).
 3. **Yoğunluğa saygı.** Yönetici ekranları veri-yoğundur; tabloyu/sayıyı sıkıştırmaktan kaçınma, ama gürültüye boğma.
 4. **Tutarlı dil, ekran-ekran.** Aynı buton, aynı form, aynı ikon dili her modülde. Sürpriz değil, güven.
 5. **Erişilebilirlik pazarlık konusu değil.** Yüksek kontrast, klavye/odak, azaltılmış hareket — koyu temada bile.

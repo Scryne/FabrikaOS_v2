@@ -26,13 +26,10 @@ import { SayfaKapsayici } from '@/components/SayfaKapsayici';
 import { SunucuTablo } from '@/components/SunucuTablo';
 import { useSayfaParam } from '@/modules/ortak/useSayfaParam';
 import { useAuthStore } from '@/store/authStore';
-import { BOLUM_RENGI } from '@/tema/modulKimlik';
 import { RENKLER } from '@/tema/tema';
 
 import { type Personel, useIkOzet, usePersoneller } from './hooks';
 import { PersonelFormu } from './PersonelFormu';
-
-const HAT = BOLUM_RENGI['menu.bolum_isg_ik'];
 
 function basHarf(ad: string, soyad: string): string {
   return `${ad[0] ?? ''}${soyad[0] ?? ''}`.toUpperCase() || '?';
@@ -86,8 +83,8 @@ export function PersonelListesi() {
           <Avatar
             size={34}
             style={{
-              backgroundColor: 'rgba(245,158,11,0.16)',
-              color: HAT,
+              backgroundColor: 'var(--secim)',
+              color: RENKLER.vurgu,
               fontWeight: 600,
               flexShrink: 0,
             }}
@@ -146,7 +143,7 @@ export function PersonelListesi() {
         }
       />
 
-      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
+      <OzetSerit metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
 
       <div style={{ height: 20 }} />
 

@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { CheckCircleOutlined, CopyOutlined, SafetyOutlined } from '@ant-design/icons';
 import { Alert, Button, Checkbox, Input, QRCode, Space, Spin, Steps, Typography } from 'antd';
 
+import { baslat } from '@/components/baslat';
 import { ApiHata } from '@/api/client';
 import { ikiAsamaEtkinlestir, ikiAsamaKur } from '@/api/kimlik';
 
@@ -110,7 +111,7 @@ export function IkiAsamaKurulum({
               </div>
             )}
             <div>
-              <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+              <Typography.Text type="secondary" style={{ fontSize: 13.5 }}>
                 {t('guvenlik.el_ile_giris')}
               </Typography.Text>
               <Typography.Paragraph copyable={{ text: sir }} className="sayisal">
@@ -135,7 +136,7 @@ export function IkiAsamaKurulum({
           <Input
             value={kod}
             onChange={(e) => setKod(e.target.value)}
-            onPressEnter={() => void etkinlestir()}
+            onPressEnter={() => baslat(etkinlestir())}
             placeholder="123456"
             inputMode="numeric"
             autoComplete="one-time-code"
@@ -149,7 +150,7 @@ export function IkiAsamaKurulum({
               type="primary"
               loading={yukleniyor}
               disabled={kod.trim().length < 6}
-              onClick={() => void etkinlestir()}
+              onClick={() => baslat(etkinlestir())}
               icon={<SafetyOutlined />}
             >
               {t('guvenlik.etkinlestir')}

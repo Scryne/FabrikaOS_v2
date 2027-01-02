@@ -32,12 +32,11 @@ import { VeriKart } from '@/components/VeriKart';
 import { riskSeviyesi, riskSkoru } from '@/modules/isg/riskMatris';
 import { RENKLER } from '@/tema/tema';
 
-const HAT = RENKLER.cyan;
 const GUNLER = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 
 const SEVIYE_RENK: Record<string, string> = {
   dusuk: RENKLER.basari,
-  orta: RENKLER.cyan,
+  orta: RENKLER.bilgi,
   yuksek: RENKLER.uyari,
   cok_yuksek: RENKLER.hata,
 };
@@ -53,8 +52,8 @@ const IS_DEMO: IsDemo[] = [
 
 const KANBAN_KOLON = [
   { anahtar: 'acik', baslik: 'Açık', renk: RENKLER.metinSoluk },
-  { anahtar: 'atandi', baslik: 'Atandı', renk: RENKLER.cyan },
-  { anahtar: 'devam_ediyor', baslik: 'Devam ediyor', renk: RENKLER.mavi },
+  { anahtar: 'atandi', baslik: 'Atandı', renk: RENKLER.bilgi },
+  { anahtar: 'devam_ediyor', baslik: 'Devam ediyor', renk: RENKLER.vurgu },
   { anahtar: 'kapandi', baslik: 'Kapandı', renk: RENKLER.basari },
 ];
 
@@ -91,7 +90,6 @@ export function PrimitifVitrini() {
       />
 
       <OzetSerit
-        renk={HAT}
         metrikler={[
           {
             anahtar: 'oee',
@@ -126,10 +124,14 @@ export function PrimitifVitrini() {
 
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={16}>
-          <PanelKart baslik="Üretim trendi (7 gün)" renk={HAT}>
+          <PanelKart baslik="Üretim trendi (7 gün)">
             <EGrafik
               secenek={alanSecenek(GUNLER, [
-                { ad: 'Gerçekleşen', veri: [980, 1120, 1040, 1210, 1180, 640, 720], renk: HAT },
+                {
+                  ad: 'Gerçekleşen',
+                  veri: [980, 1120, 1040, 1210, 1180, 640, 720],
+                  renk: RENKLER.vurgu,
+                },
                 {
                   ad: 'Tahmin',
                   veri: [null, null, null, null, 1180, 700, 760],
@@ -142,7 +144,7 @@ export function PrimitifVitrini() {
           </PanelKart>
         </Col>
         <Col xs={24} lg={8}>
-          <PanelKart baslik="Makine durum dağılımı" renk={HAT}>
+          <PanelKart baslik="Makine durum dağılımı">
             <EGrafik
               secenek={donutSecenek([
                 { ad: 'Çalışıyor', deger: 4, renk: RENKLER.basari },
@@ -155,7 +157,7 @@ export function PrimitifVitrini() {
         </Col>
 
         <Col xs={24} lg={12}>
-          <PanelKart baslik="Stok hareketi (yığın)" renk={RENKLER.basari}>
+          <PanelKart baslik="Stok hareketi (yığın)">
             <EGrafik
               secenek={yiginCubukSecenek(GUNLER, [
                 { ad: 'Giriş', veri: [12, 8, 15, 6, 9, 3, 0], renk: RENKLER.basari },
@@ -166,7 +168,7 @@ export function PrimitifVitrini() {
           </PanelKart>
         </Col>
         <Col xs={24} lg={12}>
-          <PanelKart baslik="Hata türü paretosu" renk={RENKLER.mor}>
+          <PanelKart baslik="Hata türü paretosu">
             <EGrafik
               secenek={paretoSecenek([
                 { ad: 'Çapak', deger: 42 },
@@ -181,13 +183,13 @@ export function PrimitifVitrini() {
         </Col>
 
         <Col xs={24}>
-          <PanelKart baslik="Saatlik üretim ısı haritası" renk={HAT}>
+          <PanelKart baslik="Saatlik üretim ısı haritası">
             <EGrafik
               secenek={isiHaritaSecenek(
                 Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')),
                 GUNLER,
                 isiVerisi(),
-                HAT,
+                RENKLER.vurgu,
               )}
               yukseklik={220}
             />
@@ -197,7 +199,7 @@ export function PrimitifVitrini() {
 
       <div style={{ height: 20 }} />
 
-      <PanelKart baslik="İş emirleri panosu (KanbanPano + VeriKart)" renk={HAT}>
+      <PanelKart baslik="İş emirleri panosu (KanbanPano + VeriKart)">
         <KanbanPano<IsDemo>
           kolonlar={KANBAN_KOLON}
           ogeler={IS_DEMO}
@@ -220,7 +222,7 @@ export function PrimitifVitrini() {
 
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={8}>
-          <PanelKart baslik="Uyarılar (UyariKarti)" renk={RENKLER.uyari}>
+          <PanelKart baslik="Uyarılar (UyariKarti)">
             <Space orientation="vertical" style={{ width: '100%' }} size={12}>
               <UyariKarti
                 onem="kritik"
@@ -233,7 +235,7 @@ export function PrimitifVitrini() {
           </PanelKart>
         </Col>
         <Col xs={24} lg={8}>
-          <PanelKart baslik="Risk matrisi (5×5)" renk={RENKLER.uyari}>
+          <PanelKart baslik="Risk matrisi (5×5)">
             <RiskMatrisi
               sayac={(o, s) => (o + s) % 4}
               renk={(o, s) => SEVIYE_RENK[riskSeviyesi(riskSkoru(o, s))] ?? RENKLER.metinSoluk}
@@ -243,7 +245,7 @@ export function PrimitifVitrini() {
           </PanelKart>
         </Col>
         <Col xs={24} lg={8}>
-          <PanelKart baslik="Aktivite akışı" renk={HAT}>
+          <PanelKart baslik="Aktivite akışı">
             <AktiviteAkisi
               ogeler={[
                 { anahtar: '1', renk: RENKLER.basari, baslik: 'IE-1028 kapandı', zaman: '10:24' },
@@ -254,7 +256,7 @@ export function PrimitifVitrini() {
                   aciklama: 'Bakiye kritik eşiğin altında.',
                   zaman: '09:58',
                 },
-                { anahtar: '3', renk: RENKLER.mavi, baslik: 'IE-1036 başlatıldı', zaman: '09:12' },
+                { anahtar: '3', renk: RENKLER.vurgu, baslik: 'IE-1036 başlatıldı', zaman: '09:12' },
               ]}
             />
           </PanelKart>
@@ -263,7 +265,7 @@ export function PrimitifVitrini() {
 
       <div style={{ height: 20 }} />
 
-      <PanelKart baslik="Satır-içi görselleştirme (MiniBar + DurumPim)" renk={HAT}>
+      <PanelKart baslik="Satır-içi görselleştirme (MiniBar + DurumPim)">
         <Space orientation="vertical" size={14} style={{ width: '100%' }}>
           {[
             {

@@ -21,6 +21,7 @@ import {
 import type { Dayjs } from 'dayjs';
 import dayjs from 'dayjs';
 
+import { tarihMetni } from '@/i18n/tarih';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
 import { SayfaKapsayici } from '@/components/SayfaKapsayici';
 import { useAuthStore } from '@/store/authStore';
@@ -33,7 +34,11 @@ import {
   useKalibrasyonEkle,
 } from './spcHooks';
 
-const SONUC_RENK: Record<string, string> = { uygun: 'green', ayarlandi: 'blue', uygunsuz: 'red' };
+const SONUC_RENK: Record<string, string> = {
+  uygun: 'success',
+  ayarlandi: 'default',
+  uygunsuz: 'error',
+};
 
 export function OlcumCihaziDetay() {
   const { t } = useTranslation();
@@ -78,14 +83,10 @@ export function OlcumCihaziDetay() {
               </Tag>
             </Descriptions.Item>
             <Descriptions.Item label={t('spc.son_kalibrasyon')}>
-              {c.son_kalibrasyon_tarihi
-                ? dayjs(c.son_kalibrasyon_tarihi).format('DD.MM.YYYY')
-                : '—'}
+              {c.son_kalibrasyon_tarihi ? tarihMetni(c.son_kalibrasyon_tarihi) : '—'}
             </Descriptions.Item>
             <Descriptions.Item label={t('spc.sonraki_kalibrasyon')}>
-              {c.sonraki_kalibrasyon_tarihi
-                ? dayjs(c.sonraki_kalibrasyon_tarihi).format('DD.MM.YYYY')
-                : '—'}
+              {c.sonraki_kalibrasyon_tarihi ? tarihMetni(c.sonraki_kalibrasyon_tarihi) : '—'}
             </Descriptions.Item>
             <Descriptions.Item label={t('spc.periyot')}>
               {t('spc.gun', { gun: c.kalibrasyon_periyodu_gun })}
@@ -107,7 +108,7 @@ export function OlcumCihaziDetay() {
             {
               title: t('spc.tarih'),
               dataIndex: 'tarih',
-              render: (v: string) => dayjs(v).format('DD.MM.YYYY'),
+              render: (v: string) => tarihMetni(v),
             },
             {
               title: t('spc.sonuc'),

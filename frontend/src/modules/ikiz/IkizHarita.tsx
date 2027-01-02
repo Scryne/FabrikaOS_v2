@@ -81,11 +81,11 @@ export function IkizHarita({
           >
             <Popup>
               <div style={{ minWidth: 160 }}>
-                <div style={{ fontWeight: 700, fontFamily: 'var(--font-mono)' }}>
+                <div style={{ fontWeight: 700, fontFamily: 'var(--font-govde)' }}>
                   {m.makine_kod}
                 </div>
                 <div>{m.makine_ad}</div>
-                <div style={{ marginTop: 4, fontSize: 12 }}>
+                <div style={{ marginTop: 4, fontSize: 13.5 }}>
                   {t(`uretim.durum_${m.durum}`, { defaultValue: m.durum })}
                   {m.oee != null && <> · OEE {oeeEtiket(m.oee)}</>}
                 </div>
@@ -95,7 +95,7 @@ export function IkizHarita({
         ))}
       </MapContainer>
       {koordinatli.length === 0 && (
-        <Typography.Paragraph type="secondary" style={{ fontSize: 12.5, margin: '10px 4px 2px' }}>
+        <Typography.Paragraph type="secondary" style={{ fontSize: 14, margin: '10px 4px 2px' }}>
           {t('ikiz.harita_bos')}
         </Typography.Paragraph>
       )}

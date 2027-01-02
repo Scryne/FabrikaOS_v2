@@ -1,122 +1,62 @@
 /**
- * Kiosk — saha büyük ekranı için kabuksuz, salt-okunur üretim panosu.
+ * Kiosk: atölyedeki büyük ekran için kabuksuz, salt okunur pano. Her zaman koyu;
+ * uzaktan okunan ölçütler ve bütün makineler.
  *
- * `/ikiz/durum` tek veri kaynağıdır (ADR-0017): dev KPI kartları + makine karoları.
- * Canlılık: WS olayları `['ikiz']` sorgusunu geçersizleştirir; 30 sn yoklama ağ
- * kopmalarını toparlar. İstek hatasında son bilinen veri ekranda kalır, yalnız
- * bağlantı rozeti "Bağlanıyor…"a düşer. Ekranda hiçbir yazma aksiyonu yoktur;
- * salt-okunurluk ayrıca API seviyesinde `kiosk` rolüyle garantidir.
+ * `/ikiz/durum` tek veri kaynağıdır (ADR-0017). Canlılık: WS olayları `['ikiz']` sorgusunu
+ * geçersizleştirir; 30 sn yoklama ağ kopmalarını toparlar. İstek hatasında son bilinen veri
+ * ekranda kalır, yalnız bağlantı yazısı değişir. Ekranda yazma eylemi yoktur; salt okunurluk
+ * ayrıca API'de `kiosk` rolüyle garantidir.
  */
 
-import { useEffect, useState } from 'react';
+import { type CSSProperties, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
-import { useSekmeBasligi } from '@/components/sekmeBasligi';
 import { LogoIsareti } from '@/components/Marka';
-import { useGercekZaman } from '@/modules/ortak/gercekZamanBaglam';
-
+import { useSekmeBasligi } from '@/components/sekmeBasligi';
+import { sayiMetni } from '@/i18n/sayi';
 import { useIkizDurum } from '@/modules/ikiz/hooks';
-import { durumRengi, kioskKarolari, oeeEtiket, type KioskKaro } from '@/modules/ikiz/sunum';
+import { kioskKarolari, oeeEtiket, type KioskKaro } from '@/modules/ikiz/sunum';
+import { useGercekZaman } from '@/modules/ortak/gercekZamanBaglam';
+import { baslikParcalari } from '@/modules/pano/makineOzeti';
+
+import './kiosk.css';
 
 const YOKLAMA_MS = 30_000;
 
-function KpiKaro({ baslik, deger, alt }: { baslik: string; deger: string; alt?: string }) {
+function Gosterge({ baslik, deger, alt }: { baslik: string; deger: string; alt?: string }) {
   return (
-    <div
-      style={{
-        background: 'var(--yuzey)',
-        border: '1px solid var(--kenarlik)',
-        borderRadius: 12,
-        padding: '18px 22px',
-        minWidth: 0,
-      }}
-    >
-      <div style={{ color: 'var(--metin-soluk)', fontSize: 14, fontWeight: 500 }}>{baslik}</div>
-      <div className="sayisal" style={{ fontSize: 44, fontWeight: 700, lineHeight: 1.15 }}>
-        {deger}
-      </div>
-      {alt && <div style={{ color: 'var(--metin-soluk)', fontSize: 13 }}>{alt}</div>}
+    <div className="kiosk-gosterge">
+      <span>{baslik}</span>
+      <strong className="sayisal">{deger}</strong>
+      {alt && <span>{alt}</span>}
     </div>
   );
 }
 
-function MakineKaro({ karo }: { karo: KioskKaro }) {
+function MakineKarosu({ karo }: { karo: KioskKaro }) {
   const { t } = useTranslation();
-  const renk = durumRengi(karo.durum);
-  const oran = karo.oee == null ? 0 : Math.min(1, Math.max(0, karo.oee));
   return (
-    <div
-      style={{
-        background: 'var(--yuzey)',
-        border: '1px solid var(--kenarlik)',
-        borderTop: `3px solid ${renk}`,
-        borderRadius: 10,
-        padding: '14px 16px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 8,
-        minWidth: 0,
-      }}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <span className="sayisal" style={{ fontSize: 19, fontWeight: 700 }}>
-          {karo.kod}
-        </span>
-        <span
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 6,
-            fontSize: 12.5,
-            color: 'var(--metin-soluk)',
-          }}
-        >
-          <span
-            aria-hidden="true"
-            style={{
-              width: 9,
-              height: 9,
-              borderRadius: '50%',
-              background: renk,
-              display: 'inline-block',
-            }}
-          />
+    <li className={`kiosk-makine ${karo.durum}`}>
+      <div>
+        <strong>{karo.kod}</strong>
+        <strong>{oeeEtiket(karo.oee)}</strong>
+      </div>
+      <i style={{ '--oran': `${(karo.oee ?? 0) * 100}%` } as CSSProperties} aria-hidden="true" />
+      <div>
+        <span className="kiosk-durum">
           {t(`uretim.durum_${karo.durum}`, { defaultValue: karo.durum })}
         </span>
-      </div>
-      <div
-        style={{
-          color: 'var(--metin-soluk)',
-          fontSize: 13,
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-        }}
-      >
-        {karo.ad}
-      </div>
-      <div
-        aria-hidden="true"
-        style={{ height: 6, borderRadius: 3, background: 'var(--kenarlik)', overflow: 'hidden' }}
-      >
-        <div style={{ width: `${oran * 100}%`, height: '100%', background: renk }} />
-      </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
-        <span style={{ color: 'var(--metin-soluk)' }}>
-          OEE <span className="sayisal">{oeeEtiket(karo.oee)}</span>
-        </span>
-        <span style={{ color: 'var(--metin-soluk)' }}>
-          <span className="sayisal">{karo.toplam_adet.toLocaleString('tr-TR')}</span>{' '}
-          {t('uretim.toplam_adet').toLocaleLowerCase('tr-TR')}
+        <span>
+          {sayiMetni(karo.toplam_adet)} {t('pano.birim_adet')}
         </span>
       </div>
-    </div>
+    </li>
   );
 }
 
 export function KioskSayfasi() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   useSekmeBasligi(t('kiosk.baslik'));
   const { bagli } = useGercekZaman();
   const { data, isError, dataUpdatedAt } = useIkizDurum(24, YOKLAMA_MS);
@@ -130,106 +70,79 @@ export function KioskSayfasi() {
   const ozet = data?.ozet;
   const karolar = data ? kioskKarolari(data) : [];
   const canli = bagli && !isError;
+  const bosMetin = t(
+    data ? 'kiosk.makine_yok' : isError ? 'ortak.veri_okunamadi' : 'ortak.yukleniyor',
+  );
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        background: 'var(--zemin)',
-        padding: '28px 36px 36px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 22,
-      }}
-    >
-      <header
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: 16,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <Link to="/" aria-label={t('ortak.uygulama_adi')} style={{ display: 'inline-flex' }}>
-            <LogoIsareti boyut={36} />
-          </Link>
-          <div>
-            <div style={{ fontSize: 21, fontWeight: 700, lineHeight: 1.2 }}>
-              {t('kiosk.baslik')}
-            </div>
-            <div style={{ color: 'var(--metin-soluk)', fontSize: 13 }}>
-              {t('ortak.uygulama_adi')}
-            </div>
-          </div>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-          <span className="canli-rozet">
-            {canli && <span className="canli-nokta" aria-hidden="true" />}
-            {t(isError ? 'ortak.veri_okunamadi' : canli ? 'ortak.canli' : 'ortak.baglaniyor')}
+    <main className="kiosk" data-theme="dark">
+      <header className="kiosk-ust">
+        <Link to="/" aria-label={t('ortak.uygulama_adi')}>
+          <LogoIsareti boyut={44} />
+        </Link>
+        <h1>
+          {data && karolar.length > 0
+            ? baslikParcalari(data).map((p, i) => (
+                <span key={p.anahtar} className={p.sorun ? 'sorun' : undefined}>
+                  {i > 0 && ', '}
+                  {t(p.anahtar, p.degerler)}
+                </span>
+              ))
+            : t('kiosk.baslik')}
+        </h1>
+        <span className="canli-rozet">
+          <span
+            className={canli ? 'canli-nokta' : 'durum-nokta'}
+            aria-hidden="true"
+            style={canli ? undefined : { background: 'var(--lamba-bakimda)' }}
+          />
+          {t(isError ? 'ortak.veri_okunamadi' : canli ? 'ortak.canli' : 'ortak.baglaniyor')}
+        </span>
+        <div className="kiosk-saat">
+          <strong className="sayisal">
+            {simdi.toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' })}
+          </strong>
+          <span>
+            {simdi.toLocaleDateString(i18n.language, {
+              day: 'numeric',
+              month: 'long',
+              weekday: 'long',
+            })}
           </span>
-          <div style={{ textAlign: 'right' }}>
-            <div className="sayisal" style={{ fontSize: 40, fontWeight: 700, lineHeight: 1.1 }}>
-              {simdi.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}
-            </div>
-            <div style={{ color: 'var(--metin-soluk)', fontSize: 13 }}>
-              {simdi.toLocaleDateString('tr-TR', {
-                day: 'numeric',
-                month: 'long',
-                weekday: 'long',
-              })}
-            </div>
-          </div>
         </div>
       </header>
 
-      <section
-        aria-label={t('kiosk.baslik')}
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
-          gap: 14,
-        }}
-      >
-        <KpiKaro
+      <section className="kiosk-gostergeler" aria-label={t('pano.son_24')}>
+        <Gosterge
           baslik={t('kiosk.uretim')}
-          deger={ozet?.toplam_adet.toLocaleString('tr-TR') ?? '—'}
-          alt={t('kiosk.saglam', { n: ozet?.saglam_adet.toLocaleString('tr-TR') ?? '—' })}
+          deger={ozet ? sayiMetni(ozet.toplam_adet) : '—'}
+          alt={t('kiosk.saglam', { n: ozet ? sayiMetni(ozet.saglam_adet) : '—' })}
         />
-        <KpiKaro baslik={t('kiosk.oee')} deger={ozet ? oeeEtiket(ozet.oee) : '—'} />
-        <KpiKaro
+        <Gosterge baslik={t('kiosk.oee')} deger={ozet ? oeeEtiket(ozet.oee) : '—'} />
+        <Gosterge
           baslik={t('kiosk.calisan')}
           deger={ozet ? `${ozet.durumlar['calisiyor'] ?? 0}/${ozet.toplam_makine}` : '—'}
         />
-        <KpiKaro baslik={t('kiosk.acik_ariza')} deger={String(ozet?.acik_ariza ?? '—')} />
-        <KpiKaro baslik={t('kiosk.fire')} deger={ozet ? oeeEtiket(ozet.fire_orani) : '—'} />
+        <Gosterge baslik={t('kiosk.acik_ariza')} deger={String(ozet?.acik_ariza ?? '—')} />
+        <Gosterge baslik={t('kiosk.fire')} deger={ozet ? oeeEtiket(ozet.fire_orani) : '—'} />
       </section>
 
-      <section
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))',
-          gap: 14,
-          flex: 1,
-          alignContent: 'start',
-        }}
-      >
-        {karolar.length === 0 ? (
-          <div style={{ color: 'var(--metin-soluk)', fontSize: 15 }}>
-            {t(data ? 'kiosk.makine_yok' : isError ? 'ortak.veri_okunamadi' : 'ortak.yukleniyor')}
-          </div>
-        ) : (
-          karolar.map((karo) => <MakineKaro key={karo.makine_id} karo={karo} />)
-        )}
-      </section>
+      {karolar.length === 0 ? (
+        <p className="kiosk-bos">{bosMetin}</p>
+      ) : (
+        <ul className="kiosk-liste">
+          {karolar.map((karo) => (
+            <MakineKarosu key={karo.makine_id} karo={karo} />
+          ))}
+        </ul>
+      )}
 
-      <footer style={{ color: 'var(--metin-soluk)', fontSize: 12.5 }}>
+      <footer className="kiosk-alt">
         {t('kiosk.son_guncelleme')}:{' '}
         <span className="sayisal">
-          {dataUpdatedAt ? new Date(dataUpdatedAt).toLocaleTimeString('tr-TR') : '—'}
+          {dataUpdatedAt ? new Date(dataUpdatedAt).toLocaleTimeString(i18n.language) : '—'}
         </span>
       </footer>
-    </div>
+    </main>
   );
 }

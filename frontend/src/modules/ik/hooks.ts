@@ -99,6 +99,7 @@ export function usePersonelGuncelle() {
     onSuccess: (_v, { id }) => {
       void qc.invalidateQueries({ queryKey: IK_ANAHTAR.personeller });
       void qc.invalidateQueries({ queryKey: IK_ANAHTAR.personel(id) });
+      void qc.invalidateQueries({ queryKey: IK_ANAHTAR.ozet });
       message.success(t('ik.guncellendi'));
     },
     onError: hataGoster,

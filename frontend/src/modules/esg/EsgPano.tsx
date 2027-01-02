@@ -39,6 +39,9 @@ import {
 import type { ColumnsType } from 'antd/es/table';
 import dayjs, { type Dayjs } from 'dayjs';
 
+import { tarihMetni } from '@/i18n/tarih';
+import { sayiMetni } from '@/i18n/sayi';
+import { baslat } from '@/components/baslat';
 import { OkunduysaBos } from '@/components/OkunduysaBos';
 import { EGrafik } from '@/components/grafik/EGrafik';
 import { yiginCubukSecenek } from '@/components/grafik/grafikSecenek';
@@ -47,8 +50,7 @@ import { SayfaBaslik } from '@/components/SayfaBaslik';
 import { SayfaKapsayici } from '@/components/SayfaKapsayici';
 import { useRaporOlustur } from '@/modules/rapor/hooks';
 import { useAuthStore } from '@/store/authStore';
-import { BOLUM_RENGI } from '@/tema/modulKimlik';
-import { RENKLER } from '@/tema/tema';
+import { GRAFIK_PALETI } from '@/tema/tema';
 
 import {
   type Donem,
@@ -61,14 +63,13 @@ import {
   useFaktorSil,
 } from './hooks';
 
-const HAT = BOLUM_RENGI['menu.bolum_kalite'];
 const ENERJI_TURLERI = ['elektrik', 'dogalgaz', 'su', 'hava', 'buhar'];
 type Tur = EsgOzet['turler'][number];
 
 /** Normalleştirilmiş birim → okunur yazım (sunucu kwh/m3 döner). */
 const birimMetni = (b: string) => ({ kwh: 'kWh', m3: 'm³' })[b] ?? b;
 
-const sayi = (v: number, b = 2) => v.toLocaleString('tr-TR', { maximumFractionDigits: b });
+const sayi = (v: number, b = 2) => sayiMetni(v, b);
 
 export function EsgPano() {
   const { t } = useTranslation();
@@ -95,12 +96,12 @@ export function EsgPano() {
       [
         {
           ad: t('esg.kapsam1'),
-          renk: RENKLER.uyari,
+          renk: GRAFIK_PALETI[1],
           veri: o.donemler.map((d) => Math.round(d.kapsam1_kg * 10) / 10),
         },
         {
           ad: t('esg.kapsam2'),
-          renk: RENKLER.cyan,
+          renk: GRAFIK_PALETI[2],
           veri: o.donemler.map((d) => Math.round(d.kapsam2_kg * 10) / 10),
         },
       ],
@@ -187,7 +188,7 @@ export function EsgPano() {
         f.koken === 'varsayilan' ? (
           <span className="varlik-alt">—</span>
         ) : (
-          <span className="sayisal">{dayjs(v).format('DD.MM.YYYY')}</span>
+          <span className="sayisal">{tarihMetni(v)}</span>
         ),
     },
     {
@@ -195,7 +196,7 @@ export function EsgPano() {
       key: 'kaynak',
       render: (_v, f) => (
         <span>
-          <Tag variant="filled" color={f.koken === 'varsayilan' ? 'default' : 'blue'}>
+          <Tag variant="filled" color={f.koken === 'varsayilan' ? 'default' : 'default'}>
             {t(`esg.koken_${f.koken}`)}
           </Tag>
           <span className="varlik-alt esg-kaynak">{f.kaynak}</span>
@@ -205,7 +206,7 @@ export function EsgPano() {
     ...(yaz
       ? [
           {
-            title: '',
+            title: <span className="gorunmez">{t('ortak.islemler')}</span>,
             key: 'sil',
             width: 48,
             render: (_v: unknown, f: EsgFaktor) =>
@@ -265,7 +266,6 @@ export function EsgPano() {
         <Alert type="error" showIcon title={t('esg.aralik_hata')} style={{ marginBottom: 16 }} />
       )}
       <OzetSerit
-        renk={HAT}
         yukleniyor={ozet.isPending}
         veriYok={!ozet.data}
         metrikler={
@@ -421,7 +421,7 @@ function FaktorFormu({ acik, kapat }: { acik: boolean; kapat: () => void }) {
     <Modal
       open={acik}
       onCancel={kapat}
-      onOk={() => void gonder()}
+      onOk={() => baslat(gonder())}
       title={t('esg.faktor_ekle')}
       okText={t('esg.kaydet')}
       cancelText={t('ortak.iptal')}

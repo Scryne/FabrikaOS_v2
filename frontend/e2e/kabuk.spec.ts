@@ -2,12 +2,12 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
 /**
- * Uygulama kabuğu yerleşimi (2026-11-03). jsdom yerleşim hesaplamadığı için gerçek tarayıcıda:
+ * Uygulama kabuğu yerleşimi. jsdom yerleşim hesaplamadığı için gerçek tarayıcıda:
  *
- * - Geniş ekranda yan menü görünüm yüksekliğine yapışık ve kendi içinde kayar; belge yüksekliğini
- *   içerik belirler. Önceden uzun menü (≈2777 px) her sayfayı o boya çekip kısa sayfalarda altı
- *   boş bir kaydırma çıkarıyordu.
- * - Daraltma tetiği çalışır; dar ekranda menü üstte katman olarak açılan çekmecedir.
+ * - Geniş ekranda sol menü sayfa kaysa da yerinde kalır, kendi içinde kayar; belge yüksekliğini
+ *   içerik belirler, kısa sayfa boş kaydırma üretmez.
+ * - Dar ekranda menü çekmeceye iner: tetikle açılır, görünüm boyundadır, kendi içinde kayar ve
+ *   son sayfaya kadar ulaşılır.
  *
  * Seed'li ``demo`` tenant ister (README). Hesap env ile değiştirilebilir.
  */
@@ -25,88 +25,95 @@ async function girisYap(page: Page): Promise<void> {
   await page.waitForURL((u) => !new URL(u).pathname.startsWith('/giris'));
 }
 
-const olc = (page: Page) =>
-  page.evaluate(() => {
-    const yan = document.querySelector('.ant-layout-sider') as HTMLElement;
-    const menu = document.querySelector('.kabuk-yan-menu') as HTMLElement;
-    return {
-      belge: document.documentElement.scrollHeight,
-      gorunum: window.innerHeight,
-      yanYukseklik: Math.round(yan.getBoundingClientRect().height),
-      yanUst: Math.round(yan.getBoundingClientRect().top),
-      menuKayar: menu.scrollHeight > menu.clientHeight,
-    };
-  });
+const menu = (page: Page) => page.locator('.kabuk-yan').getByRole('navigation', { name: 'Menü' });
+const tetik = (page: Page) => page.getByRole('button', { name: 'Menü', exact: true });
+const cekmece = (page: Page) => page.getByRole('dialog').getByRole('navigation', { name: 'Menü' });
+
+const tasma = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
 test.describe('geniş ekran (1440)', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test('kısa sayfada belge görünümü aşmaz; menü kendi içinde kayar', async ({ page }) => {
+  test('kısa sayfada belge görünümü aşmaz; menünün son sayfasına ulaşılır', async ({ page }) => {
     await girisYap(page);
     await page.goto('/izin-talepleri');
     await page.waitForLoadState('networkidle');
-    const r = await olc(page);
-    expect(r.yanYukseklik).toBe(r.gorunum);
-    expect(r.belge).toBeLessThan(r.gorunum + 200); // içerik kadar, menü kadar değil
-    expect(r.menuKayar).toBe(true);
+    const r = await page.evaluate(() => [document.documentElement.scrollHeight, innerHeight]);
+    expect(r[0]).toBeLessThan(r[1]! + 200); // içerik kadar, menü kadar değil
 
-    // Menünün son öğesi menü kaydırılarak erişilebilir (sayfa kaydırılmadan).
-    const son = page.locator('.kabuk-yan-menu .ant-menu-item').last();
+    // Son bölüm açılır; son sayfası menü kaydırılarak görünür ve açılır.
+    const bolum = menu(page).getByRole('button').last();
+    if ((await bolum.getAttribute('aria-expanded')) === 'false') await bolum.click();
+    const son = menu(page).getByRole('link').last();
     await son.scrollIntoViewIfNeeded();
-    await expect(son).toBeInViewport();
+    await son.click();
+    await expect(son).toHaveAttribute('aria-current', 'page');
+    await expect(son).toBeInViewport({ ratio: 1 });
   });
 
-  test('uzun sayfa kayarken menü yerinde kalır', async ({ page }) => {
+  test('uzun sayfa kayarken menü ve üst çubuk yerinde kalır', async ({ page }) => {
     await girisYap(page);
     await page.goto('/pano');
     await page.waitForLoadState('networkidle');
+    await page.mouse.move(800, 500);
     await page.mouse.wheel(0, 2000);
-    await page.waitForTimeout(300);
-    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-    const r = await olc(page);
-    expect(Math.abs(r.yanUst)).toBe(0);
-    expect(r.yanYukseklik).toBe(r.gorunum);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    await expect(menu(page)).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.kabuk-ust')).toBeInViewport({ ratio: 1 });
   });
 
-  test('pencere daralınca menü daralır, tetikle açılır, genişleyince geri gelir', async ({
-    page,
-  }) => {
+  test('pencere daralınca menü çekmeceye iner, genişleyince geri gelir', async ({ page }) => {
     await girisYap(page);
-    const yan = page.locator('.ant-layout-sider');
-    const tetik = page.locator('.ant-layout-sider-zero-width-trigger');
-    await expect(yan).not.toHaveClass(/ant-layout-sider-collapsed/);
+    await expect(menu(page)).toBeVisible();
+    await expect(tetik(page)).toBeHidden();
 
-    await page.setViewportSize({ width: 900, height: 900 }); // lg kırılımının altı
-    await expect(yan).toHaveClass(/ant-layout-sider-collapsed/);
-    await tetik.click();
-    await expect(yan).not.toHaveClass(/ant-layout-sider-collapsed/);
-    await tetik.click();
-    await expect(yan).toHaveClass(/ant-layout-sider-collapsed/);
+    await page.setViewportSize({ width: 900, height: 900 });
+    await expect(menu(page)).toBeHidden();
+    await tetik(page).click();
+    await expect(cekmece(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(cekmece(page)).toBeHidden();
 
     await page.setViewportSize({ width: 1440, height: 900 });
-    await expect(yan).not.toHaveClass(/ant-layout-sider-collapsed/);
-    const r = await olc(page);
-    expect(r.yanYukseklik).toBe(r.gorunum);
+    await expect(menu(page)).toBeVisible();
+    await expect(tetik(page)).toBeHidden();
   });
 });
 
 test.describe('dar ekran (390)', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test('menü kapalı başlar, görünüm boyu çekmece olarak açılır ve kendi içinde kayar', async ({
-    page,
-  }) => {
+  test('çekmece kapalı başlar, görünüm boyu açılır ve kendi içinde kayar', async ({ page }) => {
     await girisYap(page);
-    const yan = page.locator('.ant-layout-sider');
-    await expect(yan).toHaveClass(/ant-layout-sider-collapsed/);
-    await page.locator('.ant-layout-sider-zero-width-trigger').click();
-    await expect(yan).not.toHaveClass(/ant-layout-sider-collapsed/);
-    const r = await olc(page);
-    expect(r.yanYukseklik).toBe(r.gorunum);
-    expect(r.menuKayar).toBe(true);
-    // Yatay taşma yok.
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-      390,
-    );
+    await expect(cekmece(page)).toBeHidden();
+    await tetik(page).click();
+    await expect(cekmece(page)).toBeVisible();
+
+    const govde = page.locator('.kabuk-cekmece .yan-kaydir');
+    const r = await page
+      .locator('.kabuk-cekmece .ant-drawer-section')
+      .evaluate((e) => Math.round(e.getBoundingClientRect().height));
+    expect(r).toBe(844);
+
+    // Son bölüm de açılınca menü sığmaz: çekmece değil, içindeki liste kayar.
+    const bolum = cekmece(page).getByRole('button').last();
+    if ((await bolum.getAttribute('aria-expanded')) === 'false') await bolum.click();
+    expect(await govde.evaluate((e) => e.scrollHeight > e.clientHeight)).toBe(true);
+
+    // Menünün son sayfası çekmece kaydırılarak açılır; çekmece kapanır.
+    const son = cekmece(page).getByRole('link').last();
+    await son.scrollIntoViewIfNeeded();
+    await expect(son).toBeInViewport();
+    await son.click();
+    await expect(cekmece(page)).toBeHidden();
+    expect(await tasma(page)).toBeLessThanOrEqual(0);
+  });
+
+  test('çekmece seçili sayfayı görünür açar', async ({ page }) => {
+    await girisYap(page);
+    await page.goto('/webhooklar');
+    await tetik(page).click();
+    await expect(cekmece(page).locator('[aria-current="page"]')).toBeInViewport({ ratio: 1 });
   });
 });

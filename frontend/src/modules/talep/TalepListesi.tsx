@@ -24,7 +24,6 @@ import { SunucuTablo } from '@/components/SunucuTablo';
 import { VeriKart } from '@/components/VeriKart';
 import { useSayfaParam } from '@/modules/ortak/useSayfaParam';
 import { useAuthStore } from '@/store/authStore';
-import { BOLUM_RENGI } from '@/tema/modulKimlik';
 import { RENKLER } from '@/tema/tema';
 import { useDerinKayit } from '@/modules/ortak/useDerinKayit';
 
@@ -32,18 +31,16 @@ import { type Talep, useTalepOzet, useTalepPano, useTalepler } from './hooks';
 import { TalepDetay } from './TalepDetay';
 import { TalepFormu } from './TalepFormu';
 
-const HAT = BOLUM_RENGI['menu.bolum_ticari'];
-
 const DURUM_RENK: Record<string, string> = {
   acik: RENKLER.metinSoluk,
-  inceleniyor: RENKLER.mavi,
+  inceleniyor: RENKLER.vurgu,
   cozuldu: RENKLER.basari,
-  kapandi: RENKLER.cyan,
-  iptal: '#4b4b52',
+  kapandi: RENKLER.bilgi,
+  iptal: 'var(--lamba-durdu)',
 };
 const ONCELIK_RENK: Record<string, string> = {
   dusuk: RENKLER.metinSoluk,
-  orta: RENKLER.mavi,
+  orta: RENKLER.vurgu,
   yuksek: RENKLER.uyari,
 };
 const BOARD_DURUMLAR = ['acik', 'inceleniyor', 'cozuldu', 'kapandi'];
@@ -138,7 +135,7 @@ export function TalepListesi() {
         }
       />
 
-      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
+      <OzetSerit metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
 
       <div style={{ height: 20 }} />
 

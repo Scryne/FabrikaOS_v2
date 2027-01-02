@@ -18,6 +18,7 @@ import {
   InputNumber,
   Modal,
   Row,
+  Space,
   Select,
   Table,
   Tree,
@@ -36,6 +37,7 @@ import { useAuthStore } from '@/store/authStore';
 import {
   type Bakiye,
   useBakiyeler,
+  useDepoOlustur,
   useDepolar,
   useLokasyonOlustur,
   useSayimlar,
@@ -51,6 +53,8 @@ export function DepoBakiye() {
   const [seciliLok, setSeciliLok] = useState<number | undefined>(undefined);
   const bakiyeler = useBakiyeler(seciliLok);
   const transfer = useTransfer();
+  const depoOlustur = useDepoOlustur();
+  const [depoFormu, setDepoFormu] = useState(false);
   const lokasyonOlustur = useLokasyonOlustur();
   const [transferSatir, setTransferSatir] = useState<Bakiye | null>(null);
   const [lokasyonDepo, setLokasyonDepo] = useState<number | null>(null);
@@ -68,6 +72,9 @@ export function DepoBakiye() {
         <ApartmentOutlined aria-hidden="true" />
         <span>
           <strong>{d.kod}</strong> · {d.ad}
+          {d.lokasyonlar.length === 0 && (
+            <span className="varlik-alt"> ({t('depo.lokasyon_yok')})</span>
+          )}
         </span>
       </span>
     ),
@@ -126,7 +133,7 @@ export function DepoBakiye() {
     ...(yazabilir
       ? [
           {
-            title: '',
+            title: <span className="gorunmez">{t('ortak.islemler')}</span>,
             key: 'aksiyon',
             align: 'right' as const,
             render: (_v: unknown, b: Bakiye) => (
@@ -151,9 +158,16 @@ export function DepoBakiye() {
         baslik={t('depo.baslik')}
         alt={t('depo.alt')}
         sag={
-          <Link to="/sayimlar">
-            <Button>{t('depo.sayimlara_git')}</Button>
-          </Link>
+          <Space wrap>
+            <Link to="/sayimlar">
+              <Button>{t('depo.sayimlara_git')}</Button>
+            </Link>
+            {yazabilir && (
+              <Button type="primary" icon={<PlusOutlined />} onClick={() => setDepoFormu(true)}>
+                {t('depo.depo_ekle')}
+              </Button>
+            )}
+          </Space>
         }
       />
       <OzetSerit
@@ -187,6 +201,10 @@ export function DepoBakiye() {
             }
           >
             <Tree
+              // Ağaç veri geldikten sonra ve depo eklendikçe yeniden kurulur; hep açık gelsin.
+              key={agac.map((d) => d.key).join()}
+              className="depo-agac"
+              blockNode
               treeData={agac}
               defaultExpandAll
               selectedKeys={seciliLok != null ? [`lok-${seciliLok}`] : []}
@@ -213,6 +231,7 @@ export function DepoBakiye() {
               columns={kolonlar}
               dataSource={bakiyeler.data ?? []}
               loading={bakiyeler.isPending}
+              scroll={{ x: 'max-content' }}
               pagination={{ pageSize: 20, hideOnSinglePage: true }}
               locale={{
                 emptyText: (
@@ -305,6 +324,51 @@ export function DepoBakiye() {
             </Form.Item>
           </Form>
         )}
+      </Modal>
+
+      <Modal
+        open={depoFormu}
+        title={t('depo.depo_ekle')}
+        okText={t('depo.kaydet')}
+        confirmLoading={depoOlustur.isPending}
+        onCancel={() => setDepoFormu(false)}
+        okButtonProps={{ htmlType: 'submit', form: 'depo-formu' }}
+        destroyOnHidden
+      >
+        <Form
+          id="depo-formu"
+          layout="vertical"
+          requiredMark="optional"
+          onFinish={(v: { kod: string; ad: string; adres?: string }) =>
+            depoOlustur.mutate(
+              { kod: v.kod.trim(), ad: v.ad.trim(), adres: v.adres ?? '' },
+              {
+                onSuccess: () => {
+                  message.success(t('depo.depo_tamam'));
+                  setDepoFormu(false);
+                },
+              },
+            )
+          }
+        >
+          <Form.Item
+            name="kod"
+            label={t('depo.kod')}
+            rules={[{ required: true, whitespace: true, message: t('depo.depo_kod_gerekli') }]}
+          >
+            <Input maxLength={30} placeholder="DEPO-2" autoFocus />
+          </Form.Item>
+          <Form.Item
+            name="ad"
+            label={t('depo.ad')}
+            rules={[{ required: true, whitespace: true, message: t('depo.depo_ad_gerekli') }]}
+          >
+            <Input maxLength={120} />
+          </Form.Item>
+          <Form.Item name="adres" label={t('depo.adres')}>
+            <Input.TextArea rows={2} maxLength={300} />
+          </Form.Item>
+        </Form>
       </Modal>
 
       <Modal

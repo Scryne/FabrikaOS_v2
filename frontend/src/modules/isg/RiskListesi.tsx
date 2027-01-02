@@ -21,25 +21,23 @@ import { SayfaKapsayici } from '@/components/SayfaKapsayici';
 import { SunucuTablo } from '@/components/SunucuTablo';
 import { useSayfaParam } from '@/modules/ortak/useSayfaParam';
 import { useAuthStore } from '@/store/authStore';
-import { BOLUM_RENGI } from '@/tema/modulKimlik';
 import { RENKLER } from '@/tema/tema';
 
 import { type RiskDegerlendirme, useIsgOzet, useRiskler } from './hooks';
-import { riskSeviyesi, riskSkoru } from './riskMatris';
+import { riskRengi, riskSeviyesi, riskSkoru } from './riskMatris';
 import { RiskFormu } from './RiskFormu';
 
-const HAT = BOLUM_RENGI['menu.bolum_isg_ik'];
 const SEVIYELER = ['dusuk', 'orta', 'yuksek', 'cok_yuksek'];
 
 const SEVIYE_RENK: Record<string, string> = {
   dusuk: RENKLER.basari,
-  orta: RENKLER.cyan,
+  orta: RENKLER.bilgi,
   yuksek: RENKLER.uyari,
   cok_yuksek: RENKLER.hata,
 };
 const DURUM_RENK: Record<string, string> = {
   acik: RENKLER.metinSoluk,
-  devam: RENKLER.mavi,
+  devam: RENKLER.vurgu,
   kapandi: RENKLER.basari,
 };
 const SeviyePim = pimUret(SEVIYE_RENK, 'isg.seviye_');
@@ -141,23 +139,23 @@ export function RiskListesi() {
         }
       />
 
-      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
+      <OzetSerit metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
 
       <div style={{ height: 20 }} />
 
       <Row gutter={[16, 16]}>
-        <Col xs={24} lg={9}>
-          <PanelKart baslik={t('isg.matris_baslik')} renk={HAT}>
+        <Col xs={24} lg={9} xl={7}>
+          <PanelKart baslik={t('isg.matris_baslik')}>
             <RiskMatrisi
               sayac={(o, s) => hucreHarita.get(`${o}-${s}`) ?? 0}
-              renk={(o, s) => SEVIYE_RENK[riskSeviyesi(riskSkoru(o, s))] ?? RENKLER.metinSoluk}
+              renk={riskRengi}
               onHucre={(o, s) =>
                 paramDegistir({ filtreler: { risk_seviyesi: riskSeviyesi(riskSkoru(o, s)) } })
               }
             />
           </PanelKart>
         </Col>
-        <Col xs={24} lg={15}>
+        <Col xs={24} lg={15} xl={17}>
           <Card styles={{ body: { padding: 18 } }}>
             <SunucuTablo<RiskDegerlendirme>
               disaAktar={{

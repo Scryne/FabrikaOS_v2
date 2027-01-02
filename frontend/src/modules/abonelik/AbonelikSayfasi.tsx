@@ -11,29 +11,30 @@ import { useTranslation } from 'react-i18next';
 import { CheckCircleOutlined, LockOutlined, TeamOutlined } from '@ant-design/icons';
 import { Card, Col, Progress, Row, Skeleton, Tag } from 'antd';
 
+import { tarihMetni } from '@/i18n/tarih';
 import { KpiKart } from '@/components/KpiKart';
 import { SayfaBaslik } from '@/components/SayfaBaslik';
 import { SayfaKapsayici } from '@/components/SayfaKapsayici';
-import { BOLUM_RENGI, MENU_IKONLARI, MODUL_KIMLIK } from '@/tema/modulKimlik';
+import { MENU_IKONLARI, MODUL_KIMLIK } from '@/tema/modulKimlik';
 
 import { type ModulDurum, type OzellikDurum, useAbonelik } from './hooks';
 
 function tarih(iso: string | null | undefined): string {
   if (!iso) return '—';
-  return new Date(iso).toLocaleDateString('tr-TR');
+  return tarihMetni(iso);
 }
 
 /** Koltuk doluluk rengi: %90+ kırmızı, %70+ amber, altı mavi (eşik sinyali). */
 function koltukRengi(oran: number): string {
   if (oran >= 0.9) return 'var(--hata)';
   if (oran >= 0.7) return 'var(--uyari)';
-  return 'var(--mavi)';
+  return 'var(--vurgu)';
 }
 
 function ModulKarti({ modul }: { modul: ModulDurum }) {
   const { t } = useTranslation();
   const kimlik = MODUL_KIMLIK[modul.kod];
-  const renk = kimlik ? BOLUM_RENGI[kimlik.bolum] : 'var(--mavi)';
+  const renk = 'var(--vurgu)';
   const ikon = kimlik ? MENU_IKONLARI[kimlik.anahtar] : undefined;
   return (
     <div className="modul-kart" style={{ opacity: modul.acik ? 1 : 0.55 }}>
@@ -87,7 +88,7 @@ export function AbonelikSayfasi() {
         <Col xs={24} md={8}>
           <KpiKart
             baslik={t('abonelik.plan')}
-            renk="var(--hat-yonetim)"
+            renk="var(--vurgu)"
             deger={data?.plan.ad ?? '—'}
             ikon={MENU_IKONLARI['abonelik']}
             altMetin={t(`abonelik.durum_${data?.durum ?? 'deneme'}`, {
@@ -98,7 +99,7 @@ export function AbonelikSayfasi() {
         <Col xs={24} md={8}>
           <KpiKart
             baslik={t('abonelik.baslangic')}
-            renk="var(--hat-yonetim)"
+            renk="var(--vurgu)"
             deger={tarih(data?.baslangic_tarihi)}
             altMetin={`${t('abonelik.bitis')}: ${
               data?.bitis_tarihi ? tarih(data.bitis_tarihi) : t('abonelik.bitis_yok')
@@ -106,25 +107,22 @@ export function AbonelikSayfasi() {
           />
         </Col>
         <Col xs={24} md={8}>
-          <Card styles={{ body: { padding: 16 } }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <TeamOutlined aria-hidden="true" style={{ color: 'var(--metin-soluk)' }} />
-              <span style={{ color: 'var(--metin-soluk)', fontSize: 13 }}>
-                {t('abonelik.koltuk')}
-              </span>
-            </div>
-            <div className="sayisal" style={{ fontSize: 20, marginTop: 6 }}>
-              {koltukMetni}
-            </div>
-            {koltukOran != null && (
-              <Progress
-                percent={Math.min(100, Math.round(koltukOran * 100))}
-                showInfo={false}
-                strokeColor={koltukRengi(koltukOran)}
-                size="small"
-              />
-            )}
-          </Card>
+          <KpiKart
+            baslik={t('abonelik.koltuk')}
+            deger={koltukMetni}
+            ikon={<TeamOutlined />}
+            altMetin={
+              koltukOran != null && (
+                <Progress
+                  aria-label={t('abonelik.koltuk')}
+                  percent={Math.min(100, Math.round(koltukOran * 100))}
+                  showInfo={false}
+                  strokeColor={koltukRengi(koltukOran)}
+                  size="small"
+                />
+              )
+            }
+          />
         </Col>
       </Row>
 

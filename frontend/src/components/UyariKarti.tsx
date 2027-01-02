@@ -10,7 +10,7 @@ import { ExclamationCircleFilled, InfoCircleFilled, WarningFilled } from '@ant-d
 export type Onem = 'bilgi' | 'uyari' | 'kritik';
 
 const ONEM: Record<Onem, { renk: string; ikon: ReactNode }> = {
-  bilgi: { renk: 'var(--cyan)', ikon: <InfoCircleFilled /> },
+  bilgi: { renk: 'var(--bilgi)', ikon: <InfoCircleFilled /> },
   uyari: { renk: 'var(--uyari)', ikon: <WarningFilled /> },
   kritik: { renk: 'var(--hata)', ikon: <ExclamationCircleFilled /> },
 };
@@ -36,7 +36,7 @@ export function UyariKarti({
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ color: 'var(--metin)', fontWeight: 600 }}>{baslik}</div>
         {aciklama && (
-          <div style={{ color: 'var(--metin-soluk)', fontSize: 13, marginTop: 2 }}>{aciklama}</div>
+          <div style={{ color: 'var(--metin-soluk)', fontSize: 14, marginTop: 2 }}>{aciklama}</div>
         )}
       </div>
       {aksiyon && <div style={{ flexShrink: 0 }}>{aksiyon}</div>}

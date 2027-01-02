@@ -9,6 +9,8 @@ import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, Form, Input, Modal, Popconfirm, Select, Switch, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
+import { zamanMetni } from '@/i18n/tarih';
+import { baslat } from '@/components/baslat';
 import { SunucuTablo } from '@/components/SunucuTablo';
 import { useSayfaParam } from '@/modules/ortak/useSayfaParam';
 import { useAuthStore } from '@/store/authStore';
@@ -24,7 +26,7 @@ import {
 } from './hooks';
 
 function tarih(v: string | null | undefined): string {
-  return v ? new Date(v).toLocaleString('tr-TR') : '—';
+  return v ? zamanMetni(v) : '—';
 }
 
 export function ApiAnahtarSekmesi() {
@@ -92,7 +94,7 @@ export function ApiAnahtarSekmesi() {
     ...(yazabilir
       ? [
           {
-            title: '',
+            title: <span className="gorunmez">{t('ortak.islemler')}</span>,
             key: 'aksiyon',
             align: 'right' as const,
             render: (_v: unknown, kayit: ApiAnahtari) => (
@@ -135,7 +137,7 @@ export function ApiAnahtarSekmesi() {
       <Modal
         open={formAcik}
         onCancel={() => setFormAcik(false)}
-        onOk={() => void gonder()}
+        onOk={() => baslat(gonder())}
         title={t('entegrasyon.yeni_anahtar')}
         okText={t('ortak.kaydet')}
         cancelText={t('ortak.iptal')}

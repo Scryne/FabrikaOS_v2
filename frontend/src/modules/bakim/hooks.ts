@@ -23,10 +23,11 @@ export const BAKIM_ANAHTAR = {
 };
 
 /** Bakım KPI özeti (OzetSerit). */
-export function useBakimOzet() {
+export function useBakimOzet(etkin = true) {
   return useQuery({
     queryKey: BAKIM_ANAHTAR.ozet,
     queryFn: () => istek<BakimOzet>('GET', `${PREFIX}/bakim/ozet`),
+    enabled: etkin,
   });
 }
 

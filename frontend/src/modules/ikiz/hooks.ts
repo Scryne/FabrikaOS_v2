@@ -16,11 +16,12 @@ export type IkizDugumCevap = components['schemas']['IkizDugumCevapDTO'];
  * toparlaması); WS olayları (`makine.durum`/`uretim.eklendi`/`ikiz.yerlesim`) zaten
  * ``['ikiz']`` anahtarını geçersizleştirir.
  */
-export function useIkizDurum(saat = 24, yoklamaMs?: number) {
+export function useIkizDurum(saat = 24, yoklamaMs?: number, etkin = true) {
   return useQuery({
     queryKey: ['ikiz', 'durum', saat],
     queryFn: () => istek<IkizDurumCevap>('GET', `${PREFIX}/ikiz/durum?saat=${saat}`),
     refetchInterval: yoklamaMs,
+    enabled: etkin,
   });
 }
 

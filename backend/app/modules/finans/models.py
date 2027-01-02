@@ -24,6 +24,7 @@ from sqlalchemy import (
     Integer,
     Numeric,
     String,
+    UniqueConstraint,
 )
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -35,10 +36,15 @@ _PARA = Numeric(18, 2)
 
 
 class CariHesap(KimlikMixin, ZamanDamgaliMixin, TenantBase):
+    """Firmanın bir para birimindeki hesabı; farklı para birimleri ayrı satırdır, toplanmaz."""
+
     __tablename__ = "cari_hesaplar"
+    __table_args__ = (
+        UniqueConstraint("firma_id", "para_birimi", name="uq_cari_hesaplar_firma_para"),
+    )
 
     firma_id: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("firmalar.id", ondelete="RESTRICT"), unique=True, nullable=False
+        BigInteger, ForeignKey("firmalar.id", ondelete="RESTRICT"), nullable=False
     )
     para_birimi: Mapped[str] = mapped_column(String(3), default="TRY", nullable=False)
     bakiye: Mapped[Decimal] = mapped_column(_PARA, default=Decimal("0.00"), nullable=False)
@@ -50,7 +56,7 @@ class CariHareket(KimlikMixin, ZamanDamgaliMixin, TenantBase):
     cari_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("cari_hesaplar.id", ondelete="CASCADE"), index=True, nullable=False
     )
-    # fatura_satis | fatura_alis | tahsilat | odeme | fatura_iptal
+    # fatura_satis | fatura_alis | tahsilat | odeme | fatura_iptal | odeme_iptal
     tur: Mapped[str] = mapped_column(String(20), nullable=False)
     tutar: Mapped[Decimal] = mapped_column(_PARA, nullable=False)  # işaretli bakiye etkisi
     bakiye_sonrasi: Mapped[Decimal] = mapped_column(_PARA, nullable=False)
@@ -148,10 +154,17 @@ class Odeme(KimlikMixin, ZamanDamgaliMixin, TenantBase):
     )
     tarih: Mapped[date] = mapped_column(Date, index=True, nullable=False)
     tutar: Mapped[Decimal] = mapped_column(_PARA, nullable=False)
+    para_birimi: Mapped[str] = mapped_column(String(3), default="TRY", nullable=False)
     yontem: Mapped[str] = mapped_column(String(20), default="havale", nullable=False)
     aciklama: Mapped[str] = mapped_column(String(500), default="", nullable=False)
     # İstemci yeniden denemesinde aynı ödeme iki kez kaydedilmez (ağ kopması, çift tık).
     idempotency_anahtari: Mapped[str | None] = mapped_column(String(80), unique=True, nullable=True)
     kullanici_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("kullanici.id", ondelete="SET NULL"), nullable=True
+    )
+    # Yanlış kayıt silinmez: iptal edilir, cari hesaba ters hareket yazılır.
+    iptal_tarihi: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    iptal_nedeni: Mapped[str] = mapped_column(String(500), default="", nullable=False)
+    iptal_kullanici_id: Mapped[int | None] = mapped_column(
         BigInteger, ForeignKey("kullanici.id", ondelete="SET NULL"), nullable=True
     )

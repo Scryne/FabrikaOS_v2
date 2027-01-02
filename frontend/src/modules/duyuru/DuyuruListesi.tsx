@@ -25,7 +25,7 @@ import { DuyuruDetay } from './DuyuruDetay';
 import { DuyuruFormu } from './DuyuruFormu';
 
 const ONEM_RENK: Record<string, string> = {
-  bilgi: RENKLER.cyan,
+  bilgi: RENKLER.bilgi,
   uyari: RENKLER.uyari,
   kritik: RENKLER.hata,
 };

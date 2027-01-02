@@ -3,6 +3,7 @@
  * aynı düzeni besler: KPI sırası + filo OEE göstergesi + makine-bazlı OEE + durum dağılımı + son üretim.
  */
 
+import { sayiMetni, yuzdeMetni } from '@/i18n/sayi';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -94,7 +95,7 @@ export function PanoIcerik({
       dataIndex: 'toplam_adet',
       key: 'toplam_adet',
       align: 'right',
-      render: (v: number) => <span className="sayisal">{v.toLocaleString('tr-TR')}</span>,
+      render: (v: number) => <span className="sayisal">{sayiMetni(v)}</span>,
     },
   ];
 
@@ -142,9 +143,9 @@ export function PanoIcerik({
         <Col xs={24} sm={12} xl={6}>
           <KpiKart
             baslik={t('pano.kpi_oee')}
-            deger={`%${Math.round(filo.oee)}`}
+            deger={yuzdeMetni(filo.oee)}
             ikon={<DashboardOutlined />}
-            renk="var(--mavi)"
+            renk="var(--vurgu)"
             altMetin={t('pano.filo_geneli')}
           />
         </Col>
@@ -153,7 +154,7 @@ export function PanoIcerik({
             baslik={t('pano.kpi_calisan')}
             deger={`${calisanSayisi}/${makineSayisi}`}
             ikon={<ThunderboltOutlined />}
-            renk="var(--cyan)"
+            renk="var(--bilgi)"
             altMetin={t('pano.makine')}
           />
         </Col>
@@ -162,14 +163,14 @@ export function PanoIcerik({
             baslik={t('pano.kpi_izlenen')}
             deger={String(izlenenSayisi)}
             ikon={<EyeOutlined />}
-            renk="var(--hat-stok)"
+            renk="var(--vurgu)"
             altMetin={t('pano.uretimli_makine')}
           />
         </Col>
         <Col xs={24} sm={12} xl={6}>
           <KpiKart
             baslik={t('pano.kpi_kalite')}
-            deger={`%${Math.round(filo.kalite)}`}
+            deger={yuzdeMetni(filo.kalite)}
             ikon={<CheckCircleOutlined />}
             renk="var(--basari)"
             altMetin={t('pano.filo_geneli')}
@@ -190,7 +191,7 @@ export function PanoIcerik({
               <OranSatiri
                 etiket={t('pano.performans')}
                 yuzde={filo.performans}
-                renk={RENKLER.mavi}
+                renk={RENKLER.vurgu}
               />
               <OranSatiri etiket={t('pano.kalite')} yuzde={filo.kalite} renk={RENKLER.uyari} />
             </div>
@@ -199,7 +200,7 @@ export function PanoIcerik({
         <Col xs={24} xl={15}>
           <Card
             title={t('pano.makine_oee')}
-            extra={<span style={{ color: 'var(--metin-soluk)', fontSize: 12 }}>%OEE</span>}
+            extra={<span style={{ color: 'var(--metin-soluk)', fontSize: 13.5 }}>%OEE</span>}
             style={{ height: '100%' }}
           >
             {makineOee.length > 0 ? (
@@ -219,7 +220,7 @@ export function PanoIcerik({
               {durumlar.map((d) => (
                 <span
                   key={d.durum}
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12 }}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13.5 }}
                 >
                   <span
                     style={{

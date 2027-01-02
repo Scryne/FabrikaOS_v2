@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 import '@/i18n';
@@ -65,9 +65,11 @@ describe('KioskSayfasi', () => {
 
   it('yerleşimden bağımsız tüm makineleri karo olarak listeler', () => {
     ciz();
-    expect(screen.getByText('MAK-1')).toBeInTheDocument();
-    expect(screen.getByText('MAK-2')).toBeInTheDocument(); // yerleşmemiş de görünür
-    expect(screen.getByText('Arıza')).toBeInTheDocument();
+    // Yerleşmiş makineler holde de yazar; burada sınanan, tam listedir.
+    const liste = within(screen.getByRole('list'));
+    expect(liste.getByText('MAK-1')).toBeInTheDocument();
+    expect(liste.getByText('MAK-2')).toBeInTheDocument(); // yerleşmemiş de görünür
+    expect(liste.getByText('Arıza')).toBeInTheDocument();
   });
 
   it('salt-okunur: ekranda hiçbir buton yok', () => {

@@ -13,7 +13,6 @@ import {
   PlusOutlined,
 } from '@ant-design/icons';
 import { Button, Card } from 'antd';
-import type { CSSProperties } from 'react';
 import type { ColumnsType } from 'antd/es/table';
 
 import { satirAc } from '@/components/satirAc';
@@ -25,15 +24,12 @@ import { SunucuTablo } from '@/components/SunucuTablo';
 import { useSayfaParam } from '@/modules/ortak/useSayfaParam';
 import { useTicariOzet } from '@/modules/ticari/hooks';
 import { useAuthStore } from '@/store/authStore';
-import { BOLUM_RENGI } from '@/tema/modulKimlik';
 import { useDerinKayit } from '@/modules/ortak/useDerinKayit';
 
 import { FirmaDetay } from './FirmaDetay';
 import { FirmaFormu } from './FirmaFormu';
 import { type Firma, useFirmalar } from './hooks';
 import { FirmaTipEtiketi } from './rozetler';
-
-const HAT = BOLUM_RENGI['menu.bolum_ticari'];
 
 export function FirmaListesi() {
   const { t } = useTranslation();
@@ -82,13 +78,6 @@ export function FirmaListesi() {
       sorter: true,
       render: (_v: unknown, f: Firma) => (
         <span className="varlik-hucre">
-          <span
-            className="ikon-plaka kucuk"
-            aria-hidden="true"
-            style={{ '--plaka-renk': HAT } as CSSProperties}
-          >
-            <BankOutlined />
-          </span>
           <span>
             <span className="varlik-ad" style={{ display: 'block' }}>
               {f.ad}
@@ -120,7 +109,7 @@ export function FirmaListesi() {
           )
         }
       />
-      <OzetSerit renk={HAT} metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
+      <OzetSerit metrikler={metrikler} yukleniyor={ozetYukleniyor} veriYok={!ozet} />
       <div style={{ height: 20 }} />
       <Card styles={{ body: { padding: 18 } }}>
         <SunucuTablo<Firma>

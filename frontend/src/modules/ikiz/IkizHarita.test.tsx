@@ -14,7 +14,9 @@ describe('IkizHarita', () => {
       />,
     );
     expect(
-      screen.getByText('Koordinatı girilmiş makine yok — makine detayından enlem/boylam ekleyin.'),
+      screen.getByText(
+        'Koordinatı girilmiş makine yok. Makine detayından enlem ve boylam ekleyin.',
+      ),
     ).toBeInTheDocument();
   });
 });

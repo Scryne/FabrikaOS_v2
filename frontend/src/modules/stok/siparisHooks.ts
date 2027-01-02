@@ -17,11 +17,11 @@ export type SiparisDurum = 'acik' | 'kismi_teslim' | 'tamamlandi' | 'kapatildi' 
 /** Sipariş durum pimi (nokta + metin; liste ve detayda aynı dil). */
 export const SiparisPim = pimUret(
   {
-    acik: RENKLER.mavi,
+    acik: RENKLER.vurgu,
     kismi_teslim: RENKLER.uyari,
     tamamlandi: RENKLER.basari,
     kapatildi: RENKLER.metinSoluk,
-    iptal: '#4b4b52',
+    iptal: 'var(--lamba-durdu)',
   },
   'siparis.durum_',
 );

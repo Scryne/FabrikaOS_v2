@@ -39,15 +39,17 @@ olmadan sahte oturumla pano ve bileşen vitrini. Üretim derlemesine girmez.
   verilmeyen menü öğesi, düğme ve panel hiç çizilmez. `/webhooklar` için `entegrasyon` modülü **ya da**
   `webhook-onizleme` özelliği yeter.
 - Yalnız `dis:erisim` izni olan kullanıcı `/pano`'dan `/dis`'e yönlenir.
-- **Parola sıfırlama ve davet akışı yoktur.** Kullanıcıyı yönetici bir ilk parolayla oluşturur;
-  kullanıcı `/guvenlik` ekranında değiştirir.
+- **Davet:** yönetici kullanıcıyı parolasız oluşturur; tek kullanımlık parola bağlantısı ekranda gösterilir ve
+  SMTP tanımlıysa e-postayla da gider. Kişi parolasını `/parola-belirle` ekranında kendisi belirler.
+- **Parola sıfırlama:** `/parola-unuttum` SMTP ve `ARAYUZ_ADRESI` tanımlıysa bağlantı gönderir, değilse yöneticiye
+  yönlendirir. Yönetici kullanıcı ekranından yeni bağlantı üretebilir.
 
 ## Kabuk
 
 - **Üst bar:** komut paleti düğmesi, tarih · saat, canlı bağlantı göstergesi ("Canlı" / "Bağlanıyor…"),
-  dil seçici, bildirim zili, kullanıcı menüsü (ad, ilk rol, Çıkış).
+  dil seçici, tema düğmesi (açık/koyu, seçim hatırlanır), bildirim zili.
 - **Yan menü:** izne ve modüle göre süzülür; seçili öğe görünür alana kaydırılır; `/karakteristikler/…`
-  Kontrol planları, `/vardiyalar` Vardiya & duruş öğesini seçili gösterir. Altta tenant adı. Dar ekranda kapanır.
+  Kontrol planları, `/vardiyalar` Vardiya & duruş öğesini seçili gösterir. Altta kullanıcı menüsü (ad, ilk rol, Çıkış). Dar ekranda çekmecedir.
 - **Sekme başlığı** etkin ekranın adını taşır ("Makineler · FabrikaOS").
 - **Bildirim zili:** okunmamış sayısı, son bildirimler, "tümünü okundu say", tercihlere git. Satıra tıklamak
   okundu işaretler ve ilgili kayda gider (`?kayit=<id>` ile çekmece açılır). 60 sn'de bir ve canlı olayla tazelenir.
@@ -66,8 +68,8 @@ olmadan sahte oturumla pano ve bileşen vitrini. Üretim derlemesine girmez.
 ## Dil ve biçim
 
 Türkçe ve İngilizce (`frontend/src/i18n/tr.json`, `en.json`; anahtar kümeleri aynıdır). Seçim
-`localStorage`'da kalır, varsayılan Türkçe; tablo, takvim ve boş durum metinleri de dile uyar. Sayı ve tarih
-biçimi bazı ekranlarda dilden bağımsız Türkçedir. Günler fabrikanın saat dilimine göredir (`IS_SAAT_DILIMI`,
+`localStorage`'da kalır, varsayılan Türkçe; tablo, takvim ve boş durum metinleri de dile uyar. Sayı, tarih ve para
+biçimi de dile uyar; tarih seçicilerde giriş biçimi gün.ay.yıldır. Günler fabrikanın saat dilimine göredir (`IS_SAAT_DILIMI`,
 varsayılan Europe/Istanbul).
 
 ## Her ekranda geçerli durumlar
@@ -105,6 +107,7 @@ model eğitimi bitene kadar.
 | `VITE_API_URL` | API adresi; boş = aynı alan adı (üretim imajı). WS adresi de buradan türer |
 | `import.meta.env.DEV` | `/onizleme` rotaları |
 | `SMTP_HOST` … | E-posta bildirimi; boşsa kanal kapalı, tercih ekranı yine çalışır |
+| `ARAYUZ_ADRESI` | Parola bağlantısı e-postasındaki adres; boşsa "parolamı unuttum" e-postası gitmez |
 | `WEBHOOK_OZEL_AG` | Özel ağdaki webhook alıcılarına izin |
 | `IS_SAAT_DILIMI` | Gün, vardiya ve rapor sınırları |
 | `RATE_LIMIT_ISTEK`, `RATE_LIMIT_PENCERE_SN` | 429 yanıtı; arayüz sunucu mesajını gösterir |

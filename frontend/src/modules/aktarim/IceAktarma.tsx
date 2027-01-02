@@ -29,10 +29,10 @@ import {
 } from './hooks';
 
 const ISLEM_RENK: Record<SatirIslem, string> = {
-  yeni: 'green',
-  guncelle: 'blue',
+  yeni: 'success',
+  guncelle: 'default',
   ayni: 'default',
-  hata: 'red',
+  hata: 'error',
 };
 
 type Suzgec = 'tum' | SatirIslem;
