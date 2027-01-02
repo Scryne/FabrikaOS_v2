@@ -114,7 +114,6 @@ model eğitimi bitene kadar.
 | `ACCESS_TOKEN_DAKIKA`, `REFRESH_TOKEN_GUN` | Oturum süresi |
 | Tenant güvenlik ayarı (platformdan) | Parola kuralı, zorunlu 2FA, IP izin listesi, SSO |
 
-
 ## Roller ve izinler
 
 Roller tenant içinde düzenlenebilir; aşağıdakiler tohumlanan varsayılanlardır. Arayüz rol adına değil **izin koduna** bakar.
@@ -3141,10 +3140,6 @@ Kullanan rotalar: `/personeller/:id`, `/izin-talepleri`
 
 > Makine durum rozeti — renk + nokta + etiket. Renk tek başına anlam taşımaz (renk körlüğü için nokta + metin birlikte). Etiket i18n'den gelir; bilinmeyen durum ham gösterilir.
 
-### `frontend/src/components/FiltreCubugu.tsx`
-
-> Filtre çubuğu — board/grid görünümlerinin üstünde tutarlı araç şeridi (kayıt sayacı + arama + filtreler). Liste görünümünde bu iş ``SunucuTablo``'nun kendi araç çubuğunda yapılır; bu çubuk tabloyu olmayan görünümlere (kanban, kart grid) aynı düzeni taşır.
-
 ### `frontend/src/components/GorunumGecis.tsx`
 
 > Görünüm geçişi — Liste / Board / Analiz ``Segmented``'i. Durum-odaklı modüllerde board gösterilir; grafik-zengin modüllerde analiz. Kontrollü (``deger``/``degisti``); ekran isterse rota/query state'e bağlar (deep-link + geri davranışı). Etiketler i18n ``gorunum.*``.
@@ -3410,7 +3405,6 @@ Kullanan rotalar: `/personeller/:id`, `/izin-talepleri`
 ### `frontend/src/tema/modulKimlik.tsx`
 
 > Modül kimlik sistemi — "hat rengi" (endüstriyel hat/boru renk kodlaması metaforu). Her menü bölümü bir hat rengi taşır; sayfa başlığı ikon plakası, kenar çubuğu grup noktası ve KPI ikonları bu tek kaynaktan beslenir. Renk %2-3 yüzeyde kalır (kimlik sinyali, dekorasyon değil) — DESIGN.md "Restrained" stratejisi korunur.
-
 
 
 # Ekran bölümlerinde görünmeyen uçlar
