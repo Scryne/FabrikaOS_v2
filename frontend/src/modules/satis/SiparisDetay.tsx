@@ -16,7 +16,6 @@ import {
 } from '@ant-design/icons';
 import {
   Alert,
-  App,
   Button,
   Drawer,
   Empty,
@@ -32,6 +31,7 @@ import type { ColumnsType } from 'antd/es/table';
 
 import { tarihMetni } from '@/i18n/tarih';
 import { sayiMetni } from '@/i18n/sayi';
+import { useGeriAlinamaz } from '@/components/useGeriAlinamaz';
 import { DetayIstatSira, DurumZamanCizelgesi } from '@/components/DetayOgeleri';
 import { paraBicim } from '@/modules/finans/hooks';
 import { useMakineSecenekleri } from '@/modules/uretim/hooks';
@@ -57,7 +57,7 @@ export function SiparisDetay({ id, kapat }: { id: number | null; kapat: () => vo
   const { t } = useTranslation();
   // Statik Modal.confirm React 19'da antd 5 ile çizilmez (kendi kökünü ReactDOM.render ile
   // açar); bağlamdaki modal hem çalışır hem tema/dil sağlayıcısını devralır.
-  const { modal } = App.useApp();
+  const sor = useGeriAlinamaz();
   const { data: s } = useSiparis(id);
   const mrp = useMrp(id);
   const onayla = useSiparisOnayla();
@@ -279,16 +279,14 @@ export function SiparisDetay({ id, kapat }: { id: number | null; kapat: () => vo
                 icon={<StopOutlined />}
                 loading={durum.isPending}
                 onClick={() =>
-                  modal.confirm({
-                    title: t('satis.iptal_baslik', { kod: s.kod }),
-                    content:
+                  sor({
+                    baslik: t('satis.iptal_baslik', { kod: s.kod }),
+                    aciklama:
                       s.durum === 'onaylandi'
                         ? t('satis.iptal_onayli_uyari')
                         : t('satis.iptal_uyari'),
-                    okText: t('satis.iptal_et'),
-                    okButtonProps: { danger: true },
-                    cancelText: t('ortak.vazgec'),
-                    onOk: () => durum.mutateAsync({ id: s.id, durum: 'iptal' }),
+                    eylem: t('satis.iptal_et'),
+                    yap: () => durum.mutateAsync({ id: s.id, durum: 'iptal' }),
                   })
                 }
               >

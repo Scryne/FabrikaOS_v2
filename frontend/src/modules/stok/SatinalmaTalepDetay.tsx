@@ -26,6 +26,7 @@ import {
 
 import { paraBicim } from '@/modules/finans/hooks';
 import { baslat } from '@/components/baslat';
+import { useGeriAlinamaz } from '@/components/useGeriAlinamaz';
 import { DetayBekliyor } from '@/components/DetayBekliyor';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs, { type Dayjs } from 'dayjs';
@@ -60,6 +61,7 @@ const HEDEF_AKSIYON: Record<string, Aksiyon> = {
 
 export function SatinalmaTalepDetay({ id, kapat }: { id: number | null; kapat: () => void }) {
   const { t } = useTranslation();
+  const sor = useGeriAlinamaz();
   const kayitSorgu = useTalep(id ?? 0);
   const talep = kayitSorgu.data;
   const aksiyonMut = useTalepDurumAksiyon();
@@ -86,6 +88,14 @@ export function SatinalmaTalepDetay({ id, kapat }: { id: number | null; kapat: (
     if (!talep) return;
     if (aksiyon === 'reddet') {
       setRedAcik(true);
+      return;
+    }
+    if (aksiyon === 'iptal') {
+      sor({
+        baslik: t('satinalma.iptal_soru', { kod: talep.kod }),
+        eylem: t('satinalma.iptal'),
+        yap: () => aksiyonMut.mutateAsync({ id: talep.id, aksiyon }),
+      });
       return;
     }
     await aksiyonMut.mutateAsync({ id: talep.id, aksiyon });
@@ -191,7 +201,7 @@ export function SatinalmaTalepDetay({ id, kapat }: { id: number | null; kapat: (
                 type={a.aksiyon === 'onayla' ? 'primary' : 'default'}
                 danger={a.aksiyon === 'reddet'}
                 loading={aksiyonMut.isPending}
-                onClick={() => void calistir(a.aksiyon)}
+                onClick={() => baslat(calistir(a.aksiyon))}
               >
                 {t(a.etiket)}
               </Button>

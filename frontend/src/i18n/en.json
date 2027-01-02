@@ -12,18 +12,10 @@
     "ara": "Search…",
     "bildirimler": "Notifications",
     "demo_veri": "Demo data",
-    "disa_aktar": "Export",
-    "bu_ay": "This month",
-    "tumunu_gor": "View all",
-    "gun": "Day",
-    "hafta": "Week",
-    "ay": "Month",
     "kaydet": "Save",
     "iptal": "Cancel",
     "evet": "Yes",
     "tamam": "OK",
-    "ekle": "Add",
-    "yenile": "Refresh",
     "geri": "Back",
     "kapat": "Close",
     "tumu": "All",
@@ -57,7 +49,9 @@
     "koyu_tema": "Switch to dark theme",
     "ara_ipucu": "Search pages, records or people",
     "islemler": "Actions",
-    "detay": "Details"
+    "detay": "Details",
+    "geri_alinamaz": "This can’t be undone.",
+    "geri_don": "Go back"
   },
   "tablo": {
     "toplam": "{{aralik}} of {{toplam}} records",
@@ -72,7 +66,6 @@
   "komut": {
     "yer": "Search pages or records…",
     "bos": "No results found",
-    "ipucu": "quick jump",
     "araniyor": "Searching records…",
     "tur_makine": "Machines",
     "tur_malzeme": "Materials",
@@ -362,7 +355,10 @@
     "ist_kalan_gun": "Days left",
     "ist_sure": "Term (days)",
     "ist_doldu": "Expired",
-    "ist_ilerleme": "Term progress"
+    "ist_ilerleme": "Term progress",
+    "soru_sonlandi": "End {{kod}}?",
+    "soru_feshedildi": "Terminate {{kod}}?",
+    "soru_iptal": "Cancel {{kod}}?"
   },
   "talep": {
     "alt": "Customer/internal requests; quote, support and complaint lifecycle.",
@@ -412,7 +408,8 @@
     "asama_kapandi": "Closed",
     "asama_iptal": "Cancelled",
     "hedef_tarih": "Target date (SLA)",
-    "hedef_ipucu": "Leave empty to disable SLA tracking."
+    "hedef_ipucu": "Leave empty to disable SLA tracking.",
+    "iptal_soru": "Cancel {{kod}}?"
   },
   "dys": {
     "alt": "Documents are kept with their versions; uploading a new one never deletes the old.",
@@ -492,8 +489,6 @@
     "protokol_opcua": "OPC-UA",
     "protokol_modbus": "Modbus",
     "durum": "Status",
-    "aktif": "Active",
-    "pasif": "Inactive",
     "son_gorulme": "Last seen",
     "ara": "Search by code or name",
     "bos": "No field devices yet.",
@@ -570,8 +565,6 @@
     "kod": "Code",
     "baslik": "Title",
     "durum": "Status",
-    "talep_eden": "Requested by",
-    "para_birimi": "Currency",
     "tahmini_toplam": "Estimated total",
     "durum_taslak": "Draft",
     "durum_onay_bekliyor": "Pending approval",
@@ -590,20 +583,17 @@
     "birim": "Unit",
     "birim_fiyat": "Est. unit price",
     "kalem_ekle": "Add line",
-    "aciklama": "Description",
     "gonder": "Submit for approval",
     "onayla": "Approve",
     "reddet": "Reject",
     "iptal": "Cancel",
     "red_nedeni": "Rejection reason",
     "red_baslik": "Reject request",
-    "onaylayan": "Approved by",
     "kpi_bekleyen": "Awaiting approval",
     "kpi_taslak": "Draft",
     "kpi_onaylandi": "Approved",
-    "kpi_toplam": "Total requests",
     "yas_gun": "{{n}} d",
-    "detay": "Details"
+    "iptal_soru": "Cancel {{kod}}?"
   },
   "kalite": {
     "alt": "Quality inspection/measurement records and results.",
@@ -671,7 +661,6 @@
     "aksiyon_durum_planlandi": "Planned",
     "aksiyon_durum_tamamlandi": "Completed",
     "aksiyon_durum_iptal": "Cancelled",
-    "termin": "Due date",
     "tamamla": "Complete",
     "aksiyon_yok": "No actions added yet.",
     "kpi_acik": "Open NCs",
@@ -688,7 +677,8 @@
     "tedarikci_ipucu": "Pick the supplier when the source is incoming inspection; it shows on the company card.",
     "tedarikci_kaydi": "Open company card",
     "kaynak": "Source",
-    "spc_karti": "SPC chart (rule violation)"
+    "spc_karti": "SPC chart (rule violation)",
+    "iptal_soru": "Cancel {{kod}}?"
   },
   "enerji": {
     "alt": "Energy consumption measurements and hourly/daily trend.",
@@ -835,8 +825,6 @@
     "yorum_eklendi": "Comment added",
     "ara": "Search by code or title",
     "alt": "Maintenance and fault work orders, as a list or a kanban board.",
-    "liste": "List",
-    "pano": "Board",
     "ata_baslik": "Assign work order",
     "ata": "Assign",
     "atayan_sec": "Select a user",
@@ -1116,7 +1104,8 @@
     "kpi_bu_yil_kaza": "Accidents this year",
     "kpi_ramak": "Near-miss events",
     "kpi_kayip_gun": "Lost days",
-    "matris_baslik": "Risk matrix (probability × severity)"
+    "matris_baslik": "Risk matrix (probability × severity)",
+    "aciklama_gerekli": "Describe briefly what happened"
   },
   "ik": {
     "personel_olusturuldu": "Personnel created",
@@ -1208,14 +1197,14 @@
     "kpi_izin_onaylanan": "Approved",
     "kpi_izin_reddedilen": "Rejected",
     "kpi_izin_toplam": "Total requests",
-    "yas_gun": "{{n}} d",
     "kpi_izin": "Leave entitlement",
     "kpi_mesai": "Approved overtime",
     "birim_gun": "days",
     "birim_saat": "hours",
     "kunye": "Personnel record",
     "personel_duzenle": "Edit employee",
-    "tc_degismez": "Hidden for privacy. Leave empty to keep the number on file."
+    "tc_degismez": "Hidden for privacy. Leave empty to keep the number on file.",
+    "iptal_soru": "Cancel {{kod}}?"
   },
   "bakim": {
     "alt": "Machine maintenance plans: interval, last and next service, status.",
@@ -1372,7 +1361,6 @@
     "acik_ariza": "Open failures",
     "fire": "Scrap rate",
     "saglam": "Good: {{n}}",
-    "veri_yok": "No production data yet",
     "makine_yok": "No machines registered",
     "son_guncelleme": "Last update"
   },
@@ -1433,7 +1421,6 @@
     "tur_esg": "Sustainability (ESG)"
   },
   "abonelik": {
-    "baslik": "Subscription & Modules",
     "alt": "Your plan, seat usage and module access matrix",
     "modul_kapali": "This module is not in your plan",
     "modul_kapali_aciklama": "The module is outside your current subscription. Upgrade your plan or contact your administrator.",
@@ -1476,7 +1463,6 @@
     "modul_matrisi": "Module entitlements",
     "ozellik_bayraklari": "Feature flags",
     "plana_don": "Reset to plan",
-    "kaynak_hak": "Exception",
     "tehlikeli_bolge": "Danger zone",
     "askiya_al": "Suspend",
     "askiya_uyari": "All access for a suspended company stops at once.",
@@ -1484,15 +1470,12 @@
     "sil": "Delete company",
     "sil_uyari": "This cannot be undone: the company's database schema and all its data are permanently deleted.",
     "onay_yaz": "Type {{slug}} to confirm",
-    "onay_uyusmuyor": "The text does not match the company code",
     "ihrac": "KVKK export",
     "ihrac_aciklama": "Exports all of the company's data as a ZIP archive.",
     "ihrac_baslat": "Start export",
     "ihrac_baslatildi": "Export started",
     "indir": "Download",
     "tablolar": "Tables",
-    "boyut": "Size",
-    "plan_degistir": "Change plan",
     "plan_degisti": "Plan updated",
     "provizyon_baslik": "Set up a new company",
     "adim_kimlik": "Identity",
@@ -1574,7 +1557,9 @@
     "ab_askida": "Suspended",
     "ab_iptal": "Cancelled",
     "firma_sayisi_one": "{{count}} company",
-    "firma_sayisi_other": "{{count}} companies"
+    "firma_sayisi_other": "{{count}} companies",
+    "guvenlik_sifirla_soru": "Reset security settings to default?",
+    "guvenlik_sifirla_uyari": "The password policy, mandatory 2FA, IP allowlist and SSO settings are removed, and signing in with SSO stops working."
   },
   "tanitim": {
     "nav_moduller": "Modules",
@@ -1875,7 +1860,6 @@
     "saklama_notu": "Ready exports are deleted automatically after 7 days (data minimisation); an expired record stays listed for audit but cannot be downloaded.",
     "temizle": "Purge expired",
     "temizlendi": "Expired artifacts purged",
-    "ihrac_suresi_doldu": "This export's retention period has ended; create a new request.",
     "kaynak_ad": {
       "acilis": "Opening stock",
       "ai_model": "AI model",
@@ -2158,7 +2142,6 @@
     "tolerans_ipucu": "Cumulative receipts may exceed the ordered quantity by this much. Default 0: strict.",
     "acildi": "Order {{kod}} raised",
     "talep_siparisi": "Order",
-    "siparise_git": "Go to order",
     "pdf": "Order form (PDF)",
     "pdf_hata": "Could not create the order form.",
     "teslim_ilerleme": "{{kod}} delivery progress"
@@ -2496,7 +2479,6 @@
     "durum_iptal": "Cancelled",
     "fatura_tarihi": "Invoice date",
     "vade": "Due",
-    "vade_gun": "Due (days)",
     "genel_toplam": "Total",
     "ara_toplam": "Subtotal",
     "kdv": "VAT",
@@ -2618,7 +2600,6 @@
     "fiyat_kaynagi_yok": "No price",
     "maliyet_bos": "No work orders with a bill of materials closed in this period",
     "firma_suzgeci": "Single company",
-    "suzgeci_kaldir": "Clear filter",
     "vadesi_gecmis": "Overdue",
     "gun": "days",
     "para_birimi": "Currency",
@@ -2628,7 +2609,8 @@
     "odeme_iptal_aciklama": "The {{tutar}} entry for {{firma}} will be cancelled and a reversing entry posted to the account. The record is kept.",
     "odeme_iptal_faturali": "The {{tutar}} entry for {{firma}} will be cancelled, a reversing entry posted to the account, and invoice {{fatura}} reopened by that amount. The record is kept.",
     "odeme_iptal_tamam": "Entry cancelled and account corrected",
-    "odeme_iptal_nedeni": "Reason (required)"
+    "odeme_iptal_nedeni": "Reason (required)",
+    "taslak_iptal_soru": "Cancel {{kod}}?"
   },
   "planlama": {
     "alt": "Open work orders are placed into shift windows by due date. Click a bar to adjust duration or sequence.",

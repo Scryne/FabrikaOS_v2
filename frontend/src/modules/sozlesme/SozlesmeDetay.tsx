@@ -12,6 +12,7 @@ import dayjs from 'dayjs';
 
 import { tarihMetni } from '@/i18n/tarih';
 import { paraBicim } from '@/modules/finans/hooks';
+import { useGeriAlinamaz } from '@/components/useGeriAlinamaz';
 import { DetayBekliyor } from '@/components/DetayBekliyor';
 import { DetayIstatSira, DurumZamanCizelgesi } from '@/components/DetayOgeleri';
 import { useFirma } from '@/modules/crm/hooks';
@@ -27,6 +28,7 @@ const CIZELGE = ['taslak', 'aktif', 'sonlandi'];
 
 export function SozlesmeDetay({ id, kapat }: { id: number | null; kapat: () => void }) {
   const { t } = useTranslation();
+  const sor = useGeriAlinamaz();
   const kayitSorgu = useSozlesme(id ?? 0);
   const sozlesme = kayitSorgu.data;
   const durumMut = useSozlesmeDurum();
@@ -155,7 +157,15 @@ export function SozlesmeDetay({ id, kapat }: { id: number | null; kapat: () => v
                   type={h === 'aktif' ? 'primary' : 'default'}
                   danger={h === 'feshedildi' || h === 'iptal'}
                   loading={durumMut.isPending}
-                  onClick={() => durumMut.mutate({ id: sozlesme.id, durum: h })}
+                  onClick={() =>
+                    h === 'aktif'
+                      ? durumMut.mutate({ id: sozlesme.id, durum: h })
+                      : sor({
+                          baslik: t(`sozlesme.soru_${h}`, { kod: sozlesme.kod }),
+                          eylem: t(`sozlesme.durum_${h}`),
+                          yap: () => durumMut.mutateAsync({ id: sozlesme.id, durum: h }),
+                        })
+                  }
                 >
                   {t(`sozlesme.durum_${h}`)}
                 </Button>

@@ -20,6 +20,7 @@ import {
 import { Alert, App, Button, Drawer, Input, Modal, Space, Table, Tooltip } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
+import { useGeriAlinamaz } from '@/components/useGeriAlinamaz';
 import { DetayBekliyor } from '@/components/DetayBekliyor';
 import { DetayIstatSira, DurumZamanCizelgesi } from '@/components/DetayOgeleri';
 import { useAuthStore } from '@/store/authStore';
@@ -42,6 +43,7 @@ type Kalem = Fatura['kalemler'][number];
 export function FaturaDetay({ id, kapat }: { id: number | null; kapat: () => void }) {
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const sor = useGeriAlinamaz();
   const kayitSorgu = useFatura(id ?? 0);
   const f = kayitSorgu.data;
   const aksiyon = useFaturaAksiyon();
@@ -63,6 +65,14 @@ export function FaturaDetay({ id, kapat }: { id: number | null; kapat: () => voi
     if (a === 'iade' || (a === 'iptal' && f.durum === 'kesildi')) {
       setNeden('');
       setNedenAksiyon(a);
+      return;
+    }
+    if (a === 'iptal') {
+      sor({
+        baslik: t('finans.taslak_iptal_soru', { kod: f.kod }),
+        eylem: t('finans.iptal_et'),
+        yap: () => aksiyon.mutateAsync({ id: f.id, aksiyon: a }),
+      });
       return;
     }
     aksiyon.mutate({ id: f.id, aksiyon: a });

@@ -11,6 +11,7 @@ import { Button, Descriptions, Drawer, Input, Modal, Space } from 'antd';
 
 import { tarihMetni } from '@/i18n/tarih';
 import { baslat } from '@/components/baslat';
+import { useGeriAlinamaz } from '@/components/useGeriAlinamaz';
 import { DetayBekliyor } from '@/components/DetayBekliyor';
 import { DetayIstatSira, DurumZamanCizelgesi } from '@/components/DetayOgeleri';
 import { useAuthStore } from '@/store/authStore';
@@ -33,6 +34,7 @@ const HEDEF_AKSIYON: Record<string, Aksiyon> = {
 
 export function IzinDetay({ id, kapat }: { id: number | null; kapat: () => void }) {
   const { t } = useTranslation();
+  const sor = useGeriAlinamaz();
   const kayitSorgu = useIzin(id ?? 0);
   const izin = kayitSorgu.data;
   const aksiyonMut = useIzinDurumAksiyon();
@@ -57,6 +59,14 @@ export function IzinDetay({ id, kapat }: { id: number | null; kapat: () => void 
     if (!izin) return;
     if (aksiyon === 'reddet') {
       setRedAcik(true);
+      return;
+    }
+    if (aksiyon === 'iptal') {
+      sor({
+        baslik: t('ik.iptal_soru', { kod: izin.kod }),
+        eylem: t('ik.iptal'),
+        yap: () => aksiyonMut.mutateAsync({ id: izin.id, aksiyon }),
+      });
       return;
     }
     await aksiyonMut.mutateAsync({ id: izin.id, aksiyon });
@@ -135,7 +145,7 @@ export function IzinDetay({ id, kapat }: { id: number | null; kapat: () => void 
                   type={a.aksiyon === 'onayla' ? 'primary' : 'default'}
                   danger={a.aksiyon === 'reddet'}
                   loading={aksiyonMut.isPending}
-                  onClick={() => void calistir(a.aksiyon)}
+                  onClick={() => baslat(calistir(a.aksiyon))}
                 >
                   {t(a.etiket)}
                 </Button>

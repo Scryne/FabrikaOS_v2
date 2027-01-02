@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, Descriptions, Drawer, InputNumber, Select, Space } from 'antd';
 
 import { baslat } from '@/components/baslat';
+import { useGeriAlinamaz } from '@/components/useGeriAlinamaz';
 import { DetayBekliyor } from '@/components/DetayBekliyor';
 import { DetayIstatSira, DurumZamanCizelgesi } from '@/components/DetayOgeleri';
 import { useFirma } from '@/modules/crm/hooks';
@@ -33,6 +34,7 @@ const ONCELIK_RENK: Record<string, string> = {
 
 export function TalepDetay({ id, kapat }: { id: number | null; kapat: () => void }) {
   const { t } = useTranslation();
+  const sor = useGeriAlinamaz();
   const kayitSorgu = useTalep(id ?? 0);
   const talep = kayitSorgu.data;
   const durumMut = useTalepDurum();
@@ -162,7 +164,15 @@ export function TalepDetay({ id, kapat }: { id: number | null; kapat: () => void
                   type={h === 'cozuldu' || h === 'kapandi' ? 'primary' : 'default'}
                   danger={h === 'iptal'}
                   loading={durumMut.isPending}
-                  onClick={() => durumMut.mutate({ id: talep.id, durum: h })}
+                  onClick={() =>
+                    h === 'iptal'
+                      ? sor({
+                          baslik: t('talep.iptal_soru', { kod: talep.kod }),
+                          eylem: t('talep.durum_iptal'),
+                          yap: () => durumMut.mutateAsync({ id: talep.id, durum: h }),
+                        })
+                      : durumMut.mutate({ id: talep.id, durum: h })
+                  }
                 >
                   {t(`talep.durum_${h}`)}
                 </Button>

@@ -6,6 +6,7 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DatePicker, Form, Input, InputNumber, Modal, Select } from 'antd';
+import dayjs from 'dayjs';
 
 import { baslat } from '@/components/baslat';
 import { KayitSecici } from '@/components/KayitSecici';
@@ -28,7 +29,13 @@ export function KazaFormu({ acik, kapat }: { acik: boolean; kapat: () => void })
   const makineler = useMakineSecenekleri(acik && makineOku);
 
   useEffect(() => {
-    if (acik) form.setFieldsValue({ tur: 'kaza', agirlik: 'hafif', kaybedilen_gun: 0 });
+    if (acik)
+      form.setFieldsValue({
+        tur: 'kaza',
+        agirlik: 'hafif',
+        kaybedilen_gun: 0,
+        olay_tarihi: dayjs(),
+      });
   }, [acik, form]);
 
   const gonder = async () => {
@@ -92,7 +99,11 @@ export function KazaFormu({ acik, kapat }: { acik: boolean; kapat: () => void })
             }))}
           />
         </Form.Item>
-        <Form.Item name="aciklama" label={t('isg.aciklama')}>
+        <Form.Item
+          name="aciklama"
+          label={t('isg.aciklama')}
+          rules={[{ required: true, whitespace: true, message: t('isg.aciklama_gerekli') }]}
+        >
           <Input.TextArea rows={3} maxLength={2000} />
         </Form.Item>
       </Form>

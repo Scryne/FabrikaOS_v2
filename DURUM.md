@@ -15,7 +15,7 @@ en doğru şekilde, kurumsal; tüm ekranların mantıklı akışı") · Belge �
   tanıtım, giriş, kiosk, dijital ikiz ve platform yüzeyi aynı dile geçti.
 - Yeni işlevler: kullanıcı daveti ve parola sıfırlama, makine/personel/belge/duyuru düzenleme, çok para birimli cari ve ödeme
   iptali (ters kayıt), tema seçimi.
-- **Ölçüm:** arka uç 976 test, ön yüz 342 test, E2E 6/6, axe 180 durum × iki tema, 61 sayfa okuma arızasıyla denendi, 390, 820,
+- **Ölçüm:** arka uç 976 test, ön yüz 349 test, E2E 6/6, axe 180 durum × iki tema, 61 sayfa okuma arızasıyla denendi, 390, 820,
   1100 ve 1440 genişlikte taşma yok.
 
 ## 2027-01-01: kod denetimi

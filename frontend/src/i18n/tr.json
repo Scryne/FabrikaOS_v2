@@ -12,18 +12,10 @@
     "ara": "Ara…",
     "bildirimler": "Bildirimler",
     "demo_veri": "Demo veri",
-    "disa_aktar": "Dışa aktar",
-    "bu_ay": "Bu ay",
-    "tumunu_gor": "Tümünü gör",
-    "gun": "Gün",
-    "hafta": "Hafta",
-    "ay": "Ay",
     "kaydet": "Kaydet",
     "iptal": "İptal",
     "evet": "Evet",
     "tamam": "Tamam",
-    "ekle": "Ekle",
-    "yenile": "Yenile",
     "geri": "Geri",
     "kapat": "Kapat",
     "tumu": "Tümü",
@@ -57,7 +49,9 @@
     "koyu_tema": "Koyu temaya geç",
     "ara_ipucu": "Sayfa, kayıt ya da kişi ara",
     "islemler": "İşlemler",
-    "detay": "Ayrıntı"
+    "detay": "Ayrıntı",
+    "geri_alinamaz": "Bu işlem geri alınamaz.",
+    "geri_don": "Vazgeç"
   },
   "tablo": {
     "toplam": "{{aralik}} / {{toplam}} kayıt",
@@ -72,7 +66,6 @@
   "komut": {
     "yer": "Sayfa ya da kayıt ara…",
     "bos": "Sonuç bulunamadı",
-    "ipucu": "hızlı geçiş",
     "araniyor": "Kayıtlar aranıyor…",
     "tur_makine": "Makineler",
     "tur_malzeme": "Malzemeler",
@@ -362,7 +355,10 @@
     "ist_kalan_gun": "Kalan gün",
     "ist_sure": "Süre (gün)",
     "ist_doldu": "Doldu",
-    "ist_ilerleme": "Süre ilerlemesi"
+    "ist_ilerleme": "Süre ilerlemesi",
+    "soru_sonlandi": "{{kod}} sonlandırılsın mı?",
+    "soru_feshedildi": "{{kod}} feshedilsin mi?",
+    "soru_iptal": "{{kod}} iptal edilsin mi?"
   },
   "talep": {
     "alt": "Müşteri/iç talepler; teklif, destek ve şikayet yaşam döngüsü.",
@@ -412,7 +408,8 @@
     "asama_kapandi": "Kapandı",
     "asama_iptal": "İptal",
     "hedef_tarih": "Hedef tarih (SLA)",
-    "hedef_ipucu": "Boş bırakılırsa SLA takibi yapılmaz."
+    "hedef_ipucu": "Boş bırakılırsa SLA takibi yapılmaz.",
+    "iptal_soru": "{{kod}} iptal edilsin mi?"
   },
   "dys": {
     "alt": "Belgeler sürümleriyle saklanır; yeni sürüm yüklenince eskisi silinmez.",
@@ -492,8 +489,6 @@
     "protokol_opcua": "OPC-UA",
     "protokol_modbus": "Modbus",
     "durum": "Durum",
-    "aktif": "Aktif",
-    "pasif": "Pasif",
     "son_gorulme": "Son görülme",
     "ara": "Kod veya ada göre ara",
     "bos": "Henüz saha cihazı eklenmemiş.",
@@ -570,8 +565,6 @@
     "kod": "Kod",
     "baslik": "Başlık",
     "durum": "Durum",
-    "talep_eden": "Talep eden",
-    "para_birimi": "Para birimi",
     "tahmini_toplam": "Tahmini toplam",
     "durum_taslak": "Taslak",
     "durum_onay_bekliyor": "Onay bekliyor",
@@ -590,20 +583,17 @@
     "birim": "Birim",
     "birim_fiyat": "Tahmini birim fiyat",
     "kalem_ekle": "Kalem ekle",
-    "aciklama": "Açıklama",
     "gonder": "Onaya gönder",
     "onayla": "Onayla",
     "reddet": "Reddet",
     "iptal": "İptal et",
     "red_nedeni": "Red nedeni",
     "red_baslik": "Talebi reddet",
-    "onaylayan": "Onaylayan",
     "kpi_bekleyen": "Onay bekleyen",
     "kpi_taslak": "Taslak",
     "kpi_onaylandi": "Onaylandı",
-    "kpi_toplam": "Toplam talep",
     "yas_gun": "{{n}} gün",
-    "detay": "Detay"
+    "iptal_soru": "{{kod}} iptal edilsin mi?"
   },
   "kalite": {
     "alt": "Kalite denetim/muayene kayıtları ve sonuçları.",
@@ -671,7 +661,6 @@
     "aksiyon_durum_planlandi": "Planlandı",
     "aksiyon_durum_tamamlandi": "Tamamlandı",
     "aksiyon_durum_iptal": "İptal",
-    "termin": "Termin",
     "tamamla": "Tamamla",
     "aksiyon_yok": "Henüz aksiyon eklenmemiş.",
     "kpi_acik": "Açık uygunsuzluk",
@@ -688,7 +677,8 @@
     "tedarikci_ipucu": "Giriş muayenesinde kaynak bir tedarikçiyse seçin; firma kartında görünür.",
     "tedarikci_kaydi": "Firma kartını aç",
     "kaynak": "Kaynak",
-    "spc_karti": "SPC kartı (kural ihlali)"
+    "spc_karti": "SPC kartı (kural ihlali)",
+    "iptal_soru": "{{kod}} iptal edilsin mi?"
   },
   "enerji": {
     "alt": "Enerji tüketim ölçümleri ve saatlik/günlük trend.",
@@ -835,8 +825,6 @@
     "yorum_eklendi": "Yorum eklendi",
     "ara": "Kod veya başlığa göre ara",
     "alt": "Bakım ve arıza iş emirleri; liste ya da pano olarak.",
-    "liste": "Liste",
-    "pano": "Pano",
     "ata_baslik": "İş emrini ata",
     "ata": "Ata",
     "atayan_sec": "Kullanıcı seçin",
@@ -1116,7 +1104,8 @@
     "kpi_bu_yil_kaza": "Bu yıl kaza",
     "kpi_ramak": "Ramak-kala olayı",
     "kpi_kayip_gun": "Kayıp gün",
-    "matris_baslik": "Risk matrisi (olasılık × şiddet)"
+    "matris_baslik": "Risk matrisi (olasılık × şiddet)",
+    "aciklama_gerekli": "Olayı kısaca anlatın"
   },
   "ik": {
     "personel_olusturuldu": "Personel oluşturuldu",
@@ -1177,7 +1166,7 @@
     "gonder": "Onaya gönder",
     "onayla": "Onayla",
     "reddet": "Reddet",
-    "iptal": "İptal",
+    "iptal": "İptal et",
     "red_baslik": "İzin talebini reddet",
     "red_nedeni": "Red nedeni",
     "mesai_yeni": "Fazla mesai ekle",
@@ -1208,14 +1197,14 @@
     "kpi_izin_onaylanan": "Onaylanan",
     "kpi_izin_reddedilen": "Reddedilen",
     "kpi_izin_toplam": "Toplam talep",
-    "yas_gun": "{{n}} gün",
     "kpi_izin": "İzin hakkı",
     "kpi_mesai": "Onaylı mesai",
     "birim_gun": "gün",
     "birim_saat": "saat",
     "kunye": "Özlük künyesi",
     "personel_duzenle": "Personeli düzenle",
-    "tc_degismez": "Güvenlik için gösterilmez. Boş bırakırsanız kayıtlı numara değişmez."
+    "tc_degismez": "Güvenlik için gösterilmez. Boş bırakırsanız kayıtlı numara değişmez.",
+    "iptal_soru": "{{kod}} iptal edilsin mi?"
   },
   "bakim": {
     "alt": "Makinelerin bakım planları: periyot, son ve sonraki bakım, durum.",
@@ -1372,7 +1361,6 @@
     "acik_ariza": "Açık arıza",
     "fire": "Fire oranı",
     "saglam": "Sağlam: {{n}}",
-    "veri_yok": "Henüz üretim verisi yok",
     "makine_yok": "Kayıtlı makine yok",
     "son_guncelleme": "Son güncelleme"
   },
@@ -1433,7 +1421,6 @@
     "tur_esg": "Sürdürülebilirlik (ESG)"
   },
   "abonelik": {
-    "baslik": "Abonelik & Modüller",
     "alt": "Planınız, koltuk kullanımı ve modül erişim matrisi",
     "modul_kapali": "Bu modül planınızda kapalı",
     "modul_kapali_aciklama": "Modül mevcut aboneliğinizin kapsamında değil. Erişim için planınızı yükseltin veya yöneticinizle görüşün.",
@@ -1476,7 +1463,6 @@
     "modul_matrisi": "Modül hakları",
     "ozellik_bayraklari": "Özellik bayrakları",
     "plana_don": "Plana dön",
-    "kaynak_hak": "İstisna",
     "tehlikeli_bolge": "Tehlikeli bölge",
     "askiya_al": "Askıya al",
     "askiya_uyari": "Askıya alınan firmanın bütün erişimi anında kesilir.",
@@ -1484,15 +1470,12 @@
     "sil": "Firmayı sil",
     "sil_uyari": "Bu işlem geri alınamaz: firmanın veritabanı şeması ve bütün verisi kalıcı olarak silinir.",
     "onay_yaz": "Onaylamak için {{slug}} yazın",
-    "onay_uyusmuyor": "Yazdığınız metin firma koduyla eşleşmiyor",
     "ihrac": "KVKK ihracı",
     "ihrac_aciklama": "Firmanın verisinin tamamını ZIP arşivi olarak dışa aktarır (KVKK).",
     "ihrac_baslat": "İhraç başlat",
     "ihrac_baslatildi": "İhraç başlatıldı",
     "indir": "İndir",
     "tablolar": "Tablo",
-    "boyut": "Boyut",
-    "plan_degistir": "Planı değiştir",
     "plan_degisti": "Plan güncellendi",
     "provizyon_baslik": "Yeni firma kurulumu",
     "adim_kimlik": "Kimlik",
@@ -1573,7 +1556,9 @@
     "ab_deneme": "Deneme",
     "ab_aktif": "Aktif",
     "ab_askida": "Askıda",
-    "ab_iptal": "İptal"
+    "ab_iptal": "İptal",
+    "guvenlik_sifirla_soru": "Güvenlik ayarları varsayılana dönsün mü?",
+    "guvenlik_sifirla_uyari": "Parola politikası, zorunlu 2FA, IP izin listesi ve SSO ayarı silinir; SSO ile giriş kapanır."
   },
   "tanitim": {
     "nav_moduller": "Modüller",
@@ -1874,7 +1859,6 @@
     "saklama_notu": "Hazır ihraçlar 7 gün sonra otomatik silinir (veri minimizasyonu); süresi dolan kayıt denetim için listede kalır ama indirilemez.",
     "temizle": "Süresi dolanları temizle",
     "temizlendi": "Süresi dolan artefaktlar temizlendi",
-    "ihrac_suresi_doldu": "Bu ihracın saklama süresi doldu; yeni bir talep oluşturun.",
     "kaynak_ad": {
       "acilis": "Açılış stoğu",
       "ai_model": "AI modeli",
@@ -2157,7 +2141,6 @@
     "tolerans_ipucu": "Kümülatif teslim, sipariş miktarını bu oranda aşabilir. Varsayılan 0: katı.",
     "acildi": "Sipariş {{kod}} açıldı",
     "talep_siparisi": "Sipariş",
-    "siparise_git": "Siparişe git",
     "pdf": "Sipariş formu (PDF)",
     "pdf_hata": "Sipariş formu oluşturulamadı.",
     "teslim_ilerleme": "{{kod}} teslim ilerlemesi"
@@ -2495,7 +2478,6 @@
     "durum_iptal": "İptal",
     "fatura_tarihi": "Fatura tarihi",
     "vade": "Vade",
-    "vade_gun": "Vade (gün)",
     "genel_toplam": "Genel toplam",
     "ara_toplam": "Ara toplam",
     "kdv": "KDV",
@@ -2617,7 +2599,6 @@
     "fiyat_kaynagi_yok": "Fiyat yok",
     "maliyet_bos": "Bu dönemde reçeteli kapanan iş emri yok",
     "firma_suzgeci": "Tek firma",
-    "suzgeci_kaldir": "Süzgeci kaldır",
     "vadesi_gecmis": "Vadesi geçmiş",
     "gun": "gün",
     "para_birimi": "Para birimi",
@@ -2627,7 +2608,8 @@
     "odeme_iptal_aciklama": "{{firma}} için {{tutar}} tutarındaki kayıt iptal edilecek ve cari hesaba ters hareket yazılacak. Kayıt silinmez.",
     "odeme_iptal_faturali": "{{firma}} için {{tutar}} tutarındaki kayıt iptal edilecek, cari hesaba ters hareket yazılacak ve {{fatura}} faturası bu tutar kadar yeniden açılacak. Kayıt silinmez.",
     "odeme_iptal_tamam": "Kayıt iptal edildi, cari hesap düzeltildi",
-    "odeme_iptal_nedeni": "İptal nedeni (zorunlu)"
+    "odeme_iptal_nedeni": "İptal nedeni (zorunlu)",
+    "taslak_iptal_soru": "{{kod}} iptal edilsin mi?"
   },
   "planlama": {
     "alt": "Açık iş emirleri, vardiya pencerelerine teslim tarihine göre yerleştirilir. Süre ya da sıra düzeltmek için çubuğa tıklayın.",

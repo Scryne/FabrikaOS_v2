@@ -38,7 +38,7 @@ müşterisi yoktur. Mobil uygulama (M0–M5) kapsam dışıdır.
 | Platform | Abonelik, kiracı yönetimi, dış portal, imzalı webhook, API anahtarı, 2FA, SSO, KVKK ihracı |
 
 **Kalite kapısı (2027-01-02):** 976 arka uç testi (birim + gerçek PostgreSQL/TimescaleDB) ·
-342 ön yüz testi (Vitest + RTL) · 6 uçtan uca test (Playwright, çalışan yığın ister) · `ruff`,
+349 ön yüz testi (Vitest + RTL) · 6 uçtan uca test (Playwright, çalışan yığın ister) · `ruff`,
 `mypy`, `tsc --strict`, ESLint, Prettier · `pip-audit` ve `npm audit`. Korunan kritik test aileleri:
 kiracı izolasyonu, provizyon, yetki, OEE hesabı, yapay zekâ çıktısı, göç dağıtımı, KVKK ihraç/silme.
 

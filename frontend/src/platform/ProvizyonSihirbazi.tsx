@@ -137,7 +137,7 @@ export function ProvizyonSihirbazi() {
               label={t('platform.admin_parola')}
               rules={[{ required: true, min: 8, message: t('platform.parola_gerekli') }]}
             >
-              <Input.Password />
+              <Input.Password autoComplete="new-password" />
             </Form.Item>
           </div>
 

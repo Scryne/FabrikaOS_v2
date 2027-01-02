@@ -25,7 +25,7 @@ import {
   Typography,
 } from 'antd';
 
-import { baslat } from '@/components/baslat';
+import { useGeriAlinamaz } from '@/components/useGeriAlinamaz';
 import {
   baslangicDegerleri,
   type GuvenlikAlanlari,
@@ -43,6 +43,7 @@ export function GuvenlikAyarPaneli({
 }) {
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const sor = useGeriAlinamaz();
   const [form] = Form.useForm<GuvenlikAlanlari>();
   const kaydet = useGuvenlikAyarla(tenantId);
   const [ssoAcik, setSsoAcik] = useState(ayarlar?.oidc?.aktif ?? false);
@@ -147,7 +148,7 @@ export function GuvenlikAyarPaneli({
               label={t('platform.istemci_sirri')}
               extra={t('platform.istemci_sirri_ipucu')}
             >
-              <Input.Password />
+              <Input.Password autoComplete="off" />
             </Form.Item>
             <Form.Item
               name="donus_url"
@@ -196,7 +197,18 @@ export function GuvenlikAyarPaneli({
           <Button type="primary" htmlType="submit" loading={kaydet.isPending}>
             {t('platform.kaydet')}
           </Button>
-          <Button danger onClick={() => baslat(sifirla())} loading={kaydet.isPending}>
+          <Button
+            danger
+            onClick={() =>
+              sor({
+                baslik: t('platform.guvenlik_sifirla_soru'),
+                aciklama: t('platform.guvenlik_sifirla_uyari'),
+                eylem: t('platform.varsayilana_don'),
+                yap: sifirla,
+              })
+            }
+            loading={kaydet.isPending}
+          >
             {t('platform.varsayilana_don')}
           </Button>
         </div>

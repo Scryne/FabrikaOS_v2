@@ -11,6 +11,7 @@ import { Link } from 'react-router-dom';
 import { Button, Descriptions, Drawer, Form, Input, Modal, Select, Space, Tag } from 'antd';
 
 import { baslat } from '@/components/baslat';
+import { useGeriAlinamaz } from '@/components/useGeriAlinamaz';
 import { DetayBekliyor } from '@/components/DetayBekliyor';
 import { SadeListe } from '@/components/SadeListe';
 import { DetayIstatSira, DurumZamanCizelgesi } from '@/components/DetayOgeleri';
@@ -44,6 +45,7 @@ const NOT_ALANI: Record<string, 'kok_neden' | 'dogrulama_notu'> = {
 
 export function UygunsuzlukDetay({ id, kapat }: { id: number | null; kapat: () => void }) {
   const { t } = useTranslation();
+  const sor = useGeriAlinamaz();
   const kayitSorgu = useUygunsuzluk(id ?? 0);
   const u = kayitSorgu.data;
   const yazabilir = useAuthStore((s) => s.izinVar('kalite:yaz'));
@@ -63,6 +65,14 @@ export function UygunsuzlukDetay({ id, kapat }: { id: number | null; kapat: () =
     if (hedef in NOT_ALANI) {
       setGecisHedef(hedef);
       setGecisNot('');
+      return;
+    }
+    if (hedef === 'iptal') {
+      sor({
+        baslik: t('kalite.iptal_soru', { kod: u.kod }),
+        eylem: t('kalite.gecis_iptal'),
+        yap: () => durumMut.mutateAsync({ id: u.id, hedef }),
+      });
       return;
     }
     await durumMut.mutateAsync({ id: u.id, hedef });
@@ -174,7 +184,7 @@ export function UygunsuzlukDetay({ id, kapat }: { id: number | null; kapat: () =
                   type={h === 'kapandi' ? 'primary' : 'default'}
                   danger={h === 'iptal'}
                   loading={durumMut.isPending}
-                  onClick={() => void gecisBaslat(h)}
+                  onClick={() => baslat(gecisBaslat(h))}
                 >
                   {t(`kalite.gecis_${h}`)}
                 </Button>
