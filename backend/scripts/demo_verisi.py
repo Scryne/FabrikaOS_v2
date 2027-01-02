@@ -138,18 +138,18 @@ def kullanicilar(c: Istemci) -> None:
 # dijital ikiz şemasındaki yüzde koordinatı (x, y ∈ 0-100) + bölge etiketi.
 # Alanlar: (kod, ad, durum, oee_profil, x, y, bolge)
 MAKINE_TANIMLARI = [
-    ("LAZER-1", "Fiber Lazer Kesim 1", "calisiyor", "yuksek", 10.0, 22.0, "Kesim"),
-    ("LAZER-2", "Fiber Lazer Kesim 2", "calisiyor", "orta", 10.0, 55.0, "Kesim"),
-    ("ABKANT-1", "Abkant Pres Büküm", "calisiyor", "yuksek", 25.0, 38.0, "Büküm"),
-    ("CNC-1", "CNC Dik İşleme Merkezi 1", "calisiyor", "yuksek", 40.0, 18.0, "Talaşlı İmalat"),
-    ("CNC-2", "CNC Dik İşleme Merkezi 2", "calisiyor", "orta", 40.0, 46.0, "Talaşlı İmalat"),
-    ("TORNA-1", "CNC Torna Tezgahı", "calisiyor", "orta", 53.0, 18.0, "Talaşlı İmalat"),
-    ("FREZE-1", "Üniversal Freze", "durdu", "dusuk", 53.0, 46.0, "Talaşlı İmalat"),
-    ("KAYNAK-1", "Robot Kaynak Hücresi 1", "calisiyor", "orta", 68.0, 22.0, "Kaynak"),
-    ("KAYNAK-2", "Robot Kaynak Hücresi 2", "bakimda", "orta", 68.0, 52.0, "Kaynak"),
-    ("PRES-1", "Hidrolik Pres 250t", "ariza", "dusuk", 82.0, 22.0, "Pres"),
-    ("MONTAJ-1", "Montaj Hattı A", "calisiyor", "yuksek", 82.0, 52.0, "Montaj"),
-    ("BOYA-1", "Toz Boya Hattı", "calisiyor", "orta", 93.0, 38.0, "Boya"),
+    ("LAZER-1", "Fiber Lazer Kesim 1", "calisiyor", "yuksek", 9.0, 20.0, "Kesim"),
+    ("LAZER-2", "Fiber Lazer Kesim 2", "calisiyor", "orta", 9.0, 54.0, "Kesim"),
+    ("ABKANT-1", "Abkant Pres Büküm", "calisiyor", "yuksek", 24.0, 37.0, "Büküm"),
+    ("CNC-1", "CNC Dik İşleme Merkezi 1", "calisiyor", "yuksek", 39.0, 20.0, "Talaşlı İmalat"),
+    ("CNC-2", "CNC Dik İşleme Merkezi 2", "calisiyor", "orta", 39.0, 54.0, "Talaşlı İmalat"),
+    ("TORNA-1", "CNC Torna Tezgahı", "calisiyor", "orta", 54.0, 20.0, "Talaşlı İmalat"),
+    ("FREZE-1", "Üniversal Freze", "durdu", "dusuk", 54.0, 54.0, "Talaşlı İmalat"),
+    ("KAYNAK-1", "Robot Kaynak Hücresi 1", "calisiyor", "orta", 69.0, 20.0, "Kaynak"),
+    ("KAYNAK-2", "Robot Kaynak Hücresi 2", "bakimda", "orta", 69.0, 54.0, "Kaynak"),
+    ("PRES-1", "Hidrolik Pres 250t", "ariza", "dusuk", 84.0, 20.0, "Pres"),
+    ("MONTAJ-1", "Montaj Hattı A", "calisiyor", "yuksek", 84.0, 54.0, "Montaj"),
+    ("BOYA-1", "Toz Boya Hattı", "calisiyor", "orta", 84.0, 84.0, "Boya"),
 ]
 
 # OEE profili → (durus_dk_min, durus_dk_max, perf_min, perf_max, kalite_min, kalite_max).
