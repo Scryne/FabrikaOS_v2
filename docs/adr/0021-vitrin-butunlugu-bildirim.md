@@ -3,7 +3,7 @@
 - **Durum:** Kabul edildi (S-VB, Faz 4B köprü)
 - **Tarih:** 2026-07-15
 - **İlgili:** ADR-0007 (outbox), ADR-0009 (gerçek-zaman), ADR-0015 (AI çıkarım), ADR-0020 (webhook)
-- **Tasarım:** `docs/superpowers/specs/2026-07-11-svb-vitrin-butunlugu-design.md`
+- **Tasarım:** 2026-07-11 tarihli tasarım belgesi (git geçmişinde)
 
 ## Bağlam
 

@@ -367,7 +367,7 @@ saf skor fonksiyonu, S13 AI çıkarımı) yeniden kullanılır.
 **Kabul:** Bildirim canlı düşer + okundu kalıcı + tercih kapatınca üretilmez; SLA aşımı **bir-kez**
 bildirir (dedup); operatör eşleştirme deterministik + tenant izole; yeni yazma uçları RBAC 403 +
 tenant izolasyon testli; migration eklenirse `public`+≥2 tenant fan-out up/down. ADR-0021
-(detaylı tasarım: `docs/superpowers/specs/2026-07-11-svb-vitrin-butunlugu-design.md`).
+(detaylı tasarım git geçmişinde).
 
 > **🚦 Köprü Kapısı:** Vitrinde gösterilen her müşteri-görünür özelliğin çalışan bir karşılığı var
 > (vitrin = gerçek); demo/portföy güvenilir.

@@ -134,7 +134,6 @@ edge/               # Edge Gateway Agent (bağımsız paket: sürücü + store-a
 frontend/src/       # api, components, layouts, modules, store, i18n, tema, routes
 frontend/e2e/       # Playwright E2E (gerçek-zaman canlı güncelleme)
 docs/adr/           # mimari karar kayıtları
-docs/superpowers/   # sprint-başına detaylı tasarım (specs/) + TDD uygulama planları (plans/)
 docs/yol-haritasi.md, mobilplani.md, docs/veri-sozlugu.md
 docker-compose.yml  # api, ingestion, bildirim, webhook-relay, db (timescale), redis, minio, mqtt, traefik
 ```
@@ -314,7 +313,6 @@ olmadan güncellenir. REST/CSV ile de gönderilebilir: `POST /api/v1/saha/olcuml
 | [`docs/kilavuz/`](docs/kilavuz/) | Kullanıcı el kitabı, yönetici kılavuzu |
 | [`mobilplani.md`](mobilplani.md) | "FabrikaOS Saha" mobil master planı (Faz 8 / M0–M5) |
 | [`docs/adr/`](docs/adr/) | Mimari karar kayıtları |
-| [`docs/superpowers/specs/`](docs/superpowers/specs/) | Sprint-başına kodlanmaya hazır tasarım belgeleri |
 | [`docs/veri-sozlugu.md`](docs/veri-sozlugu.md) | Veri sözlüğü — kavram ↔ identifier ↔ tablo/kolon |
 
 ## Yol haritası
@@ -331,9 +329,7 @@ Sprint-sprint kapsam, kabul kriterleri, DoD ve geçiş kapıları: **[`docs/yol-
 FabrikaOS baştan sona yapay zekâ ile, ama disiplinle kuruldu: commit'lerin büyük çoğunluğu
 Claude ortak yazarlıdır. Hız modelden, doğruluk süreçten geldi:
 
-- **Şartname → ADR → spec → plan → TDD.** Her sprint bir tasarım belgesiyle
-  ([`docs/superpowers/specs/`](docs/superpowers/specs/)) ve adım adım uygulama planıyla
-  ([`plans/`](docs/superpowers/plans/)) başladı ve TDD ile uygulandı; mimari kararlar ADR'lerde
+- **Şartname → ADR → spec → plan → TDD.** Her sprint bir tasarım belgesiyle ve adım adım uygulama planıyla başladı ve TDD ile uygulandı; mimari kararlar ADR'lerde
   gerekçesiyle kayıtlı.
 - **Riskli kurallar testle kilitlendi.** Tenant izolasyonu, `search_path` sızıntısı, RBAC görev
   ayrımı, KVKK imha sırası gibi "yanlış olursa veri sızar" kuralları için ayrı test aileleri var;
