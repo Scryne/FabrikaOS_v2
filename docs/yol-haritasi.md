@@ -441,8 +441,8 @@ bildirim/onay deneyimi ve sürdürülebilir kalite güvencesi.
   testi + canlı uçtan uca doğrulama. Global DoD aynen geçerli.
 - Kapsam disiplini modül başına **MoSCoW** ile korunur; "olsa güzel olur" kalemler sprint
   sonunda ADR'ye ertelenmiş-işler olarak yazılır.
-- UI tarafının tek doğruluk kaynağı **`uiplani.md` (UI/UX Master Planı v2)**'dir; her yeni
-  ekran oradaki modül çalışma alanı desenine (OzetSerit + zengin tablo + board/analiz) uyar.
+- UI tarafının tek doğruluk kaynağı **`DESIGN.md`**'dir; her yeni ekran oradaki modül çalışma
+  alanı desenine (özet şeridi + zengin tablo + board/analiz) uyar.
 - Sıralama esnektir: S27 (platform deneyimi) Faz 4 ile paralel öne çekilebilir; S23'ün
   güvenlik kalemleri S22 sertleştirmesiyle koordine edilir.
 
@@ -545,8 +545,8 @@ başına aç/kapa), e-posta kanal iskeleti (SMTP + şablon; digest opsiyonel). *
 onay kutusu:** `GET /onaylarim` (satınalma talebi + izin talebi + sayım düzeltme + ...
 bekleyenleri tek listede, rol-duyarlı) + FE "Onaylarım" ekranı. **Global arama:** ⌘K
 komut paleti gezinmeye ek **içerik arama** (makine/malzeme/firma/belge/iş emri/personel —
-modül başına hafif arama ucu, RBAC süzgeçli). **UI Master Planı uygulaması:** `uiplani.md`
-v2'nin kalan tüm kalemleri — `/ozet` uçları + OzetSerit tüm modüllerde, liste↔board
+modül başına hafif arama ucu, RBAC süzgeçli). **UI Master Planı uygulaması:** ilk arayüz
+planının (2026-07, git geçmişinde) kalan tüm kalemleri — `/ozet` uçları + OzetSerit tüm modüllerde, liste↔board
 görünümleri, zengin detay profilleri, toplu **CSV/XLSX içe-dışa aktarma çerçevesi**
 (her liste ekranında), yazdırma şablonları. **Erişilebilirlik & performans:** WCAG 2.1 AA
 denetimi (klavye/odak/kontrast/aria) + düzeltmeler; rota-düzeyi code-split + bundle

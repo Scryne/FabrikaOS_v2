@@ -1,5 +1,5 @@
 /**
- * Entegrasyon çalışma alanı `/webhooklar` (Yönetim, slate — uiplani §11.1):
+ * Entegrasyon çalışma alanı `/webhooklar`:
  * üç sekme — Webhook Abonelikleri · Teslimat Günlüğü · API Anahtarları.
  *
  * Gizli anahtar listede MASKELİDİR; tam değer yalnız oluşturma/anahtar-yenile

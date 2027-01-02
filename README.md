@@ -135,7 +135,7 @@ frontend/src/       # api, components, layouts, modules, store, i18n, tema, rout
 frontend/e2e/       # Playwright E2E (gerçek-zaman canlı güncelleme)
 docs/adr/           # mimari karar kayıtları
 docs/superpowers/   # sprint-başına detaylı tasarım (specs/) + TDD uygulama planları (plans/)
-docs/yol-haritasi.md, uiplani.md, mobilplani.md, docs/veri-sozlugu.md
+docs/yol-haritasi.md, mobilplani.md, docs/veri-sozlugu.md
 docker-compose.yml  # api, ingestion, bildirim, webhook-relay, db (timescale), redis, minio, mqtt, traefik
 ```
 
@@ -312,7 +312,6 @@ olmadan güncellenir. REST/CSV ile de gönderilebilir: `POST /api/v1/saha/olcuml
 | [`DESIGN.md`](DESIGN.md) | Görsel sistem — iki temanın token'ları, renk kuralı, bileşenler |
 | [`docs/arayuz-islev-envanteri.md`](docs/arayuz-islev-envanteri.md) | Ekran ekran işlev, rol ve uç dökümü |
 | [`docs/kilavuz/`](docs/kilavuz/) | Kullanıcı el kitabı, yönetici kılavuzu |
-| [`uiplani.md`](uiplani.md) | İlk arayüz planı (2026-07, tarihsel) |
 | [`mobilplani.md`](mobilplani.md) | "FabrikaOS Saha" mobil master planı (Faz 8 / M0–M5) |
 | [`docs/adr/`](docs/adr/) | Mimari karar kayıtları |
 | [`docs/superpowers/specs/`](docs/superpowers/specs/) | Sprint-başına kodlanmaya hazır tasarım belgeleri |

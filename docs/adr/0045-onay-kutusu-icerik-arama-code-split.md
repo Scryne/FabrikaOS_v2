@@ -3,7 +3,7 @@
 - **Durum:** Kabul edildi (S27-A, Faz 6)
 - **Tarih:** 2026-11-01
 - **İlgili:** ADR-0021 (bildirim merkezi), ADR-0018 (entitlement), ADR-0024 (sayım görev ayrımı),
-  ADR-0044 (izin bakiyesi), `uiplani.md` §11.3
+  ADR-0044 (izin bakiyesi), ilk arayüz planı §11.3 (`uiplani.md`, git geçmişinde)
 
 ## Bağlam
 

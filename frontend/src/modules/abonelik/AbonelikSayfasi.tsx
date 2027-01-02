@@ -1,5 +1,5 @@
 /**
- * Abonelik & Modüller ekranı (S16 / ADR-0018, uiplani §11.1).
+ * Abonelik & Modüller ekranı (S16 / ADR-0018).
  *
  * Plan kartı (ad + dönem) + koltuk kullanımı progress (eşik renkli) + hat renkli
  * modül entitlement matrisi + "deneysel" özellik bayrağı rozetleri. Salt-okunur:

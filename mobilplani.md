@@ -4,7 +4,7 @@
 > sonra** uygulanacak mobil uygulamanın master planıdır — yol haritasında **FAZ 7** olarak
 > işaretlidir. Fabrika çalışanlarının kendi telefonlarına (veya saha tabletlerine)
 > indireceği uygulamanın adı: **"FabrikaOS Saha"**. Görsel dil `DESIGN.md`'den, ekran
-> desen sözlüğü `uiplani.md`'den türetilir; backend kuralları değişmez
+> desen sözlüğü web arayüzünden türetilir; backend kuralları değişmez
 > (`tenant-rbac-conventions` + `turkce-identifier-standardi` mobilde de bağlayıcıdır).
 
 ---

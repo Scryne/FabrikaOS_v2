@@ -1,4 +1,4 @@
-"""UI planı (uiplani.md) özet uçları — ``/<kaynak>/ozet`` sayaç doğruluğu + RBAC 403.
+"""Özet uçları — ``/<kaynak>/ozet`` sayaç doğruluğu + RBAC 403.
 
 Her uç tenant-izole (``search_path``) + ``<modul>:oku`` korumalı, salt-okunur toplulaştırma.
 Beta tenant izole sayaç için, alfa RBAC negatif senaryosu için kullanılır.

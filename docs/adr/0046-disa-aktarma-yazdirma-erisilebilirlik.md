@@ -3,7 +3,7 @@
 - **Durum:** Kabul edildi (S27-B, Faz 6)
 - **Tarih:** 2026-11-01
 - **İlgili:** ADR-0045 (S27-A), ADR-0016 (rapor üretimi, async 202), ADR-0024 (satınalma siparişi),
-  `uiplani.md` §11.3, WCAG 2.1 AA
+  ilk arayüz planı §11.3 (`uiplani.md`, git geçmişinde), WCAG 2.1 AA
 
 ## 1. Liste dışa aktarma: istemcide, mevcut liste ucundan
 
